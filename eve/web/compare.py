@@ -16,18 +16,10 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 import prompt as P
-from reply_safety import urgent_reply
-from reply_quality import verify_draft
-import reply_quality_followup as followup
-import reply_guard_s1 as s1guard
-import reply_guard_sg1 as sg1guard
-import reply_guard_sg11 as sg11guard
-import reply_guard_sg12 as sg12guard
-import reply_guard_sg13 as sg13guard
-import reply_guard_demand as demandguard
-import reply_guard_demand2 as demand2guard
-import reply_guard_demand3 as demand3guard
-import reply_guard_demand4 as demand4guard
+from reply_runtime import generate_reply
+import logging
+
+logger = logging.getLogger(__name__)
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
@@ -122,39 +114,11 @@ async def chat(body: Chat):
     now = dt.datetime.now(P.TZ)
     persona = P.load_persona(model.get("persona_path") or P.DEFAULT_PERSONA)
     past = history(body.session_id, body.variant)[-40:]
-    use_s1_context = persona.get("verification_policy_version", 2) >= 5
-    policy = demand4guard if persona.get("verification_policy_version", 2) >= 15 else demand3guard if persona.get("verification_policy_version", 2) >= 14 else demand2guard if persona.get("verification_policy_version", 2) >= 13 else demandguard if persona.get("verification_policy_version", 2) >= 12 else sg13guard if persona.get("verification_policy_version", 2) >= 11 else sg12guard if persona.get("verification_policy_version", 2) >= 10 else sg11guard if persona.get("verification_policy_version", 2) >= 9 else sg1guard if persona.get("verification_policy_version", 2) >= 8 else s1guard
-    shared_urgent = persona.get("urgent_policy_version", 0) >= 8
-    system = policy.build_system_prompt(persona, now, msg, past) if use_s1_context else P.build_system_prompt(persona, now, current_message=msg)
-    messages = [{"role": "system", "content": system}]
-    messages += past
-    messages.append({"role": "user", "content": msg})
-    use_followup = persona.get("verification_policy_version", 2) >= 3
-    text = sg1guard.urgent_reply(msg, past) if shared_urgent else policy.urgent_reply(msg, past) if use_s1_context else followup.urgent_reply(msg) if use_followup else urgent_reply(msg)
-    source = "safety_guard" if text else "model"
-    rule_id = ("s1_context_imminent_risk_sg1" if shared_urgent or persona.get("verification_policy_version", 0)>=8 else "s1_context_imminent_risk_v5" if use_s1_context else "imminent_risk_or_severe_pain") if text else ""
     try:
-        if not text:
-            async with httpx.AsyncClient(timeout=60) as cli:
-                r = await cli.post(model["url"], json={"model": model["model"], "messages": messages,
-                    "temperature": .8, "top_p": .9, "max_tokens": 300,
-                    "chat_template_kwargs": {"enable_thinking": False}})
-                r.raise_for_status()
-                text = (r.json()["choices"][0]["message"]["content"] or "").strip()
-                if not text:
-                    raise ValueError("empty answer")
-                async def regenerate(editor):
-                    rr = await cli.post(model["url"], json={"model": model["model"], "messages": editor,
-                        "temperature": .2, "max_tokens": 300, "chat_template_kwargs": {"enable_thinking": False}})
-                    rr.raise_for_status()
-                    return rr.json()["choices"][0]["message"]["content"] or ""
-                if use_s1_context:
-                    text, source, rule_id = await policy.verify_draft(persona, msg, now, text, regenerate, past)
-                elif shared_urgent and not persona.get("verified_replies"):
-                    text, source, rule_id = text, "model", ""
-                else:
-                    text, source, rule_id = await (followup.verify_draft if use_followup else verify_draft)(persona, msg, now, text, regenerate)
+        result = await generate_reply(persona, model, msg, past, now)
+        text, source, rule_id = result.text, result.source, result.rule_id
     except Exception:
+        logger.exception("Comparison reply failed model=%s policy=%s", model["model"], persona.get("verification_policy_version", 2))
         raise HTTPException(503, "这一轮连接失败，请稍后重试") from None
     with closing(connect()) as c, c:
         for role, content in (("user", msg), ("assistant", text)):
@@ -162,7 +126,7 @@ async def chat(body: Chat):
                       (body.session_id, body.variant, role, content, now.isoformat()))
             if role == "assistant":
                 c.execute("INSERT INTO reply_audit(message_id,source,rule_id) VALUES(?,?,?)", (cur.lastrowid,source,rule_id))
-    return {"reply": text, "source": source}
+    return {"reply": text, "source": source, "rule_id": rule_id}
 
 
 class Vote(BaseModel):

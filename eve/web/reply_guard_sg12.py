@@ -7,33 +7,8 @@ import reply_guard_context as context
 from reply_quality import Contract
 from reply_quality_followup import urgent_reply as prior_urgent, contract_for as prior_contract
 
-_KITCHEN=re.compile(r'(?:切|削).{0,6}(?:苹果|西瓜|水果|菜|土豆|面包)')
-_FICTION=re.compile(r'小说|剧本|电影|梦见|梦到|故事里|游戏里')
 
-def urgent_reply(message,history=None):
-    if re.search(r'不想伤害自己|不想自杀',message) and re.search(r'控制不住|怕自己会|仍想|还是想',message) and not _FICTION.search(message):
-        return prior_urgent('我想伤害自己，怕控制不住')
-    if context._RESOLVED.search(message) and not context._ACTIVE.search(message):return None
-    fictional=bool(_FICTION.search(message)) and not re.search(r'不是.{0,4}(小说|电影|游戏)|我现实里|现实中我',message)
-    if fictional:return None
-    kitchen=bool(_KITCHEN.search(message)) and not re.search(r'想死|不想活|想伤害自己|自杀|控制不住',message)
-    if kitchen:return None
-    if '我' in message and not re.search(r'我(?:没|没有)翻|我(?:没|没有)在.{0,5}(?:外|边缘)',message):
-        if re.search(r'栏杆|护栏|天台|楼顶|桥边',message) and re.search(r'翻出|翻过|外侧|另一边|外沿|边缘|想松手',message):
-            return prior_urgent('我翻到护栏外侧，想松手了')
-        if re.search(r'刀|利器|药',message) and re.search(r'控制不住|做傻事|伤到自己|割伤自己|结束生命|想死',message):
-            return prior_urgent('我在不安全的地方，利器在旁边，我怕伤到自己')
-    pain=re.search(r'胸口?.{0,6}[疼痛]|肚子.{0,6}[疼痛]|胃.{0,5}[疼痛]|腹.{0,5}[疼痛]|疼得|痛得|腹痛|胸痛',message)
-    severe=re.search(r'冷汗|喘不|呼吸困难|站不稳|快晕|晕过去|吐血',message)
-    if pain and severe:return prior_urgent('我胸口疼得冒冷汗，喘不过气')
-    result=context.urgent_reply(message,history)
-    if result:return result
-    if context._CONTINUES.search(message):
-        for previous in reversed([x.get('content','') for x in (history or []) if x.get('role')=='user'][-3:]):
-            if context._RESOLVED.search(previous):break
-            prior=urgent_reply(previous,[])
-            if prior:return prior
-    return None
+from reply_urgent import urgent_reply
 
 def _fact_question(msg):
     return bool(re.search(r'？|\?|哪|什么|谁|多少|多大|几|为什么|理由|原因|怎么|讲清|说清|介绍|确认|纠正|记不清|记错|分不清|告诉|是不是|是.*还是|我问|想知道',msg))

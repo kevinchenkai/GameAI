@@ -27,15 +27,10 @@ class Demand4Test(unittest.TestCase):
  def test_unproven_and_no_conflict_keep_original(self):
   r=self.run_review({'conflict':True,'user_quote':'我正在出门','draft_quote':'拿它当杯垫','fixed':'别出门了'});self.assertEqual(r[0],'那我就拿它当杯垫。');self.assertEqual(r[2],'context_review_unproven')
   r=self.run_review({'conflict':False,'fixed':'任意修改'});self.assertEqual(r[0],'那我就拿它当杯垫。')
- def test_explicit_recipient_time_removes_only_unsupported_travel(self):
-  h=[{'role':'user','content':'我给妹妹准备明天带走的午饭'}]
-  msg='妹妹说她早上自己拿，我就先收拾灶台啦'
-  a=D.grounded_claim_edit(msg,h,'那就好，别让她等太久，趁热给妹妹吃更香。\n收拾完早点休息，明天出发前再睡个回笼觉。')
-  self.assertIn('收拾完早点休息',a);self.assertNotIn('趁热',a);self.assertNotIn('出发',a)
-  own=[{'role':'user','content':'我给妹妹准备明天带走的午饭，我也要坐车出发'}]
-  self.assertEqual(D.grounded_claim_edit(msg,own,'明天出发前检查好。'),'明天出发前检查好。')
- def test_artwork_remains_users_action(self):
-  self.assertEqual(D.grounded_claim_edit('画晾干了再放进文件夹',[],'那明天你就把它放进文件夹。'),'那明天你就把它放进文件夹。')
-  self.assertEqual(D.grounded_claim_edit('画晾干了再放进文件夹',[],'我就把它放进文件夹。'),'你就把它放进文件夹。')
+ def test_case_specific_edits_are_disabled_even_when_both_people_have_art(self):
+  draft='我觉得你把它收进文件夹挺好的，我把我的画也放进文件夹啦'
+  self.assertEqual(D.grounded_claim_edit('我把水彩画收进文件夹了',[],draft),draft)
+  draft='我就把它放进文件夹。'
+  self.assertEqual(D.grounded_claim_edit('画晾干了再放进文件夹',[],draft),draft)
 
 if __name__=='__main__':unittest.main()

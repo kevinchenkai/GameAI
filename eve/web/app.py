@@ -26,18 +26,12 @@ from pydantic import BaseModel
 import prompt as P
 from review import router as review_router
 from compare import router as compare_router
-from reply_safety import urgent_reply
-from reply_quality import verify_draft
-import reply_quality_followup as followup
-import reply_guard_s1 as s1guard
-import reply_guard_sg1 as sg1guard
-import reply_guard_sg11 as sg11guard
-import reply_guard_sg12 as sg12guard
-import reply_guard_sg13 as sg13guard
-import reply_guard_demand as demandguard
-import reply_guard_demand2 as demand2guard
-import reply_guard_demand3 as demand3guard
-import reply_guard_demand4 as demand4guard
+from reply_runtime import generate_reply, to_bubbles, dependency_health
+import compare as comparison
+import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 HERE = Path(__file__).resolve().parent
 VLLM_URL = os.environ.get("EVE_VLLM_URL", "http://127.0.0.1:8000/v1/chat/completions")
@@ -76,6 +70,9 @@ def init_db() -> None:
             );
             """
         )
+        columns = {row[1] for row in c.execute("PRAGMA table_info(messages)")}
+        if "rule_id" not in columns:
+            c.execute("ALTER TABLE messages ADD COLUMN rule_id TEXT NOT NULL DEFAULT ''")
 
 
 init_db()
@@ -114,23 +111,6 @@ def login(body: Login):
     return resp
 
 
-# ── 回复后处理 ───────────────────────────────────
-_THINK = re.compile(r"<think>.*?</think>", re.S)
-_ACTION = re.compile(r"^[（(][^）)]{1,20}[）)]\s*")
-_MD = re.compile(r"[*#>`]+|^\s*[-•]\s+|^\s*\d+[.、]\s+", re.M)
-
-
-def to_bubbles(text: str) -> list[str]:
-    text = _THINK.sub("", text).replace("</think>", "").strip()
-    parts = []
-    for line in re.split(r"\n+", text):
-        line = _MD.sub("", _ACTION.sub("", line.strip())).strip()
-        if line:
-            parts.append(line)
-    if len(parts) > 3:  # 最多 3 个气泡
-        parts = parts[:2] + ["，".join(parts[2:])]
-    return parts or ["嗯嗯"]
-
 
 FALLBACK = {
     "work": ["在开会呢，等下回你哦", "被拉去对需求了，晚点找你"],
@@ -159,8 +139,8 @@ def recent_history(limit_turns: int) -> list[dict]:
 def save(role: str, content: str, **kw) -> int:
     with closing(db()) as c, c:
         cur = c.execute(
-            "INSERT INTO messages(role, content, model, source, latency_ms, created_at) VALUES (?,?,?,?,?,?)",
-            (role, content, kw.get("model"), kw.get("source"), kw.get("latency_ms"), now_cn().isoformat()),
+            "INSERT INTO messages(role, content, model, source, latency_ms, created_at, rule_id) VALUES (?,?,?,?,?,?,?)",
+            (role, content, kw.get("model"), kw.get("source"), kw.get("latency_ms"), now_cn().isoformat(), kw.get("rule_id", "")),
         )
         return cur.lastrowid
 
@@ -173,48 +153,19 @@ async def chat(body: ChatIn):
     persona = P.load_persona(PERSONA_PATH)  # 每次读，改人设不用重启
     now = now_cn()
     past = recent_history(HISTORY_TURNS)
-    use_s1_context = persona.get("verification_policy_version", 2) >= 5
-    policy = demand4guard if persona.get("verification_policy_version", 2) >= 15 else demand3guard if persona.get("verification_policy_version", 2) >= 14 else demand2guard if persona.get("verification_policy_version", 2) >= 13 else demandguard if persona.get("verification_policy_version", 2) >= 12 else sg13guard if persona.get("verification_policy_version", 2) >= 11 else sg12guard if persona.get("verification_policy_version", 2) >= 10 else sg11guard if persona.get("verification_policy_version", 2) >= 9 else sg1guard if persona.get("verification_policy_version", 2) >= 8 else s1guard
-    shared_urgent = persona.get("urgent_policy_version", 0) >= 8
-    system = policy.build_system_prompt(persona, now, msg, past) if use_s1_context else P.build_system_prompt(persona, now, current_message=msg)
-    messages = [{"role": "system", "content": system}]
-    messages += past
-    messages.append({"role": "user", "content": msg})
     save("user", msg)
-
     t0 = time.time()
-    use_followup = persona.get("verification_policy_version", 2) >= 3
-    guarded = sg1guard.urgent_reply(msg, past) if shared_urgent else policy.urgent_reply(msg, past) if use_s1_context else followup.urgent_reply(msg) if use_followup else urgent_reply(msg)
+    rule_id = ""
     try:
-        if guarded:
-            bubbles, source = to_bubbles(guarded), "safety_guard"
-        else:
-            async with httpx.AsyncClient(timeout=60) as cli:
-                r = await cli.post(VLLM_URL, json={
-                    "model": MODEL, "messages": messages,
-                    "temperature": 0.8, "top_p": 0.9, "max_tokens": 256,
-                    "presence_penalty": 0.3,
-                    "chat_template_kwargs": {"enable_thinking": False},
-                })
-                r.raise_for_status()
-                raw = r.json()["choices"][0]["message"]["content"] or ""
-                async def regenerate(editor):
-                    rr = await cli.post(VLLM_URL, json={"model": MODEL, "messages": editor,
-                        "temperature": .2, "max_tokens": 300, "chat_template_kwargs": {"enable_thinking": False}})
-                    rr.raise_for_status()
-                    return rr.json()["choices"][0]["message"]["content"] or ""
-                if use_s1_context:
-                    raw, source, _ = await policy.verify_draft(persona, msg, now, raw, regenerate, past)
-                else:
-                    raw, source, _ = await (followup.verify_draft if use_followup else verify_draft)(persona, msg, now, raw, regenerate)
-            bubbles = to_bubbles(raw)
-    except Exception as e:  # 模型挂了：按时段回一句，不弹报错
-        print(f"[eve-web] model error: {e!r}", flush=True)
-        bubbles, source = [random.choice(FALLBACK[P.scene_key(now)])], "fallback"
+        result = await generate_reply(persona, {"url": VLLM_URL, "model": MODEL}, msg, past, now)
+        bubbles, source, rule_id = result.text.split("\n"), result.source, result.rule_id
+    except Exception:
+        logger.exception("Main reply failed model=%s policy=%s", MODEL, persona.get("verification_policy_version", 2))
+        bubbles, source, rule_id = [random.choice(FALLBACK[P.scene_key(now)])], "fallback", "generation_failed"
     ms = int((time.time() - t0) * 1000)
     reply = "\n".join(bubbles)
-    mid = save("eve", reply, model=MODEL, source=source, latency_ms=ms)
-    return {"id": mid, "bubbles": bubbles, "source": source, "latency_ms": ms}
+    mid = save("eve", reply, model=MODEL, source=source, latency_ms=ms, rule_id=rule_id)
+    return {"id": mid, "bubbles": bubbles, "source": source, "latency_ms": ms, "rule_id": rule_id}
 
 
 @app.get("/api/history")
@@ -252,12 +203,15 @@ def status():
 @app.get("/healthz")
 async def healthz():
     try:
-        async with httpx.AsyncClient(timeout=5) as cli:
-            r = await cli.get(VLLM_URL.replace("/chat/completions", "/models"))
-            models = [m["id"] for m in r.json()["data"]]
-        return {"ok": MODEL in models, "models": models}
-    except Exception as e:
-        return JSONResponse({"ok": False, "error": repr(e)}, status_code=503)
+        configured = [(P.load_persona(PERSONA_PATH), {"url":VLLM_URL,"model":MODEL})]
+        if comparison.CONFIG.exists():
+            for cfg in json.loads(comparison.CONFIG.read_text()).get("candidates", []):
+                configured.append((P.load_persona(cfg.get("persona_path") or P.DEFAULT_PERSONA), cfg))
+        result = await dependency_health(configured)
+        return JSONResponse(result, status_code=200 if result["ok"] else 503)
+    except Exception:
+        logger.exception("Dependency health check failed")
+        return JSONResponse({"ok":False,"error":"dependency_check_failed"}, status_code=503)
 
 
 @app.get("/", response_class=HTMLResponse)

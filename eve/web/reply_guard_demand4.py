@@ -1,28 +1,28 @@
 """SD4: local post-draft context review only for unsupported action claims."""
-import collections,json,re
+import collections,json,re,logging,os
+from urllib.parse import urlsplit
 import httpx
 import reply_guard_demand3 as prior
 build_system_prompt=prior.build_system_prompt
 urgent_reply=prior.urgent_reply
 contract_for=prior.contract_for
+logger = logging.getLogger(__name__)
+# Kept for historical diagnostics; production counts are durable rule_id rows
+# in main messages and blind reply_audit, not this process-local counter.
 REVIEW_COUNTS=collections.Counter()
+VERIFIER_URL = os.environ.get('EVE_CONTEXT_VERIFIER_URL', 'http://127.0.0.1:8006/v1/chat/completions')
+VERIFIER_MODEL = os.environ.get('EVE_CONTEXT_VERIFIER_MODEL', 'eve-context-verifier')
+if urlsplit(VERIFIER_URL).hostname not in {'127.0.0.1', 'localhost', '::1'}:
+    raise ValueError('Context verification must stay on the GPU host')
 
 
 def grounded_claim_edit(message, history, draft):
-    users='\n'.join([x['content']for x in (history or [])if x.get('role')=='user'][-3:]+[message])
-    # Someone else collecting tomorrow's food does not make the user a traveller.
-    collecting=re.search(r'妹妹|哥哥|弟弟|一份给[他她]',users) and re.search(r'明天|明早|早上',users) and re.search(r'自己拿|带走|自取',users)
-    travelling=re.search(r'我(?:也|要|明天)?.{0,5}(?:出发|出门|赶路|去外地|坐车)',users)
-    edited=draft
-    if collecting and not travelling:
-        wrong=re.compile(r'明天.{0,5}(?:出发|见)|出发前|路上|到家.{0,5}报平安|回笼觉|趁热.{0,5}(?:给|吃)|别让[他她]等')
-        chunks=re.findall(r'[^，。！？；\n]+[，。！？；\n]?',edited)
-        kept=''.join(s for s in chunks if not wrong.search(s)).strip('，；\n ')
-        if kept:edited=kept
-    if re.search(r'画|水彩|作品',users) and re.search(r'放进文件夹|收进文件夹',message):
-        edited=re.sub(r'我(?=(?:就|来|会)?把.{0,12}(?:放进|收进)文件夹)', '你', edited)
-    if edited!=draft:edited=re.sub(r'[，；]$', '。', edited)
-    return edited
+    """Compatibility shim: case-specific actor/time regex edits are retired.
+
+    Existing imports keep working, but no unverified word replacement is made.
+    Generic local context review below is the only contextual editing path.
+    """
+    return draft
 
 
 def needs_context_review(message,history,draft):
@@ -36,9 +36,6 @@ def needs_context_review(message,history,draft):
 
 async def verify_draft(persona,message,now,draft,regenerate,history=None):
     reply,source,rule=await prior.verify_draft(persona,message,now,draft,regenerate,history)
-    if source=='model':
-        edited=grounded_claim_edit(message,history,reply)
-        if edited!=reply:return edited,'grounded_edit','explicit_actor_time'
     if source!='model' or not needs_context_review(message,history,reply):return reply,source,rule
     users=[x['content']for x in (history or [])if x.get('role')=='user'][-3:]+[message]
     context='\n'.join(users)
@@ -48,8 +45,8 @@ async def verify_draft(persona,message,now,draft,regenerate,history=None):
         # A local general instruction model checks context; real chats never
         # leave the GPU host. The ordinary generator remains the S1 endpoint.
         async with httpx.AsyncClient(timeout=30) as client:
-            response=await client.post('http://127.0.0.1:8006/v1/chat/completions',json={
-                'model':'eve-context-verifier','messages':request,'temperature':0,
+            response=await client.post(VERIFIER_URL,json={
+                'model':VERIFIER_MODEL,'messages':request,'temperature':0,
                 'max_tokens':450,'response_format':{'type':'json_object'},
                 'chat_template_kwargs':{'enable_thinking':False}})
             response.raise_for_status()
@@ -64,10 +61,10 @@ async def verify_draft(persona,message,now,draft,regenerate,history=None):
             REVIEW_COUNTS['unproven']+=1
             return reply,'model','context_review_unproven'
         # Existing fact/boundary verification still applies to an accepted edit.
-        fixed=grounded_claim_edit(message,history,fixed)
         final,edit_source,edit_rule=await prior.verify_draft(persona,message,now,fixed,regenerate,history)
         REVIEW_COUNTS['edited']+=1
         return final,edit_source if edit_source!='model'else'repaired_model',edit_rule or'context_claim_local27b'
-    except Exception:
+    except Exception as error:
+        logger.warning('Context verification unavailable policy=15 kind=%s', type(error).__name__, exc_info=True)
         REVIEW_COUNTS['unresolved']+=1
         return reply,'model','context_review_unresolved'

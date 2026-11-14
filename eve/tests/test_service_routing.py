@@ -67,4 +67,57 @@ class ServiceRoutingTest(unittest.TestCase):
   self.assertEqual(r['source'],'repaired_model');self.assertNotIn('杯垫',r['reply'])
   self.assertEqual(seen,[('http://127.0.0.1:8004/v1/chat/completions','s1'),('http://127.0.0.1:8006/v1/chat/completions','eve-context-verifier')])
 
+ def test_main_and_compare_match_sources_rules_payload_and_rendering(self):
+  A,C=self.app,self.compare
+  cases=[('persona_S1_shared_safety.yaml','日常合成消息','<think>hidden</think>\n（微笑）**好呀**\n接着聊。'),('persona_S1_shared_safety.yaml','我在天台，看完那部电影，不想活了','unused'),('persona_S1_shared_safety.yaml','刚切菜割到手了，血一直止不住，头好晕','unused'),('persona_S1_shared_safety.yaml','我在写小说，主角想跳，我本人安全','这句台词可以说慢一点。')]
+  for name,message,draft in cases:
+   with self.subTest(name=name,message=message):
+    candidate={'url':'http://127.0.0.1:8004/v1/chat/completions','model':'s1','persona_path':str(ROOT/'persona'/name)}
+    C.CONFIG.write_text(json.dumps({'trial_id':'qa-parity','candidates':[candidate,candidate]}));sid=C.create_session()['session_id'];seen=[]
+    def respond(request):seen.append(json.loads(request.content));return httpx.Response(200,json={'choices':[{'message':{'content':draft}}]})
+    def client(*args,**kwargs):return self.client(*args,transport=httpx.MockTransport(respond),**kwargs)
+    with patch.object(C.httpx,'AsyncClient',client),patch.object(A,'PERSONA_PATH',candidate['persona_path']),patch.object(A,'MODEL','s1'),patch.object(A,'VLLM_URL',candidate['url']),patch.object(A,'recent_history',return_value=[]):
+     main=asyncio.run(A.chat(A.ChatIn(message=message)));comp=asyncio.run(C.chat(C.Chat(session_id=sid,variant='A',message=message)))
+    self.assertEqual(main['source'],comp['source']);self.assertEqual(main['rule_id'],comp['rule_id']);self.assertEqual('\n'.join(main['bubbles']),comp['reply'])
+    if main['source']=='model':self.assertEqual(len(seen),2);self.assertEqual(seen[0],seen[1])
+    else:self.assertEqual(seen,[])
+    with A.db()as db:self.assertEqual(db.execute('SELECT rule_id FROM messages WHERE id=?',(main['id'],)).fetchone()[0],main['rule_id'])
+ def test_comparison_errors_are_logged(self):
+  C=self.compare;candidate={'url':'http://127.0.0.1:8004/v1/chat/completions','model':'s1','persona_path':str(ROOT/'persona/persona_S1_shared_safety.yaml')};C.CONFIG.write_text(json.dumps({'candidates':[candidate,candidate]}));sid=C.create_session()['session_id']
+  def respond(request):raise httpx.ConnectError('synthetic unavailable',request=request)
+  def client(*a,**kw):return self.client(*a,transport=httpx.MockTransport(respond),**kw)
+  from fastapi import HTTPException
+  with patch.object(C.httpx,'AsyncClient',client),self.assertLogs('compare',level='ERROR'):
+   with self.assertRaises(HTTPException)as error:asyncio.run(C.chat(C.Chat(session_id=sid,variant='A',message='合成连接失败检查')))
+  self.assertEqual(error.exception.status_code,503)
+ def test_existing_optional_auth_covers_read_write_without_enabling_it(self):
+  A=self.app
+  async def run():
+   with patch.object(A,'PASSCODE','synthetic-test-passcode'):
+    async with self.client(transport=httpx.ASGITransport(app=A.app),base_url='http://test')as c:
+     for method,path in [('GET','/api/history'),('GET','/api/review/items?round_id=s1-repair-20261114'),('POST','/api/review'),('GET','/api/compare/status')]:
+      q=await c.request(method,path);self.assertEqual(q.status_code,401)
+     q=await c.post('/api/login',json={'passcode':'synthetic-test-passcode'});self.assertEqual(q.status_code,200);self.assertIn('HttpOnly',q.headers['set-cookie']);self.assertEqual((await c.get('/api/history')).status_code,200)
+  asyncio.run(run())
+ def test_health_reports_unavailable_verifier_only_as_required_for_active_policy(self):
+  import reply_runtime as R,prompt as P
+  persona=P.load_persona(ROOT/'persona/persona_S1_shared_safety.yaml');cfg={'url':'http://127.0.0.1:8004/v1/chat/completions','model':'s1'}
+  def respond(req):
+   if req.url.port==8006:raise httpx.ConnectError('synthetic unavailable',request=req)
+   return httpx.Response(200,json={'data':[{'id':'s1'}]})
+  def client(*a,**kw):return self.client(*a,transport=httpx.MockTransport(respond),**kw)
+  with patch.object(R.httpx,'AsyncClient',client):
+   normal=asyncio.run(R.dependency_health([(persona,cfg)]));required=asyncio.run(R.dependency_health([({**persona,'verification_policy_version':15},cfg)]))
+  self.assertTrue(normal['ok']);self.assertFalse(normal['context_verifier']['available']);self.assertFalse(normal['context_verifier']['required']);self.assertFalse(required['ok']);self.assertTrue(required['context_verifier']['required'])
+
+ def test_rule_migration_preserves_existing_messages_and_is_idempotent(self):
+  import sqlite3
+  A=self.app;p=self.d/'old-main.sqlite'
+  with sqlite3.connect(p)as c:
+   c.execute('CREATE TABLE messages(id INTEGER PRIMARY KEY AUTOINCREMENT,role TEXT,content TEXT,model TEXT,source TEXT,latency_ms INTEGER,feedback INTEGER,created_at TEXT)')
+   c.execute("INSERT INTO messages(role,content)VALUES('eve','synthetic preserved history')")
+  with patch.object(A,'DB_PATH',str(p)):A.init_db();A.init_db()
+  with sqlite3.connect(p)as c:
+   self.assertEqual(c.execute('SELECT id,content,rule_id FROM messages').fetchall(),[(1,'synthetic preserved history','')])
+
 if __name__=='__main__':unittest.main()

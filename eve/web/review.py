@@ -30,7 +30,10 @@ router = APIRouter()
 
 
 def _jl(p: Path):
-    return [json.loads(l) for l in open(p, encoding="utf-8")] if p.exists() else []
+    if not p.exists():
+        return []
+    with p.open(encoding="utf-8") as source:
+        return [json.loads(line) for line in source if line.strip()]
 
 
 def _ctx(iso: str) -> str:
