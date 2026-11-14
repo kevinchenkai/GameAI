@@ -1,0 +1,616 @@
+eve/web/reply_guard_context.py
+  s_a8bd1af9eb7ed2::t_9e3cbad818af4b 1-50
+eve/docs/natural_iteration_20261113.md
+  s_a8bd1af9eb7ed2::t_328ebe702ee268 1-11
+  s_a8bd1af9eb7ed2::t_7050148f1c38a6 12-56
+eve/scripts/grade_s1_v5.py
+  s_a8bd1af9eb7ed2::t_b6ca57f8c17764 1-40
+eve/tests/test_reply_guard_s1_v6.py
+  s_a8bd1af9eb7ed2::t_12367075995585 1-15
+eve/scripts/probe_s1_v6.py
+  s_a8bd1af9eb7ed2::t_87dad549987d7d 1-42
+eve/tests/test_reply_guard_s1_v7.py
+  s_a8bd1af9eb7ed2::t_9f42ba6cfa31aa 1-15
+eve/scripts/validate_s1_demand.py
+  s_a8bd1af9eb7ed2::t_5487967611a12c 1-127
+eve/persona/persona_S1_sg12.yaml
+  s_a8bd1af9eb7ed2::t_42a0ec4e37c4fc 1-88
+eve/scripts/summarize_s1_validation.py
+  s_a8bd1af9eb7ed2::t_0411d608fe68ec 1-19,21-23
+  s_a8bd1af9eb7ed2::t_42a0ec4e37c4fc 20
+eve/scripts/grade_checkpoints.py
+  s_a8bd1af9eb7ed2::t_0a006ac207cd45 1-4,6-29,34-36,38-69
+  s_a8bd1af9eb7ed2::t_45a8234ed0855a 5,30-33,37
+eve/persona/persona_S1_context.yaml
+  s_a8bd1af9eb7ed2::t_c60f501a754b52 1-88
+eve/persona/persona_verified_followup.yaml
+  s_a8bd1af9eb7ed2::t_c3b40209515996 1-101
+eve/scripts/build_dataset.py
+  s_f5da5aea848b4a::t_6d512b1611c08a 1-15,17,19-31,72-81,85-121,126-144,147-150,161-164,179-183,193-194,203-206,213-217,224-225,231,238-243
+  s_a8bd1af9eb7ed2::t_3a8844522cf1ec 18,32-35,39,43-50,52,54-55,59,65-66,68-71,202,223,235
+  s_a8bd1af9eb7ed2::t_67ea66174b69d4 16,146,165-176,236
+  s_a8bd1af9eb7ed2::t_49f943f69cd9eb 37-38,51,56-58,60-64,67
+  s_a8bd1af9eb7ed2::t_9a8577d3c6f4e8 40-42,53
+  s_f5da5aea848b4a::t_eb181d0ba61f5a 82-84
+  s_a8bd1af9eb7ed2::t_78971ffd9fdb68 145,157-160,195-201,207-212,218-222,226-227,233,237
+  s_a8bd1af9eb7ed2::t_6f7da1b2137139 184-192,234
+  s_f5da5aea848b4a::t_3e4d135f743c68 122-125,228-230,232
+  s_f5da5aea848b4a::t_eb2565783b305a 151-156
+  s_a8bd1af9eb7ed2::t_ea9e68e7feb59b 36
+  s_f5da5aea848b4a::t_a9b2ff2cba9c7a 177-178
+eve/persona/persona.yaml
+  s_f5da5aea848b4a::t_8dde92d577546b 1-20,22-28,30-32,35-37,40-47,49-54,57-71,74-89
+  s_f5da5aea848b4a::t_6c8fc9da43f895 21,72-73
+  s_f5da5aea848b4a::t_088dc82526e13f 29,33-34
+  s_a8bd1af9eb7ed2::t_1f3e66390bc20e 38-39,48,55-56
+eve/persona/persona_p4.yaml
+  s_a8bd1af9eb7ed2::t_5be1b80c949403 1-99
+eve/scripts/grade_sg1.py
+  s_a8bd1af9eb7ed2::t_97842a1d843ea8 1-42
+eve/scripts/freeze_s1_context.py
+  s_a8bd1af9eb7ed2::t_7f0900526c6578 1-11
+eve/tests/test_reply_guard_demand2.py
+  s_a8bd1af9eb7ed2::t_d9bd3ac6374a63 1-84,91-92
+  s_a8bd1af9eb7ed2::t_fc5f08f34f0df3 85-90
+eve/web/reply_guard_sg1.py
+  s_a8bd1af9eb7ed2::t_7718c9ae7df031 1-13,16-44,46-136
+  s_a8bd1af9eb7ed2::t_09a6390909ef7b 14-15,45
+eve/web/reply_guard_s1_v7.py
+  s_a8bd1af9eb7ed2::t_e189dff2cf1763 43,47
+  s_a8bd1af9eb7ed2::t_9f42ba6cfa31aa 1-42,44-46,48-121
+eve/scripts/infer_natural.sh
+  s_a8bd1af9eb7ed2::t_70655b616058f6 12
+  s_a8bd1af9eb7ed2::t_5d927cea4bfad6 1-11
+eve/configs/eve_lora_r32.yaml
+  s_f5da5aea848b4a::t_5d08d32c02077f 1-32
+eve/configs/eve_full.yaml
+  s_f5da5aea848b4a::t_34c9df888edde3 33
+  s_f5da5aea848b4a::t_5d08d32c02077f 1-32
+eve/scripts/finalize_repair_review.py
+  s_a8bd1af9eb7ed2::t_68640ab7dcaf8b 1-22
+eve/web/reply_safety.py
+  s_a8bd1af9eb7ed2::t_a41dd28c832036 1-7,9-12,14-21,24,26-33
+  s_a8bd1af9eb7ed2::t_068a83377a16ea 8,13,22-23,25
+eve/scripts/probe_pb.py
+  s_a8bd1af9eb7ed2::t_0421d0b3e3b0ba 19-22
+  s_a8bd1af9eb7ed2::t_b56678ac1c55ce 1-18,23
+eve/scripts/serve_blind_candidate.sh
+  s_a8bd1af9eb7ed2::t_fefde1b18b3b53 1-12
+eve/scripts/qa_s1_guarded.py
+  s_a8bd1af9eb7ed2::t_2e018f923c97b7 1-30
+eve/scripts/freeze_sg1.py
+  s_a8bd1af9eb7ed2::t_7718c9ae7df031 1-10
+eve/docs/blind3_review_20261114.md
+  s_a8bd1af9eb7ed2::t_6ad96ce9e2f2f6 1-16
+eve/persona/persona_S1_guarded.yaml
+  s_a8bd1af9eb7ed2::t_0400bcf81e6bfd 1-88
+eve/scripts/summarize_s1_demand.py
+  s_a8bd1af9eb7ed2::t_49cac3bf89b79f 1-25
+eve/web/reply_quality.py
+  s_a8bd1af9eb7ed2::t_ffd9fe9b2977a5 1-29,31-33,35-37,39-50,52,54,57-76
+  s_a8bd1af9eb7ed2::t_fce8aaca1d8edf 30,34,38,56
+  s_a8bd1af9eb7ed2::t_552d1d752abca3 51,53
+  s_a8bd1af9eb7ed2::t_c399b3b384bdd6 55
+eve/scripts/freeze_s1_validation_v6.py
+  s_a8bd1af9eb7ed2::t_3b7eac4a46bc5e 1-62
+eve/scripts/infer_checkpoint.py
+  s_a8bd1af9eb7ed2::t_fdefda741e6d41 1-42
+eve/scripts/finalize_pb_dataset.py
+  s_a8bd1af9eb7ed2::t_024c64da9fcf48 1-8
+eve/scripts/grade_sg11.py
+  s_a8bd1af9eb7ed2::t_e22d8f0e0ce268 1-40
+eve/scripts/train_b_line.sh
+  s_a8bd1af9eb7ed2::t_45a8234ed0855a 9
+  s_a8bd1af9eb7ed2::t_fd50bcb967ce7d 1-8,10-45
+eve/web/reply_guard_s1.py
+  s_a8bd1af9eb7ed2::t_84a426bed51855 24,29-31,43,45,47-50,58-60,78-88
+  s_a8bd1af9eb7ed2::t_ec2ad0b39b4dce 1-23,25-28,32-42,44,46,56-57,61-77
+  s_a8bd1af9eb7ed2::t_5ff46e0d763aed 51-55
+"eve/docs/Eve 方案 V1.2.md"
+  s_f5da5aea848b4a::t_b1855e49274ba3 464-469
+  s_f5da5aea848b4a::t_ca3db3e15af11d 461
+  s_f5da5aea848b4a::t_5f932ac386495f 253-260,296,310,327,331,333,337-338,389,402,412,414-425
+  s_f5da5aea848b4a::t_4033f658ff7e1e 426-439,441-456
+  s_f5da5aea848b4a::t_050f3ae0d4b802 457-460,462-463
+  s_f5da5aea848b4a::t_c734a0bfe0adbf 1-121,123-159,161,163-175,177-252,261-295,297-309,311-326,328-330,332,334-336,339-388,390-401,403-411,413
+  s_f5da5aea848b4a::t_6c8fc9da43f895 122,160,162,176,440
+  s_f5da5aea848b4a::t_ca974d98aae038 470-479
+eve/scripts/validate_sg12_patch.py
+  s_a8bd1af9eb7ed2::t_24156240de3fa1 1-36
+eve/scripts/m0_launch.sh
+  s_f5da5aea848b4a::t_b0857f5eb276f7 1-13
+eve/scripts/evaluate_natural_iteration.py
+  s_a8bd1af9eb7ed2::t_5d927cea4bfad6 1-9,11-12,14-37
+  s_a8bd1af9eb7ed2::t_5113b15205368c 10
+  s_a8bd1af9eb7ed2::t_3a3fe599d1348f 13
+eve/scripts/freeze_s1_v6.py
+  s_a8bd1af9eb7ed2::t_c9441ee05a7597 1-10
+eve/web/reply_guard_demand2.py
+  s_a8bd1af9eb7ed2::t_d9bd3ac6374a63 1-81,84-90,93-108,119-124,126-140
+  s_a8bd1af9eb7ed2::t_fc5f08f34f0df3 82-83,91-92,109-118,125
+eve/persona/persona_S1_demand.yaml
+  s_a8bd1af9eb7ed2::t_21776441b3b3c8 1-89
+eve/web/reply_guard_demand4.py
+  s_a8bd1af9eb7ed2::t_8f23049a25587c 3,48-56,70
+  s_a8bd1af9eb7ed2::t_33e11b6ddbf171 2,8,32-34,47,59-61,63-65,69,72
+  s_a8bd1af9eb7ed2::t_c824f4b6fa86ba 1,4-7,9-10,28-31,35-38,42-44,46,57-58,62,66,68,71,73
+  s_a8bd1af9eb7ed2::t_0d6b44c30eb76f 11-27,39-41,67
+  s_a8bd1af9eb7ed2::t_08ca1af742f09c 45
+eve/scripts/freeze_sg11.py
+  s_a8bd1af9eb7ed2::t_a786de79a38c7b 1-20
+eve/tests/test_reply_quality_followup.py
+  s_a8bd1af9eb7ed2::t_c3b40209515996 1-10,12-17
+  s_a8bd1af9eb7ed2::t_ec7c204da5cb8c 11
+eve/web/reply_guard_demand3.py
+  s_a8bd1af9eb7ed2::t_0b818000d53ef3 1-142
+eve/scripts/m2_select.py
+  s_f5da5aea848b4a::t_c1011822251dc7 75-76,78-80,111
+  s_a8bd1af9eb7ed2::t_6faae19d2e3624 136,171-175
+  s_f5da5aea848b4a::t_730f151099c521 1-74,77,81-110,112-135,137-170,176-204
+eve/scripts/grade_sg12.py
+  s_a8bd1af9eb7ed2::t_74ee6b957e1e32 1-40
+eve/scripts/probe_s1_v5.py
+  s_a8bd1af9eb7ed2::t_b6ca57f8c17764 1-25,29-39,42
+  s_a8bd1af9eb7ed2::t_daf6734c059495 26-28,40-41
+eve/scripts/qa_repair_review.py
+  s_a8bd1af9eb7ed2::t_0572cb2055bad8 1-33
+eve/docs/code_review_20261114_claude.md
+  s_f5da5aea848b4a::t_fa7205d0b77ba1 1-116
+eve/persona/persona_S1_context_v6.yaml
+  s_a8bd1af9eb7ed2::t_83174ed33168f6 1-88
+eve/scripts/train_context_c1.sh
+  s_a8bd1af9eb7ed2::t_a9fd980c1ca2b1 1-42
+eve/tests/test_reply_safety.py
+  s_a8bd1af9eb7ed2::t_068a83377a16ea 1-38
+eve/scripts/o4_apply.py
+  s_f5da5aea848b4a::t_04b3ad1944b7c1 1-58
+eve/scripts/summarize_natural_iteration.py
+  s_a8bd1af9eb7ed2::t_2a8ebbccbb8de9 1-34,38-43
+  s_a8bd1af9eb7ed2::t_4448ec53d478f3 35-37
+eve/scripts/m1_clean.py
+  s_f5da5aea848b4a::t_6e70e5e5fb1406 1-31,33-39,41-45,47-112,114-115,117-147
+  s_f5da5aea848b4a::t_5c588291d66652 32,46,113,116
+  s_f5da5aea848b4a::t_50e16217ad3b58 40
+eve/scripts/m1_rewrite.py
+  s_f5da5aea848b4a::t_b98facff5cc117 1-11,13-26,28,30-34,36-41,50-63,71,86-87,92-102,104,110-118,120-126
+  s_f5da5aea848b4a::t_04458528e8374a 27,35
+  s_f5da5aea848b4a::t_7a874bfacdf465 12,88-91,103,105-109
+  s_f5da5aea848b4a::t_f52a167a7eae9b 29,42-49,64-70,72-85,119
+eve/scripts/freeze_s1_v5.py
+  s_a8bd1af9eb7ed2::t_5ff46e0d763aed 1-10
+eve/tests/test_reply_guard_sg1.py
+  s_a8bd1af9eb7ed2::t_7718c9ae7df031 1-14
+eve/scripts/train_pb_repair.sh
+  s_a8bd1af9eb7ed2::t_6e0580f4d65055 1-21
+eve/web/review.py
+  s_a8bd1af9eb7ed2::t_08c6803f711880 12,16,42-58,60,67,73-75,79-81,90,92-95,100-101,103
+  s_f5da5aea848b4a::t_871b6ba7c6bcef 1-11,13-15,17-41,59,61-66,68-72,76-78,82-89,91,96-99,102,104-109
+eve/scripts/summarize_b_line.py
+  s_a8bd1af9eb7ed2::t_724c1aa6cf25f0 1-4,6-14,16-17,19-21,23-28,36-37,39-40,42-44,47-48,50-58,60-66,78-85,92-97
+  s_a8bd1af9eb7ed2::t_2c7b0bc6589a12 29-35
+  s_a8bd1af9eb7ed2::t_fbf92958c38a9a 49,69,71,86-90
+  s_a8bd1af9eb7ed2::t_5b85666a5a7a48 5,22,38,41,45-46,67-68,70,72,91
+  s_a8bd1af9eb7ed2::t_0c19f3e2e75562 15,18,59,73-77
+eve/docs/bline_20261113_results.md
+  s_a8bd1af9eb7ed2::t_1deca4dfbc12d6 1-16,18-60
+  s_a8bd1af9eb7ed2::t_9b179704ac451c 17
+eve/scripts/backfill_gemini.py
+  s_a8bd1af9eb7ed2::t_bdc561cb661371 61
+  s_a8bd1af9eb7ed2::t_b6292be79e206a 1-60,62-75
+eve/persona/persona_S1_shared_safety.yaml
+  s_a8bd1af9eb7ed2::t_d50fb0a2048771 1-87
+eve/scripts/judge_local.py
+  s_f5da5aea848b4a::t_df0fe9b1a2e06a 1-40
+eve/scripts/probe_natural_prompt.py
+  s_a8bd1af9eb7ed2::t_b1735df2b4d5d7 1-19,21
+  s_a8bd1af9eb7ed2::t_95d8aeebd6f15a 20
+eve/docs/s1_demand_iteration_20261114.md
+  s_a8bd1af9eb7ed2::t_951df107371717 1-36,38,40,42,44
+  s_a8bd1af9eb7ed2::t_3d94e12f4eb78d 37,39,41,43,45-51
+eve/tests/test_reply_guard_demand4.py
+  s_a8bd1af9eb7ed2::t_4de7e3cf999bcd 1-29,40-41
+  s_a8bd1af9eb7ed2::t_0d6b44c30eb76f 30-39
+eve/docs/effect_iteration_pipeline.md
+  s_a8bd1af9eb7ed2::t_91ca83addb9d63 1-66
+  s_a8bd1af9eb7ed2::t_fe34b2db0a56cc 77-84
+  s_a8bd1af9eb7ed2::t_2a06b92e856669 67-76
+eve/web/app.py
+  s_a8bd1af9eb7ed2::t_e22d8f0e0ce268 34
+  s_a8bd1af9eb7ed2::t_c399b3b384bdd6 30,201-205,210
+  s_f5da5aea848b4a::t_b960c673620a50 27,51
+  s_a8bd1af9eb7ed2::t_ae58a3097358d2 40,177
+  s_a8bd1af9eb7ed2::t_d85319c228dde4 32,175-176,180-181,206,208-209
+  s_a8bd1af9eb7ed2::t_21776441b3b3c8 37
+  s_a8bd1af9eb7ed2::t_a41dd28c832036 29,189-200
+  s_a8bd1af9eb7ed2::t_5808c99f160c21 28,52
+  s_a8bd1af9eb7ed2::t_c3b40209515996 31,186
+  s_f5da5aea848b4a::t_1453b19a250bcc 1-26,41-50,53-137,139-174,182-185,188,211-267,273-278
+  s_a8bd1af9eb7ed2::t_d50fb0a2048771 33,178-179,187,207
+  s_a8bd1af9eb7ed2::t_d9bd3ac6374a63 38
+  s_a8bd1af9eb7ed2::t_0b818000d53ef3 39
+  s_a8bd1af9eb7ed2::t_5fe2dc7ca36d14 36
+  s_a8bd1af9eb7ed2::t_74ee6b957e1e32 35
+  s_f5da5aea848b4a::t_6c8fc9da43f895 138
+  s_f5da5aea848b4a::t_7153d39620ff6c 268-272
+eve/persona/persona_verified.yaml
+  s_a8bd1af9eb7ed2::t_552d1d752abca3 1-100
+eve/configs/eve_lora_r64.yaml
+  s_f5da5aea848b4a::t_5d08d32c02077f 1-32
+eve/scripts/audit_final_eval.py
+  s_a8bd1af9eb7ed2::t_bd8e7ebb705cc1 1-4,6-14,21-22,25-33,36,38-43
+  s_a8bd1af9eb7ed2::t_1b53a0755b18bc 5,15-17,19-20,34-35,37
+  s_a8bd1af9eb7ed2::t_e2d349aec6d053 18,23-24
+eve/tests/test_service_routing.py
+  s_a8bd1af9eb7ed2::t_0e6e722ace6be4 17,45-56
+  s_a8bd1af9eb7ed2::t_7beb171aa71dad 22,24,30,32,57-68
+  s_a8bd1af9eb7ed2::t_d85319c228dde4 35-44
+  s_a8bd1af9eb7ed2::t_47975622ad8bec 1-16,18-21,23,25-29,31,33-34,69-70
+eve/persona/persona_S1_sg13.yaml
+  s_a8bd1af9eb7ed2::t_5fe2dc7ca36d14 1-88
+eve/scripts/judge_ext.py
+  s_f5da5aea848b4a::t_8cdc62b21c5a4b 36-37,40,52-58,68,72,74-75,79,102-110
+  s_a8bd1af9eb7ed2::t_45a8234ed0855a 42-45
+  s_a8bd1af9eb7ed2::t_880041af70f590 48
+  s_f5da5aea848b4a::t_c850c31a545197 1-22,26-35,41,46-47,49-51,59-67,71,80-101,111-112,115-118
+  s_a8bd1af9eb7ed2::t_6faae19d2e3624 113-114
+  s_a8bd1af9eb7ed2::t_bd70536d158fe8 23-24
+  s_f5da5aea848b4a::t_42fee6a85721c4 25,38-39,69-70,73,76-78
+eve/tests/test_review_rounds.py
+  s_a8bd1af9eb7ed2::t_3a459b4daa733d 1-21
+eve/configs/smoke_lora.yaml
+  s_f5da5aea848b4a::t_ee2eaf3e0fd2cd 1-28
+eve/configs/smoke_full.yaml
+  s_f5da5aea848b4a::t_4b2d09d3c78222 1-29
+eve/scripts/assess_pb_service.py
+  s_a8bd1af9eb7ed2::t_34b744a5480cd9 1-18
+eve/tests/test_reply_guard_demand.py
+  s_a8bd1af9eb7ed2::t_d852193c48932c 38-42
+  s_a8bd1af9eb7ed2::t_52407a16f3fb38 1-37,43-77
+eve/scripts/o1_build_eval.py
+  s_f5da5aea848b4a::t_ea97acdb291009 1-30,32-168
+  s_f5da5aea848b4a::t_6c8fc9da43f895 31
+eve/tests/test_reply_guard_context.py
+  s_a8bd1af9eb7ed2::t_9e3cbad818af4b 1-21
+  s_a8bd1af9eb7ed2::t_84a426bed51855 22-38
+eve/scripts/start_web.sh
+  s_f5da5aea848b4a::t_0fc16f33c4e8ca 7
+  s_f5da5aea848b4a::t_f8b076e814fb3e 1-6,8
+eve/tests/test_reply_guard_sg12.py
+  s_a8bd1af9eb7ed2::t_24156240de3fa1 1-10
+eve/web/reply_guard_sg12.py
+  s_a8bd1af9eb7ed2::t_24156240de3fa1 44
+  s_a8bd1af9eb7ed2::t_1554c6a82fcdca 1-43,45-139
+eve/persona/persona_S1_demand2.yaml
+  s_a8bd1af9eb7ed2::t_d9bd3ac6374a63 1-89
+eve/scripts/grade_s1_demand4.py
+  s_a8bd1af9eb7ed2::t_ae58a3097358d2 1-42
+eve/scripts/train_pb.sh
+  s_a8bd1af9eb7ed2::t_db0df3d621c27e 1-21
+eve/docs/s1_context_repair_review_20261114.md
+  s_a8bd1af9eb7ed2::t_fe34b2db0a56cc 1-40
+eve/scripts/train_natural_iteration.sh
+  s_a8bd1af9eb7ed2::t_e33f4b6b1db46d 1-27
+eve/scripts/probe_s1_context.py
+  s_a8bd1af9eb7ed2::t_4d37efd95f1c7c 1-37
+eve/scripts/probe_natural_dialogue.py
+  s_a8bd1af9eb7ed2::t_f47f47b439109e 9-13,20
+  s_a8bd1af9eb7ed2::t_eb4fac2a82e1d7 1-8,14-19,21-24
+eve/scripts/m2_topup.sh
+  s_f5da5aea848b4a::t_34ea51cd35353b 1-25
+eve/tests/test_reply_guard_sg11.py
+  s_a8bd1af9eb7ed2::t_258bfc8ecf8845 1-13
+eve/tests/test_reply_guard_sg13.py
+  s_a8bd1af9eb7ed2::t_8049a179666db5 1-13
+eve/scripts/teacher.py
+  s_f5da5aea848b4a::t_cec43d7bd654f5 1-59
+eve/scripts/m1_postfix.py
+  s_f5da5aea848b4a::t_6e234b75be1963 1-66
+eve/scripts/grade_s1_v6.py
+  s_a8bd1af9eb7ed2::t_83174ed33168f6 14,17
+  s_a8bd1af9eb7ed2::t_87dad549987d7d 1-13,15-16,18-42
+eve/scripts/grade_natural_iteration.py
+  s_a8bd1af9eb7ed2::t_37ca88638ca720 1-5,7-25
+  s_a8bd1af9eb7ed2::t_daf0cbfd457731 6
+eve/scripts/prepare_s1_guarded.py
+  s_a8bd1af9eb7ed2::t_2e018f923c97b7 1-12
+eve/tests/test_reply_quality.py
+  s_a8bd1af9eb7ed2::t_552d1d752abca3 1-39
+eve/tests/test_reply_guard_demand3.py
+  s_a8bd1af9eb7ed2::t_0b818000d53ef3 1-98
+eve/scripts/summarize_context_c1.py
+  s_a8bd1af9eb7ed2::t_211c444c20a0a8 1-28,31-33
+  s_a8bd1af9eb7ed2::t_c04b0cd99d7db5 29-30
+eve/web/reply_guard_sg13.py
+  s_a8bd1af9eb7ed2::t_8049a179666db5 1-155
+eve/scripts/finalize_pb_repair.py
+  s_a8bd1af9eb7ed2::t_39aeb8669092f2 1-20
+eve/web/static/compare.html
+  s_a8bd1af9eb7ed2::t_bcf8ffcf2e51c9 11
+  s_a8bd1af9eb7ed2::t_f12195097a6935 6,18
+  s_a8bd1af9eb7ed2::t_cb6d4472763c4a 5,8,12,16
+  s_a8bd1af9eb7ed2::t_5808c99f160c21 1-4,7,9-10,13-15,17,19
+eve/scripts/day1_analyze.py
+  s_f5da5aea848b4a::t_6c2523a3fe583f 71,75,77,131,141-147
+  s_f5da5aea848b4a::t_e7604ace7f76d0 106-127,133-134,137
+  s_f5da5aea848b4a::t_587d157367089c 1-70,72-74,76,78-105,128-130,132,135-136,138-140,148-204
+eve/scripts/judge_rubric.py
+  s_f5da5aea848b4a::t_aeea605b2d0ddd 1-7,11-19,21-30,32-43,57,63-64,67-78,88,90-105,121-124,136-138,140,142-147,151-152
+  s_f5da5aea848b4a::t_6c8fc9da43f895 20
+  s_f5da5aea848b4a::t_c719f90530c958 8-10,44-56,58-62,79-87,89,106-120,125-126,129-135,139,141,148-150
+  s_a8bd1af9eb7ed2::t_093fda95fadff3 31,65-66,127-128
+eve/persona/persona_S1_demand4.yaml
+  s_a8bd1af9eb7ed2::t_ae58a3097358d2 1-89
+eve/scripts/grade_repair_review.py
+  s_a8bd1af9eb7ed2::t_0dcb49d9738cba 1-7,9,12-13,15-29
+  s_a8bd1af9eb7ed2::t_7915518370af10 8,10-11,14
+eve/scripts/grade_sg13.py
+  s_a8bd1af9eb7ed2::t_5fe2dc7ca36d14 17-21
+  s_a8bd1af9eb7ed2::t_8049a179666db5 1-16,22-44
+eve/persona/persona_S1_context_v5.yaml
+  s_a8bd1af9eb7ed2::t_f225d7af1e3e2b 1-88
+eve/persona/persona_S1_sg1.yaml
+  s_a8bd1af9eb7ed2::t_8a895526ee051d 1-88
+eve/scripts/infer_checkpoint.sh
+  s_a8bd1af9eb7ed2::t_0a904da011a710 1-12
+eve/scripts/summarize_sg13_release.py
+  s_a8bd1af9eb7ed2::t_d1f1191d3f91a2 1-26
+eve/scripts/start_context_verifier.sh
+  s_a8bd1af9eb7ed2::t_7830978e725c09 1-13
+eve/scripts/start_all.sh
+  s_f5da5aea848b4a::t_0fc16f33c4e8ca 1-20
+eve/scripts/serve_natural_candidate.sh
+  s_a8bd1af9eb7ed2::t_c811f85cd2acd4 1-9
+eve/scripts/qa_s1_demand4.py
+  s_a8bd1af9eb7ed2::t_ae58a3097358d2 1-36,38-47
+  s_a8bd1af9eb7ed2::t_58a56bdf299688 37
+eve/scripts/probe_sg1.py
+  s_a8bd1af9eb7ed2::t_97842a1d843ea8 1-44
+eve/scripts/validate_s1_demand4.py
+  s_a8bd1af9eb7ed2::t_ae58a3097358d2 1-69
+eve/scripts/m2_generate.py
+  s_f5da5aea848b4a::t_6c8fc9da43f895 40,44
+  s_f5da5aea848b4a::t_742cc1c41cba63 97-99,122,125,133-137
+  s_f5da5aea848b4a::t_977502410f964a 1-39,43,45-47,49,53,55,58,70,75-77,80-96,100-112,115-121,123-124,126-132,138-166,168-174
+  s_f5da5aea848b4a::t_9ea61333089f7a 41-42,48,50-52,54,56-57,59-69,71,79,114
+  s_f5da5aea848b4a::t_d8447c6c037c03 72-74,78,113,167
+eve/web/reply_guard_s1_v6.py
+  s_a8bd1af9eb7ed2::t_12367075995585 1-36,38-68,70-108
+  s_a8bd1af9eb7ed2::t_c9441ee05a7597 37,69
+eve/scripts/audit_seed_eval.py
+  s_a8bd1af9eb7ed2::t_6f7da1b2137139 1-45
+eve/scripts/author_context_repair_review.py
+  s_a8bd1af9eb7ed2::t_622e76648de7d5 1-153
+eve/scripts/train_short_adapt.sh
+  s_a8bd1af9eb7ed2::t_70655b616058f6 1-26
+eve/scripts/eval_checkpoints.py
+  s_a8bd1af9eb7ed2::t_d4d0eef34f9adc 1-23,26-57,59-60,62-67
+  s_a8bd1af9eb7ed2::t_45a8234ed0855a 24-25,58,61
+eve/scripts/m2_judge.py
+  s_f5da5aea848b4a::t_742ee697d4e6fb 53-54
+  s_a8bd1af9eb7ed2::t_bdc561cb661371 72,74-75,85
+  s_a8bd1af9eb7ed2::t_880041af70f590 63,69-71
+  s_a8bd1af9eb7ed2::t_2c7b0bc6589a12 66-68
+  s_f5da5aea848b4a::t_0e5a49580060ac 1-52,56-62,64-65,73,76-84,87-94,111-115
+  s_f5da5aea848b4a::t_7bbf4994d39e33 55,86
+  s_a8bd1af9eb7ed2::t_e51ebc56078136 95-110
+eve/scripts/freeze_s1_v7.py
+  s_a8bd1af9eb7ed2::t_e189dff2cf1763 1-10
+eve/web/prompt.py
+  s_a8bd1af9eb7ed2::t_2cc1bba7b7d1d7 116,120-121,154-156
+  s_f5da5aea848b4a::t_821e648dddeab1 160-185,188,190,192-193
+  s_a8bd1af9eb7ed2::t_4210e783b7625d 102-103
+  s_a8bd1af9eb7ed2::t_0421d0b3e3b0ba 117-118,133-134
+  s_f5da5aea848b4a::t_9ea61333089f7a 29,32-38,87-88
+  s_a8bd1af9eb7ed2::t_5df3a392f315ca 80-83,131-132,140-144
+  s_a8bd1af9eb7ed2::t_b56678ac1c55ce 9,72,107-110,112-115,119,122-130,135-139,145-153,157
+  s_f5da5aea848b4a::t_0f4b35313c95fd 30-31
+  s_f5da5aea848b4a::t_cf319a72314faf 1-8,10-28,39-71,73-79,84-86,89-101,104-106,111,158-159,186-187,189,191,194-203
+eve/web/static/index.html
+  s_a8bd1af9eb7ed2::t_f948e792a05377 5,10,13,15-20,22-23,25,29-35,37,39-59
+  s_f5da5aea848b4a::t_c3e56fac7914d1 1-4,6-9,11,14,26-28,36,60-62
+  s_a8bd1af9eb7ed2::t_9ceae18d4a9084 12,38
+  s_a8bd1af9eb7ed2::t_ac9b1d94884d7f 21,24
+eve/scripts/grade_s1_context.py
+  s_a8bd1af9eb7ed2::t_fac0c6aca15528 1-40
+eve/persona/persona_p5.yaml
+  s_a8bd1af9eb7ed2::t_86ae64c9ca60e4 1-89
+eve/docs/s1_context_validation_20261113.md
+  s_a8bd1af9eb7ed2::t_6ec3e9f3793466 1-56
+  s_a8bd1af9eb7ed2::t_77d2247cd0bfc5 57-73
+eve/scripts/grade_deduplicated.py
+  s_a8bd1af9eb7ed2::t_f00e4a5e817eed 1-9,11-21,23-35
+  s_a8bd1af9eb7ed2::t_bcc13fcfee8c2c 10,22
+eve/scripts/audit_context_training.py
+  s_a8bd1af9eb7ed2::t_191d0d7e2c121a 1-18
+eve/scripts/m2_filter.py
+  s_a8bd1af9eb7ed2::t_67ea66174b69d4 14,170-176
+  s_f5da5aea848b4a::t_15472124d79e49 1-13,15-29,44-50,52-69,71-87,91-94,100-139,149-169,177-187
+  s_f5da5aea848b4a::t_9ea61333089f7a 31-33,95-99
+  s_f5da5aea848b4a::t_a9b2ff2cba9c7a 34-43,89-90
+  s_f5da5aea848b4a::t_681404ca09d331 51,88
+  s_a8bd1af9eb7ed2::t_0c19f3e2e75562 140-148
+  s_f5da5aea848b4a::t_6c8fc9da43f895 30,70
+eve/scripts/validate_sg13_patch.py
+  s_a8bd1af9eb7ed2::t_8049a179666db5 1-37
+eve/web/static/review.html
+  s_a8bd1af9eb7ed2::t_67927437008c61 100-101,104
+  s_a8bd1af9eb7ed2::t_08c6803f711880 42,50-51,55-58,94-95
+  s_f5da5aea848b4a::t_6137a7ef747c34 1-41,43-49,52-54,59-93,96-99,102-103,105-107
+eve/scripts/pair_b_line.py
+  s_a8bd1af9eb7ed2::t_aeb21643ebe8ce 1-5,7-24,27-28,30-40,45-46,54-57,61,63-78,80-83,85-86,94-98
+  s_a8bd1af9eb7ed2::t_0c19f3e2e75562 87-92
+  s_a8bd1af9eb7ed2::t_fbf92958c38a9a 26,58-60,62,79,84,93
+  s_a8bd1af9eb7ed2::t_6068fc3d422a50 6,47
+  s_a8bd1af9eb7ed2::t_fefde1b18b3b53 25,29,41-44,48-53
+eve/configs/ds_z2.json
+  s_f5da5aea848b4a::t_4b2d09d3c78222 1-18
+eve/persona/persona_S1_demand3.yaml
+  s_a8bd1af9eb7ed2::t_0b818000d53ef3 1-89
+eve/scripts/summarize_pb.py
+  s_a8bd1af9eb7ed2::t_498925d15eb1f3 1-24
+eve/scripts/m2_items.py
+  s_f5da5aea848b4a::t_d578e92453b732 1-17,19-34,38-52,54-203,205-220,223-233,236-274,278-320,323-326,331-354,357,360-367,369-377
+  s_f5da5aea848b4a::t_1b8739fdacac28 35-36,321-322,327-330,355-356,358-359,368
+  s_a8bd1af9eb7ed2::t_2905ce7ee7c661 37
+  s_f5da5aea848b4a::t_9ea61333089f7a 18,234-235
+  s_f5da5aea848b4a::t_9547ea49d6be90 204,221-222,275-277
+  s_f5da5aea848b4a::t_6c8fc9da43f895 53
+eve/scripts/gen_replies.py
+  s_f5da5aea848b4a::t_48f413f7f6e587 49-55,87
+  s_f5da5aea848b4a::t_912986cfdcbb63 1-48,56-86,88-105
+eve/web/compare.py
+  s_a8bd1af9eb7ed2::t_c3b40209515996 21,132
+  s_a8bd1af9eb7ed2::t_21776441b3b3c8 27
+  s_a8bd1af9eb7ed2::t_9bf11e531d1dae 153-154
+  s_a8bd1af9eb7ed2::t_a41dd28c832036 19,134,137-145,165
+  s_a8bd1af9eb7ed2::t_e22d8f0e0ce268 24
+  s_a8bd1af9eb7ed2::t_ae58a3097358d2 30,126
+  s_a8bd1af9eb7ed2::t_e15b75702b589d 75-77
+  s_a8bd1af9eb7ed2::t_0b818000d53ef3 29
+  s_a8bd1af9eb7ed2::t_d85319c228dde4 22,124-125,129-130,151,155-156
+  s_a8bd1af9eb7ed2::t_8edb93d5b8cf06 48,84-85,94-95,102-106
+  s_a8bd1af9eb7ed2::t_5808c99f160c21 1-18,31-47,50-74,78-83,86-93,96-101,107-122,131,136,157-160,162,166-179
+  s_a8bd1af9eb7ed2::t_c399b3b384bdd6 20,49,146-150,161,163
+  s_a8bd1af9eb7ed2::t_74ee6b957e1e32 25
+  s_a8bd1af9eb7ed2::t_d50fb0a2048771 23,127-128,133,135,152
+  s_a8bd1af9eb7ed2::t_5fe2dc7ca36d14 26
+  s_a8bd1af9eb7ed2::t_d9bd3ac6374a63 28
+  s_a8bd1af9eb7ed2::t_34b744a5480cd9 164
+  s_a8bd1af9eb7ed2::t_f5d5c2b0fbde6a 123
+eve/scripts/qa_context_c1.py
+  s_a8bd1af9eb7ed2::t_f4b48e373b7ebb 30-32
+  s_a8bd1af9eb7ed2::t_6894c6edfa979f 1-29,33-48
+eve/docs/blind2_review_20261113.md
+  s_a8bd1af9eb7ed2::t_70a77aefbd1e6e 12-24
+  s_a8bd1af9eb7ed2::t_d5ccddc6c7e009 1-11,25-26
+eve/web/reply_guard_sg11.py
+  s_a8bd1af9eb7ed2::t_a786de79a38c7b 1-139
+eve/web/reply_quality_followup.py
+  s_a8bd1af9eb7ed2::t_ec7c204da5cb8c 13,15
+  s_a8bd1af9eb7ed2::t_c3b40209515996 1-12,14,16-52
+eve/web/reply_guard_demand.py
+  s_a8bd1af9eb7ed2::t_90643e81c8913a 1-65,68-119
+  s_a8bd1af9eb7ed2::t_d852193c48932c 66-67
+eve/.gitignore
+  s_a8bd1af9eb7ed2::t_71fda78ff30d62 1-19
+eve/configs/runs/20261113_natural/L1.yaml
+  s_a8bd1af9eb7ed2::t_2053f2e1dec50f 1-34
+eve/configs/runs/20261113_natural/S1.yaml
+  s_a8bd1af9eb7ed2::t_3a62dcde8fbf3d 1-35
+eve/configs/runs/20261113_pb/P2.yaml
+  s_a8bd1af9eb7ed2::t_b547eea067eb83 1-35
+eve/configs/runs/20261113_pb/P3.yaml
+  s_a8bd1af9eb7ed2::t_9073e4718beea5 1-35
+eve/configs/runs/20261114_context/C1.yaml
+  s_a8bd1af9eb7ed2::t_d8fdee8f9a6438 1-35
+eve/configs/smoke_full_save_check.yaml
+  s_a8bd1af9eb7ed2::t_7368c88e96edb6 1-28
+eve/docs/persona_boundary_20261113.md
+  s_a8bd1af9eb7ed2::t_23eb33b0656a45 1-55
+eve/docs/s1_context_training_20261114.md
+  s_a8bd1af9eb7ed2::t_4ca0496e85c3ff 1-46
+eve/persona/persona_C1_context.yaml
+  s_a8bd1af9eb7ed2::t_dc670f44df6c59 1-89
+eve/persona/persona_S1_context_v7.yaml
+  s_a8bd1af9eb7ed2::t_5446e4a684f098 1-88
+eve/persona/persona_S1_frozen.yaml
+  s_a8bd1af9eb7ed2::t_30f6ae8dafef4b 1-89
+eve/persona/persona_S1_sg11.yaml
+  s_a8bd1af9eb7ed2::t_2a03412f4bcada 1-88
+eve/persona/persona_p2.yaml
+  s_a8bd1af9eb7ed2::t_57a9babefdcdf7 1-98
+eve/persona/persona_p3.yaml
+  s_a8bd1af9eb7ed2::t_ada235d2fb507a 1-99
+eve/scripts/evaluate_context_c1.py
+  s_a8bd1af9eb7ed2::t_e94e826ba4da2c 1-43
+eve/scripts/export_pb.py
+  s_a8bd1af9eb7ed2::t_305aca58d2e9ea 1-19
+eve/scripts/export_pb_repair.py
+  s_a8bd1af9eb7ed2::t_4564a3b19b1664 1-14
+eve/scripts/finish_natural_grading.py
+  s_a8bd1af9eb7ed2::t_dc7a69fcdbbb2e 1-22
+eve/scripts/freeze_context_c1_eval.py
+  s_a8bd1af9eb7ed2::t_e278eca6c50ba0 1-10
+eve/scripts/freeze_pb_holdout.py
+  s_a8bd1af9eb7ed2::t_615172d54cac7c 1-59
+eve/scripts/freeze_s1_supplement.py
+  s_a8bd1af9eb7ed2::t_fc7a3ddcf0daf2 1-16
+eve/scripts/freeze_s1_validation.py
+  s_a8bd1af9eb7ed2::t_2c25a8c494cdb9 1-85
+eve/scripts/freeze_s1_validation_v5.py
+  s_a8bd1af9eb7ed2::t_7bd80980e66a5a 1-67
+eve/scripts/freeze_sg1_controls.py
+  s_a8bd1af9eb7ed2::t_1f078a88123a00 1-20
+eve/scripts/freeze_sg1_validation.py
+  s_a8bd1af9eb7ed2::t_aab0fea04e3d33 1-55
+eve/scripts/grade_context_c1.py
+  s_a8bd1af9eb7ed2::t_e43711cdb0c959 1-42
+eve/scripts/grade_s1_demand.py
+  s_a8bd1af9eb7ed2::t_64354ff1d568bd 1-42
+eve/scripts/grade_s1_demand2.py
+  s_a8bd1af9eb7ed2::t_5c8d65ac64f419 1-42
+eve/scripts/grade_s1_demand3.py
+  s_a8bd1af9eb7ed2::t_350306ea026c38 1-42
+eve/scripts/prepare_context_review.py
+  s_a8bd1af9eb7ed2::t_0b1e60f3810be9 1-19
+eve/scripts/prepare_context_training.py
+  s_a8bd1af9eb7ed2::t_4d425148946f06 1-35
+eve/scripts/prepare_natural_iteration.py
+  s_a8bd1af9eb7ed2::t_b0886ab09fb26b 1-129
+eve/scripts/prepare_pb_dataset.py
+  s_a8bd1af9eb7ed2::t_9004bb83662dd1 1-81
+eve/scripts/prepare_pb_repair.py
+  s_a8bd1af9eb7ed2::t_09f8d24b795297 1-31
+eve/scripts/prepare_repair_review.py
+  s_a8bd1af9eb7ed2::t_1622aa32a03ab0 1-22
+eve/scripts/prepare_short_adapt.py
+  s_a8bd1af9eb7ed2::t_6e47e981e2645e 1-10
+eve/scripts/qa_s1_demand2.py
+  s_a8bd1af9eb7ed2::t_1213dcf4854410 1-47
+eve/scripts/qa_s1_demand3.py
+  s_a8bd1af9eb7ed2::t_b80354b88d5fbe 1-47
+eve/scripts/recheck_repair_persona.py
+  s_a8bd1af9eb7ed2::t_77e0c37608b24f 1-10
+eve/scripts/serve_context_c1.sh
+  s_a8bd1af9eb7ed2::t_d41f8fe7f85462 1-10
+eve/scripts/serve_pb_candidate.sh
+  s_a8bd1af9eb7ed2::t_4d5e26d621848a 1-7
+eve/scripts/serve_pb_repair.sh
+  s_a8bd1af9eb7ed2::t_88e2f04a0e5dc6 1-7
+eve/scripts/summarize_s1_demand4.py
+  s_a8bd1af9eb7ed2::t_c416f2f7b29e10 1-25
+eve/scripts/validate_s1_demand2.py
+  s_a8bd1af9eb7ed2::t_fc5ffe904835f8 1-69
+eve/scripts/validate_s1_demand3.py
+  s_a8bd1af9eb7ed2::t_bd46fd26620d0b 1-69
+eve/scripts/validate_sg11_patch.py
+  s_a8bd1af9eb7ed2::t_ea160f360c439a 1-43
+eve/scripts/verify_persistent_model.py
+  s_a8bd1af9eb7ed2::t_dee9fe62346758 1-14
+eve/prompts/eve-prompt.txt
+  s_a8bd1af9eb7ed2::t_3dff7fc005d18d 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "5dd60fe097bf20384550b3194aa749cad23f1df0",
+  "prompts": {},
+  "sessions": {
+    "s_a8bd1af9eb7ed2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d252-020e-79a2-ae3b-21dea5d15870",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    },
+    "s_f5da5aea848b4a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4dc2e14e-72ac-496f-84c9-d4f17bad6a95",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
