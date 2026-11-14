@@ -1,0 +1,19 @@
+# Runtime data and private decisions/chat content stay out of source control.
+/data/
+/datasets/
+/assets/
+/models/
+/saves/
+/logs/
+/docs/wps/
+.env
+.env.*
+!.env.example
+.eve-access-passcode
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.safetensors
+*.bin
+*.log

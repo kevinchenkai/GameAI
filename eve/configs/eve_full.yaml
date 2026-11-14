@@ -1,0 +1,33 @@
+### B 线 F1：全参数，deepspeed ZeRO-2，冻结视觉部分，4 卡（有效 batch 16，与 LoRA 组一致）
+model_name_or_path: /home/share/game/seasun/models/Qwen3.5-4B
+trust_remote_code: true
+stage: sft
+do_train: true
+dataset_dir: /home/share/user/chenkai/projects/eve/data/sft/eve_v1
+dataset: eve_train
+eval_dataset: eve_val
+template: qwen3_5_nothink
+cutoff_len: 4096
+overwrite_cache: true
+preprocessing_num_workers: 8
+logging_steps: 10
+num_train_epochs: 3
+save_strategy: epoch
+eval_strategy: epoch
+per_device_eval_batch_size: 4
+overwrite_output_dir: true
+report_to: none
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+bf16: true
+flash_attn: sdpa
+finetuning_type: full
+freeze_vision_tower: true
+freeze_multi_modal_projector: true
+deepspeed: /home/share/user/chenkai/projects/eve/configs/ds_z2.json
+gradient_checkpointing: true
+learning_rate: 1.0e-5
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 2
+output_dir: /home/share/user/chenkai/projects/eve/saves/eve_v1_full_lr1e-5
+save_only_model: true   # 不存优化器状态（ZeRO 下每个检查点会多出约 50GB）

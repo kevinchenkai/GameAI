@@ -1,0 +1,16 @@
+任务：我想创造一个属于我的 AI Girl。
+根据我提供的原始语料，你来组织加工优化，用 qwen3.5-4b 小模型微调。
+发布到机器上，我可以 iphone/mac 访问
+
+现有资料：
+1）ai 女友 语料：
+/Users/kk/Work/GameAI/eve/datasets/
+
+2）机器：
+ssh -i ~/.ssh/ksp root@120.92.122.178， 我开放了 8188 外网端口
+工作目录：/home/share/user/chenkai/projects/eve/
+共用 model：/home/share/game/seasun/models/
+envs：/nfs/envs/
+
+你先做一下调研工作，生成一个方案文档 .md
+

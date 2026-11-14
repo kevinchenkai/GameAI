@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eve 数据抽查</title>
+<style>
+  :root { --bg:#f5f5f5; --card:#fff; --ink:#222; --sub:#888; --me:#95ec69; --her:#fff; --line:#e5e5e5; --keep:#07c160; --drop:#fa5151; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --card:#1c1c1e; --ink:#eee; --sub:#999; --me:#3eb575; --her:#2c2c2e; --line:#333; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, "PingFang SC", sans-serif; }
+  header { position:sticky; top:0; background:var(--bg); padding:12px 16px 8px; border-bottom:1px solid var(--line); z-index:2; }
+  header b { font-size:17px; }
+  .bar { height:4px; background:var(--line); border-radius:2px; margin-top:8px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--keep); width:0; transition:width .2s; }
+  .meta { color:var(--sub); font-size:13px; display:flex; gap:12px; flex-wrap:wrap; margin-top:4px; }
+  .meta a { color:var(--sub); }
+  main { padding:12px 16px 120px; max-width:640px; margin:0 auto; }
+  .card { background:var(--card); border-radius:12px; padding:14px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; background:var(--line); margin-right:6px; }
+  .why, .ctx, .gold, .mem { font-size:13px; color:var(--sub); margin:6px 0; white-space:pre-wrap; }
+  .mem { background:var(--bg); padding:8px; border-radius:8px; }
+  .msg { display:flex; margin:8px 0; }
+  .msg.user { justify-content:flex-end; }
+  .bub { max-width:78%; padding:8px 11px; border-radius:8px; background:var(--her); border:1px solid var(--line); margin:2px 0; word-break:break-word; }
+  .user .bub { background:var(--me); border-color:transparent; color:#111; }
+  .col { display:flex; flex-direction:column; align-items:flex-start; }
+  .user .col { align-items:flex-end; }
+  .who { font-size:11px; color:var(--sub); }
+  .o4 div { margin:6px 0; }
+  .o4 .old { text-decoration:line-through; color:var(--sub); }
+  footer { position:fixed; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--line);
+           padding:10px 16px calc(10px + env(safe-area-inset-bottom)); display:flex; gap:10px; max-width:640px; margin:0 auto; }
+  button { flex:1; font-size:16px; padding:12px 0; border-radius:10px; border:0; color:#fff; }
+  .k { background:var(--keep); } .d { background:var(--drop); } .s { background:#999; flex:.6; }
+  .verdict { margin-top:8px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <b>Eve 数据抽查</b>
+  <div class="why" id="review-note"></div>
+  <div class="meta"><span id="prog"></span><label><input type="checkbox" id="only" checked> 只看未审</label><a href="#" id="prev">上一条</a></div>
+  <div class="bar"><i id="barfill"></i></div>
+</header>
+<main><div class="card" id="card">加载中…</div></main>
+<footer><button class="d" id="bd">丢弃</button><button class="s" id="bs">跳过</button><button class="k" id="bk">保留</button></footer>
+<script>
+let items = [], done = {}, idx = 0, hist = [];
+const reviewRound = new URLSearchParams(location.search).get("round") || "";
+const reviewQuery = reviewRound ? "?round_id=" + encodeURIComponent(reviewRound) : "";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+async function load() {
+  const r = await fetch("/api/review/items" + reviewQuery); const j = await r.json();
+  if (!r.ok) { $("#card").textContent = j.detail || "这轮样本暂时无法打开"; return; }
+  if (j.title) $("header b").textContent = j.title;
+  $("#review-note").textContent = j.instructions || "";
+  items = j.items; done = j.done; idx = next(-1); render();
+}
+function next(from) {
+  const only = $("#only").checked;
+  for (let i = from + 1; i < items.length; i++) if (!only || !done[items[i].id]) return i;
+  return items.length;
+}
+function bubbles(role, text) {
+  const lines = String(text).split("\n").filter(x => x.trim());
+  return `<div class="msg ${role}"><div class="col"><span class="who">${role === "user" ? "小哥哥" : "Eve"}</span>` +
+    lines.map(l => `<div class="bub">${esc(l)}</div>`).join("") + `</div></div>`;
+}
+function render() {
+  const n = items.length, m = Object.keys(done).filter(k => items.some(x => x.id === k)).length;
+  $("#prog").textContent = `已审 ${m} / ${n}`;
+  $("#barfill").style.width = n ? (100 * m / n) + "%" : 0;
+  if (idx >= n) { $("#card").innerHTML = "全部看完了，谢谢！结论已保存，可以关掉这个页面。"; return; }
+  const it = items[idx]; let h = `<span class="tag">${esc(it.cat)}</span><span class="tag">${esc(it.id)}</span>`;
+  h += `<div class="why">${esc(it.why)}</div>`;
+  if (it.kind === "o4") {
+    h += `<div class="ctx">${esc(it.ctx)}</div><div class="o4"><div>${esc(it.speaker)}原文：<span class="old">${esc(it.old)}</span></div>` +
+         `<div>${esc(it.speaker)}改后：<b>${esc(it.new)}</b></div></div><div class="why">保留 = 用改后版本；丢弃 = 用原文</div>`;
+  } else {
+    h += `<div class="ctx">${esc(it.ctx)}</div>`;
+    if (it.memory) h += `<div class="mem">${esc(it.memory)}</div>`;
+    if (it.gold) h += `<div class="gold">期望：${esc(it.gold)}</div>`;
+    h += it.turns.map(t => bubbles(t.role, t.text)).join("");
+  }
+  if (done[it.id]) h += `<div class="verdict">已判：${done[it.id] === "keep" ? "保留" : "丢弃"}</div>`;
+  $("#card").innerHTML = h; window.scrollTo(0, 0);
+}
+async function judge(v) {
+  if (idx >= items.length) return;
+  const it = items[idx];
+  if (v !== "skip") {
+    const response = await fetch("/api/review" + reviewQuery, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id: it.id, verdict: v})});
+    if (!response.ok) throw new Error("保存失败，请稍后再试");
+    done[it.id] = v;
+  }
+  hist.push(idx); idx = next(idx); render();
+}
+const showError = e => { $("#review-note").textContent = e.message || "连接失败，请稍后再试"; };
+$("#bk").onclick = () => judge("keep").catch(showError); $("#bd").onclick = () => judge("drop").catch(showError); $("#bs").onclick = () => judge("skip").catch(showError);
+$("#prev").onclick = e => { e.preventDefault(); if (hist.length) { idx = hist.pop(); render(); } };
+$("#only").onchange = () => { idx = next(-1); render(); };
+load().catch(showError);
+</script>
+</body>
+</html>
