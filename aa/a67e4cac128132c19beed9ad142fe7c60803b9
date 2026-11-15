@@ -1,0 +1,48 @@
+eve/scripts/iterations/20261114/author_c2_eval.py
+  s_a8bd1af9eb7ed2::t_5e6cbf7ad3616f 1-14
+eve/docs/effect_iteration_pipeline.md
+  s_a8bd1af9eb7ed2::t_cc1867a67b785c 85-94
+eve/scripts/iterations/20261114/train_c2.sh
+  s_a8bd1af9eb7ed2::t_fd55435839e839 1-43
+eve/scripts/iterations/20261114/finalize_c2.py
+  s_a8bd1af9eb7ed2::t_103ea14c10676f 1-14
+eve/scripts/iterations/20261114/context_c2.py
+  s_a8bd1af9eb7ed2::t_889cf77bdc6015 1-28,30-32,34-74
+  s_a8bd1af9eb7ed2::t_0296e975c6713a 29,33,75
+eve/scripts/iterations/20261114/verify_c2.py
+  s_a8bd1af9eb7ed2::t_1887adb315c15b 1-15,17-21
+  s_a8bd1af9eb7ed2::t_867e9aad287d99 16
+eve/scripts/iterations/20261114/grade_c2.py
+  s_a8bd1af9eb7ed2::t_25238aeb375cdd 1-44
+eve/scripts/iterations/20261114/qa_c2.py
+  s_a8bd1af9eb7ed2::t_119026c65691a4 1-45
+eve/scripts/iterations/20261114/summarize_c2.py
+  s_a8bd1af9eb7ed2::t_119026c65691a4 1-20
+eve/scripts/iterations/20261114/serve_c2.sh
+  s_a8bd1af9eb7ed2::t_fd55435839e839 1-10
+eve/scripts/iterations/20261114/evaluate_c2.py
+  s_a8bd1af9eb7ed2::t_e92afecaff6aee 1-16,25-67
+  s_a8bd1af9eb7ed2::t_056ddd981d0bcc 17-24
+eve/configs/runs/20261114_context/C2.yaml
+  s_a8bd1af9eb7ed2::t_8273cf92c45180 1-35
+eve/docs/s1_context_c2_20261114.md
+  s_a8bd1af9eb7ed2::t_f1d4774ad2bf26 1-61
+eve/persona/persona_C2_context.yaml
+  s_a8bd1af9eb7ed2::t_c422e4999cf629 1-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "aaa67e4cac128132c19beed9ad142fe7c60803b9",
+  "prompts": {},
+  "sessions": {
+    "s_a8bd1af9eb7ed2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d252-020e-79a2-ae3b-21dea5d15870",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
