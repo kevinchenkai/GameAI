@@ -1,0 +1,16 @@
+{
+  "generated_on": "2026-11-15",
+  "mode": "built-in image_gen",
+  "figures": [
+    {
+      "file": "assets/architecture-proposed.png",
+      "source": "/Users/kk/.codex/generated_images/01a1d252-020e-79a2-ae3b-21dea5d15870/exec-1ecbee8c-3e5b-4974-9b5e-42aea3f36943.png",
+      "prompt": "Use case: infographic-diagram. Asset type: technical research document figure, wide landscape. Create a polished, very legible Chinese architecture diagram on warm ivory background, flat vector appearance, muted teal, slate and coral. Title exact: \"Eve 目标架构｜待验证\". Five main rounded boxes left to right connected once with clear arrows: \"用户消息\" → \"风险分流\" → \"按需组织上下文\" → \"S1 自然生成\" → \"回复与审计\". Below the context box, four separate small cards with arrows UP into it, exact labels \"人设事实\" \"当前对话状态\" \"长期记忆\" \"边界策略\". From 风险分流 a separate short coral branch down-left to a card \"高置信紧急响应\", then a thin connector to 回复与审计, routing outside the four storage cards without crossing their labels. Do not imply all risk conditions need an emergency reply. Main diagram conceptual only. Small footer exact: \"普通对话保留自然接话；事实与边界按需介入\". S1 box solid teal; all four context cards and context box outlined with dashes to show planned work. Legend exact \"虚线：拟建设能力\". Large readable typesetting, generous whitespace, no tiny annotations, no 3D, no gradients, no extra words, no invented metrics, no watermark."
+    },
+    {
+      "file": "assets/human-evaluation-pipeline.png",
+      "source": "/Users/kk/.codex/generated_images/01a1d252-020e-79a2-ae3b-21dea5d15870/exec-7feee342-01ee-4bd0-b45b-8da0a5d72e4a.png",
+      "prompt": "Use case: infographic-diagram. Asset type: technical research document. Create a TALL PORTRAIT, impeccably clear Chinese flowchart. Warm ivory background, muted teal and navy rounded rectangles, amber only for the TWO human checkpoints. Title exact \"Eve 效果迭代闭环\". A single vertical column of 9 nodes with short straight DOWN arrows: 1 \"目标与基线\"; 2 \"开发集诊断\"; 3 \"候选训练样本\"; 4 amber \"人工样本抽查\"; 5 \"冻结数据与训练\"; 6 \"机器验证\"; 7 diamond \"达标？\"; 8 amber \"人工盲测\"; 9 \"版本决策\". Do NOT print numbers. Label arrow between diamond and human blind box \"是\". One single side branch exits diamond to the RIGHT with label \"否\", goes to ONE separate smaller coral box exact \"保留 S1\\n归档失败\". Do not draw a loop back, do not draw any other branches. Under machine validation heading within same box use smaller text \"原始 / 服务回复 · 新题 / 旧题回归\". Footer exact \"样本先抽查，验证达标再盲测\". Large highly legible accurate Chinese lettering, generous margins, no extra words, no disconnected strokes or lines, no watermark."
+    }
+  ]
+}
