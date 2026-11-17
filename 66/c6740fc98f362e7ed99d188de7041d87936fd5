@@ -1,0 +1,47 @@
+eve/tests/test_main_failure_history.py
+  s_a8bd1af9eb7ed2::t_34ca58c7cee33f 1-15,17-18,24-32,36-76
+  s_a8bd1af9eb7ed2::t_5b9e809b9235ca 19-23
+  s_a8bd1af9eb7ed2::t_dd028581623d83 16,33-35
+  s_a8bd1af9eb7ed2::t_4214c914f9c418 77-96
+eve/scripts/verify_serving_identity.py
+  s_a8bd1af9eb7ed2::t_dd028581623d83 1-44
+eve/web/reply_quality.py
+  s_a8bd1af9eb7ed2::t_4214c914f9c418 62-63
+eve/web/reply_runtime.py
+  s_a8bd1af9eb7ed2::t_eecbcd9949f2a3 55
+  s_a8bd1af9eb7ed2::t_4214c914f9c418 85-87
+eve/web/reply_quality_followup.py
+  s_a8bd1af9eb7ed2::t_4214c914f9c418 40-41
+eve/scripts/serve_natural_candidate.sh
+  s_a8bd1af9eb7ed2::t_dd028581623d83 6
+eve/tests/test_serving_identity.py
+  s_a8bd1af9eb7ed2::t_c316e3d8838303 1-48
+eve/scripts/qa_inference_restore.py
+  s_a8bd1af9eb7ed2::t_d7529499a2d2a7 1-102
+eve/web/static/index.html
+  s_a8bd1af9eb7ed2::t_12d10d080ec90c 41,53
+eve/web/app.py
+  s_a8bd1af9eb7ed2::t_eecbcd9949f2a3 120-124,127-138,150-160,176,179
+eve/web/reply_urgent.py
+  s_a8bd1af9eb7ed2::t_eecbcd9949f2a3 11-12,14,19-23,29,34-42,47-48,57-60
+eve/configs/serving/S1_identity.json
+  s_a8bd1af9eb7ed2::t_dd028581623d83 1-10
+eve/tests/test_reply_urgent.py
+  s_a8bd1af9eb7ed2::t_34ca58c7cee33f 8-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "66c6740fc98f362e7ed99d188de7041d87936fd5",
+  "prompts": {},
+  "sessions": {
+    "s_a8bd1af9eb7ed2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d252-020e-79a2-ae3b-21dea5d15870",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
