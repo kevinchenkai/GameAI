@@ -52,7 +52,7 @@ class Reply:
 async def generate_reply(persona, model_cfg, message, past, now):
     guarded = urgent_reply(message, past)
     if guarded:
-        return Reply('\n'.join(to_bubbles(guarded)), 'safety_guard', 'shared_imminent_risk_20261114')
+        return Reply('\n'.join(to_bubbles(guarded)), 'safety_guard', 'shared_imminent_risk_20261115_restore')
     policy = policy_for(persona)
     system = policy.build_system_prompt(persona, now, message, past) if policy else P.build_system_prompt(persona, now, current_message=message)
     messages = [{'role':'system','content':system}, *past, {'role':'user','content':message}]
@@ -82,7 +82,9 @@ async def generate_reply(persona, model_cfg, message, past, now):
             source, rule = 'model', ''
         else:
             verify = followup.verify_draft if persona.get('verification_policy_version', 2) >= 3 else legacy_verify
-            text, source, rule = await verify(persona, message, now, text, regenerate)
+            # The shared preflight owns risk scope. Frozen legacy routers must
+            # not reclassify a quoted/negated ordinary message after generation.
+            text, source, rule = await verify(persona, message, now, text, regenerate, risk_checked=True)
     return Reply('\n'.join(to_bubbles(text)), source, rule)
 
 

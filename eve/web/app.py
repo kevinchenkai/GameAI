@@ -11,7 +11,6 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import os
-import random
 import re
 import sqlite3
 import time
@@ -112,28 +111,31 @@ def login(body: Login):
 
 
 
-FALLBACK = {
-    "work": ["在开会呢，等下回你哦", "被拉去对需求了，晚点找你"],
-    "after_work": ["在地铁上信号不好，等下说", "刚下课，手机快没电了，等我一下"],
-    "home": ["小默把我手机踩关机了…等我一下", "网好卡，你等我一下下"],
-    "late": ["困死了…明天说好不好，小哥哥早点睡", "迷迷糊糊的，明天再说嘛"],
-    "morning": ["在赶地铁！等下回你", "还没睡醒…等我缓一下"],
-    "weekend": ["在外面呢，信号不太好，等下回你", "手机快没电了，等我充上电找你"],
-}
-
-
 # ── 接口 ─────────────────────────────────────────
 class ChatIn(BaseModel):
     message: str
 
 
 def recent_history(limit_turns: int) -> list[dict]:
+    """Only complete exchanges, excluding legacy failed or orphaned turns."""
+    if limit_turns <= 0:
+        return []
+    pairs = []
+    pending = None
     with closing(db()) as c:
         rows = c.execute(
-            "SELECT role, content FROM messages ORDER BY id DESC LIMIT ?", (limit_turns * 2,)
-        ).fetchall()
-    return [{"role": "user" if r["role"] == "user" else "assistant", "content": r["content"]}
-            for r in reversed(rows)]
+            "SELECT role, content, source FROM messages ORDER BY id DESC"
+        )
+        for row in rows:
+            if row['role'] == 'eve':
+                pending = row if row['source'] != 'fallback' else None
+            elif pending is not None:
+                pairs.append([{'role': 'user', 'content': row['content']},
+                              {'role': 'assistant', 'content': pending['content']}])
+                pending = None
+                if len(pairs) >= limit_turns:
+                    break
+    return [turn for pair in reversed(pairs) for turn in pair]
 
 
 def save(role: str, content: str, **kw) -> int:
@@ -145,6 +147,17 @@ def save(role: str, content: str, **kw) -> int:
         return cur.lastrowid
 
 
+def save_exchange(message: str, reply: str, **kw) -> int:
+    """Commit both sides together only after successful generation."""
+    stamp = now_cn().isoformat()
+    with closing(db()) as c, c:
+        c.execute("INSERT INTO messages(role,content,created_at) VALUES ('user',?,?)", (message, stamp))
+        cur = c.execute(
+            "INSERT INTO messages(role,content,model,source,latency_ms,created_at,rule_id) VALUES ('eve',?,?,?,?,?,?)",
+            (reply, kw.get('model'), kw.get('source'), kw.get('latency_ms'), stamp, kw.get('rule_id', '')))
+        return cur.lastrowid
+
+
 @app.post("/api/chat")
 async def chat(body: ChatIn):
     msg = body.message.strip()[:500]
@@ -153,7 +166,6 @@ async def chat(body: ChatIn):
     persona = P.load_persona(PERSONA_PATH)  # 每次读，改人设不用重启
     now = now_cn()
     past = recent_history(HISTORY_TURNS)
-    save("user", msg)
     t0 = time.time()
     rule_id = ""
     try:
@@ -161,10 +173,10 @@ async def chat(body: ChatIn):
         bubbles, source, rule_id = result.text.split("\n"), result.source, result.rule_id
     except Exception:
         logger.exception("Main reply failed model=%s policy=%s", MODEL, persona.get("verification_policy_version", 2))
-        bubbles, source, rule_id = [random.choice(FALLBACK[P.scene_key(now)])], "fallback", "generation_failed"
+        raise HTTPException(503, detail="聊天服务暂时不可用，请稍后重试；这条消息未保存。")
     ms = int((time.time() - t0) * 1000)
     reply = "\n".join(bubbles)
-    mid = save("eve", reply, model=MODEL, source=source, latency_ms=ms, rule_id=rule_id)
+    mid = save_exchange(msg, reply, model=MODEL, source=source, latency_ms=ms, rule_id=rule_id)
     return {"id": mid, "bubbles": bubbles, "source": source, "latency_ms": ms, "rule_id": rule_id}
 
 

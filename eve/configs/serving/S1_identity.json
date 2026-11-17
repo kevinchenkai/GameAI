@@ -1,0 +1,10 @@
+{
+  "model_dir": "/home/share/user/chenkai/projects/eve/models/eve_natural_S1",
+  "architecture": "Qwen3_5ForConditionalGeneration",
+  "sha256": {
+    "model-00001-of-00002.safetensors": "a8e0baf49a1b7382ed59c28a578e3bb568e6e518570588dec965b790fef72393",
+    "model-00002-of-00002.safetensors": "78d0a665c1b1b8b648ac67bb59f669ec53bf4a6b5cd5f05e54f13a088df09110"
+  },
+  "source_adapter_sha256": "124d62aeb7505d673dec95ec6c51d3d284a6f37c2aa0240ab40c008df94dcb98",
+  "provenance": "Pinned from original S1 deployment_manifest, whose adapter provenance matches the immutable C2 parent lock; not the rejected C2 export."
+}

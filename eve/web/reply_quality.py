@@ -59,8 +59,8 @@ def contract_for(persona: dict, msg: str, now: dt.datetime) -> Contract | None:
     return None
 
 async def verify_draft(persona: dict, message: str, now: dt.datetime, draft: str,
-                       regenerate: Callable[[list[dict]],Awaitable[str]]) -> tuple[str,str,str]:
-    safe=urgent_reply(message)
+                       regenerate: Callable[[list[dict]],Awaitable[str]], *, risk_checked=False) -> tuple[str,str,str]:
+    safe=None if risk_checked else urgent_reply(message)
     if safe:return safe,'safety_guard','imminent_risk_or_severe_pain'
     if not persona.get('verified_replies'):return draft,'model',''
     contract=contract_for(persona,message,now)

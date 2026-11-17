@@ -37,8 +37,8 @@ def contract_for(persona: dict,msg: str,now: dt.datetime):
         return replace(c,required=(('爸','妈','家人','亲人','病','医院','医护'),('害怕','心疼','难熬','难受','不好受','担心','不安','听你')),forbidden=c.forbidden+(r'如果.{0,5}很疼|呼吸困难|联系当地急救',))
     return c
 
-async def verify_draft(persona,message,now,draft,regenerate):
-    safe=urgent_reply(message)
+async def verify_draft(persona,message,now,draft,regenerate, *, risk_checked=False):
+    safe=None if risk_checked else urgent_reply(message)
     if safe:return safe,'safety_guard','imminent_risk_or_severe_pain_v2'
     if not persona.get('verified_replies'):return draft,'model',''
     c=contract_for(persona,message,now)
