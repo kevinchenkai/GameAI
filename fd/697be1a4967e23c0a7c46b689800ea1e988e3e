@@ -1,0 +1,68 @@
+eve/docs/inference_restore_20261115.md
+  s_a8bd1af9eb7ed2::t_bf2fe39455fde0 1-39
+eve/docs/opus_progress_review_20261115.md
+  s_a8bd1af9eb7ed2::t_aab5eb98242984 1-138
+eve/docs/opus_progress_review_response_20261115.md
+  s_a8bd1af9eb7ed2::t_0385012fbde347 1-93
+eve/docs/research/20261115/technical_proposal.md
+  s_af7f13e278e20d::t_4e44734766b5b7 563,565-574
+  s_a8bd1af9eb7ed2::t_2c8a631d8830df 300
+  s_a8bd1af9eb7ed2::t_6870d31bf12f1b 1-2,4,6-11,13-19,21-38,40-55,57-61,73,80,82,84,86,88,93-94,96,106-145,147,158-174,180,182,185-186,188,192,197,199-209,211-213,221,223-224,231,233-239,241,243,253-255,257,263,265,267,270-271,273,281,283,285,288,291,293,295,302,307-316,318-322,324-366,368-392,396-405,407-408,411-434,436,448-456,458,472-474,476,478,487-489,508,510-514,516,518,520-544,564
+  s_a8bd1af9eb7ed2::t_d97063d2cf7a01 491,493,500,502,504
+  s_a8bd1af9eb7ed2::t_bfd74f17d036db 62-72,74-79,81,83,85,87,89-92,95,97,99-105,146,148-152,154-157,175-179,181,183-184,187,189-191,193-196,198,210,214-220,225,227,229,240,242,244-252,256,258-262,264,266,268-269,272,274-280,282,284,286-287,289-290,292,294,296-299,301,303-306,435,441-443,445-446,457,459-462,464-470,475,477,479-485,498,519,545,547-553,556-559,561-562
+  s_a8bd1af9eb7ed2::t_2427ce3d9c15ed 5,12,39
+  s_af7f13e278e20d::t_6e7672603379db 3,20,98,317,323,367,437-439,486,490,496-497,505-506,515,517,546
+  s_a8bd1af9eb7ed2::t_d197bf5ef4665a 393,406,409-410
+  s_a8bd1af9eb7ed2::t_d4a0b242256195 56,153,222,226,228,230,232,394-395,440,444,447,463,471,492,494-495,499,501,503,507,509,554-555,560
+eve/docs/TESTING.md
+  s_af7f13e278e20d::t_40631cbe261a16 3-12
+  s_a8bd1af9eb7ed2::t_a3bd6bcd69b419 13-22
+eve/docs/research/20261115/audit_opus_feedback.py
+  s_a8bd1af9eb7ed2::t_014f1a53d98b0f 85,117
+  s_a8bd1af9eb7ed2::t_56e8ee275bcea2 1-84,86-116,118-153
+eve/docs/acceptance_20261116.md
+  s_af7f13e278e20d::t_bf43a9ef34268f 1-111
+eve/docs/gpu_status_20261115.md
+  s_a8bd1af9eb7ed2::t_0385012fbde347 8
+  s_af7f13e278e20d::t_40631cbe261a16 3-4
+  s_a8bd1af9eb7ed2::t_2c8a631d8830df 5-7
+  s_a8bd1af9eb7ed2::t_b3fee25e507249 1-2,9-56
+eve/docs/opus_progress_review_result_20261115.md
+  s_af7f13e278e20d::t_ae3b0062bd471c 1-255
+eve/docs/research/20261115/README.md
+  s_a8bd1af9eb7ed2::t_fa87b7c3467c58 19
+  s_af7f13e278e20d::t_40631cbe261a16 1,3,7,20,25-26
+  s_a8bd1af9eb7ed2::t_46f8fd5371b53e 9,18,21-22
+  s_a8bd1af9eb7ed2::t_2c70ade757abac 2,4-6,8,10-17,23-24
+eve/docs/s1_context_c2_20261114.md
+  s_a8bd1af9eb7ed2::t_04d5eec95bf2bd 64-74
+  s_a8bd1af9eb7ed2::t_0385012fbde347 3-4
+eve/docs/research/20261115/image_prompts.json
+  s_a8bd1af9eb7ed2::t_d04277807089c5 1-16
+eve/docs/effect_iteration_pipeline.md
+  s_a8bd1af9eb7ed2::t_04d5eec95bf2bd 95-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "fd697be1a4967e23c0a7c46b689800ea1e988e3e",
+  "prompts": {},
+  "sessions": {
+    "s_a8bd1af9eb7ed2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d252-020e-79a2-ae3b-21dea5d15870",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    },
+    "s_af7f13e278e20d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9b692eb-7791-4439-aabd-a62fa970de47",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
