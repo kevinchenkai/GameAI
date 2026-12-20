@@ -1,0 +1,259 @@
+starfighter2/tools/art/lineup.html
+  s_ca316eacaa078e::t_26a4673218d9d1 1-68
+starfighter2/tests/engine/closeout.test.ts
+  s_ca316eacaa078e::t_6400d56d55fd78 57-67
+  s_ca316eacaa078e::t_ecd5895cfe6b45 1-56,68-89
+starfighter2/src/render/hull.ts
+  s_ca316eacaa078e::t_08420b9658a849 2-8,12,20,32,45-48,56-57,60-61,63
+  s_ca316eacaa078e::t_737a94f03b7e0c 1
+  s_ca316eacaa078e::t_f87ceb5a81e868 9-11,13-19,21-31,33-44,49-55,58-59,62
+starfighter2/tools/music/render.py
+  s_ca316eacaa078e::t_47991b3393672c 1,3-149
+  s_ca316eacaa078e::t_701339fc84dc79 2
+starfighter2/tests/fixtures/replays/sf2-m0-3600-9.json
+  s_ca316eacaa078e::t_01cb430baf03bd 1
+starfighter2/tools/sim/units.ts
+  s_45e8329e074419::t_6d9c141dab5a83 1-214,216-297
+  s_45e8329e074419::t_89008b2293aa50 215
+starfighter2/docs/M0_FINAL_CLAUDE.md
+  s_ca316eacaa078e::t_88e19c2fc852ac 3
+  s_ca316eacaa078e::t_9308a075a52907 1-2,4-13
+starfighter2/docs/replay/ROUND_09.md
+  s_ca316eacaa078e::t_7555ab301551d9 1-81
+starfighter2/docs/M0.md
+  s_ca316eacaa078e::t_53c3b5774df2ce 3-5
+starfighter2/src/render/range.ts
+  s_ca316eacaa078e::t_0950ecc1781393 1,140,163,166,168-169,312,319-320,409
+  s_ca316eacaa078e::t_737a94f03b7e0c 25,83-85
+  s_ca316eacaa078e::t_18a6eed89f5b90 119-121,132-133,211-212,214-216,247-251
+  s_ca316eacaa078e::t_2562c0256a45a9 54,141-158,160-162,164-165,167,200,275-276,316-318,423-430
+  s_ca316eacaa078e::t_39883bc265bf9e 431
+starfighter2/src/engine/session.ts
+  s_ca316eacaa078e::t_bd485c48f6bbd3 20-32,34,62,75-79
+starfighter2/tools/art/check.ts
+  s_ca316eacaa078e::t_e3c14134c4b68d 12,15-16,18-19,115-116,159,162,193,214-215,254,317
+  s_ca316eacaa078e::t_6400d56d55fd78 129-131
+  s_ca316eacaa078e::t_fd65f8a5504b4b 133,138-156,206,281-282
+  s_ca316eacaa078e::t_064a37e6febb25 135-137,318
+  s_ca316eacaa078e::t_47870363cc045d 134
+  s_ca316eacaa078e::t_aac9022a8f529d 302-303
+  s_ca316eacaa078e::t_6eb1a71b48fc89 107
+  s_ca316eacaa078e::t_8de111d75f647e 2,210,213,307
+  s_ca316eacaa078e::t_b94b807e773361 125
+  s_ca316eacaa078e::t_18a6eed89f5b90 14,24-30,49,117-122,157-158,171,201,203-205,207-209,211-212,218-219,230-249,251-253,277-280,283-301,304-306,308-316,330-335
+  s_ca316eacaa078e::t_4c0f6780e1ad57 123-124,126-128,132,172-173
+  s_ca316eacaa078e::t_99636f1b7a47cb 191,195
+  s_ca316eacaa078e::t_9f32c897366f79 20-23
+starfighter2/docs/design/review-round-08.md
+  s_45e8329e074419::t_6415638853978e 275
+starfighter2/tests/engine/units.test.ts
+  s_ca316eacaa078e::t_f206287447c659 1-2,4-7,10-60,62-89,91-113,156
+  s_ca316eacaa078e::t_755f8d0b6933b6 8,121,123,127-132,135-136,142
+  s_ca316eacaa078e::t_0f45e7477df3c9 61,90
+  s_ca316eacaa078e::t_b9c19731326c97 3,9,114-120,122,124-126,133-134
+  s_ca316eacaa078e::t_6a326696a08f37 137-141,143-155
+starfighter2/src/ui/dom.ts
+  s_ca316eacaa078e::t_e7f416053e4b0d 1-6
+starfighter2/tools/art/contrast.ts
+  s_ca316eacaa078e::t_7aa98707ef5867 1-6,9,11,16-17,23,25,27,54-55,60-63,97
+  s_ca316eacaa078e::t_47870363cc045d 7-8,10,12-15,18-22,24,26,28-53,56-59,64-86,94-95
+  s_ca316eacaa078e::t_064a37e6febb25 87-93,96
+starfighter2/src/render/orbit.ts
+  s_ca316eacaa078e::t_5eb745077e53c3 203-206
+  s_ca316eacaa078e::t_432c5acbb181f6 3-4,89,92-94,98-118,120-121,140-141,154,169-170,190-191,195,219,230,232,244,249,255-256
+  s_ca316eacaa078e::t_18a6eed89f5b90 72,132-133
+  s_ca316eacaa078e::t_f87ceb5a81e868 55,139,153,155,171-174,192-194,196-201,210-217,220-221,224-227,229,238-242
+  s_ca316eacaa078e::t_752db18881d88e 88,90,95-96,119,122,124
+  s_ca316eacaa078e::t_b20658b0f0cd70 202,207-209,218,223
+  s_ca316eacaa078e::t_93d4866c89ef42 222
+starfighter2/tests/fixtures/replays/r9-simulated-dodge.json
+  s_ca316eacaa078e::t_1fcbf8123e1a70 1
+starfighter2/tests/engine/music.test.ts
+  s_ca316eacaa078e::t_7b26d267ebc66a 1-97
+  s_ca316eacaa078e::t_ecd5895cfe6b45 98-140
+starfighter2/tools/art/flight.ts
+  s_ca316eacaa078e::t_fa2ab341e581d0 106
+  s_ca316eacaa078e::t_6eb1a71b48fc89 40,69,93-105,107-108
+starfighter2/tests/fixtures/replays/sf2-m0-3600-10.json
+  s_ca316eacaa078e::t_6f2db48810bc8e 1
+starfighter2/src/render/ordnance.ts
+  s_ca316eacaa078e::t_3e7108d04bb611 14,34,42
+  s_ca316eacaa078e::t_fd65f8a5504b4b 8,12,15-16
+starfighter2/src/ui/showcase.ts
+  s_ca316eacaa078e::t_1200dc69e52c8e 4
+  s_ca316eacaa078e::t_0950ecc1781393 5-7
+starfighter2/src/main.ts
+  s_ca316eacaa078e::t_298573951bb52a 11,45-46,70-73,76,102,152-153,155-156,230,249-253,255-256,330-331,376,387-388,424,426-429,463-470
+  s_ca316eacaa078e::t_2ac63fe8dbe431 134,146,215-216,225
+  s_ca316eacaa078e::t_6400d56d55fd78 184-190
+  s_ca316eacaa078e::t_6f2db48810bc8e 391-397,516
+  s_ca316eacaa078e::t_53c3b5774df2ce 479-480
+  s_ca316eacaa078e::t_1a7f18ebfa973a 9,38,63,68,78,81,106,147-150,199,233,327-328,385-386,389-390,398-403
+  s_ca316eacaa078e::t_e7f416053e4b0d 3-4,47,154,183,254,260-261,275-276,481-490
+  s_ca316eacaa078e::t_755f8d0b6933b6 319
+  s_ca316eacaa078e::t_18a6eed89f5b90 320-321
+  s_ca316eacaa078e::t_766e00cc792684 242
+  s_ca316eacaa078e::t_1cc03bdaac1298 74,79-80,234,329
+starfighter2/deploy.sh
+  s_ca316eacaa078e::t_1a7f18ebfa973a 31
+starfighter2/src/render/debris.ts
+  s_ca316eacaa078e::t_752db18881d88e 49-53
+starfighter2/tools/art/frame.ts
+  s_ca316eacaa078e::t_aac9022a8f529d 7,265,267-268,277-278,282-283,285,301
+  s_ca316eacaa078e::t_9f32c897366f79 260-261,266,269-276,284,302
+  s_ca316eacaa078e::t_064a37e6febb25 215-216
+  s_ca316eacaa078e::t_fa2ab341e581d0 281,290-297
+  s_ca316eacaa078e::t_47870363cc045d 10,299
+  s_ca316eacaa078e::t_0f45e7477df3c9 286,288
+  s_ca316eacaa078e::t_6eb1a71b48fc89 54-55,262-264,279-280,287,289,300
+  s_ca316eacaa078e::t_fd65f8a5504b4b 218-223
+  s_ca316eacaa078e::t_4c0f6780e1ad57 241-242
+starfighter2/src/render/overlay.ts
+  s_ca316eacaa078e::t_fd65f8a5504b4b 639-647,774-775,796,839
+  s_ca316eacaa078e::t_3e7108d04bb611 638,658,773,776
+starfighter2/src/audio/effects.ts
+  s_ca316eacaa078e::t_1a89f8d6249aa3 224,233-234
+  s_ca316eacaa078e::t_1a7f18ebfa973a 174-177
+starfighter2/index.html
+  s_ca316eacaa078e::t_1a7f18ebfa973a 16-23
+  s_ca316eacaa078e::t_2ac63fe8dbe431 61-78
+  s_ca316eacaa078e::t_298573951bb52a 86
+starfighter2/tests/engine/art-contrast.test.ts
+  s_ca316eacaa078e::t_b791834743a6fa 47-67
+  s_ca316eacaa078e::t_da29d46c59178a 68-92
+starfighter2/docs/design/review-m0-5.md
+  s_45e8329e074419::t_a19fd39014ab36 1-52,54-267
+  s_45e8329e074419::t_41df55175a70af 53
+starfighter2/src/render/channel.ts
+  s_ca316eacaa078e::t_935481e2bb75a8 136
+  s_ca316eacaa078e::t_b20658b0f0cd70 39,56
+  s_ca316eacaa078e::t_737a94f03b7e0c 26,28,35,44,46,76,103,121-123,126
+  s_ca316eacaa078e::t_f87ceb5a81e868 29-34,45,47,72-75,100-102,104-106,124-125
+starfighter2/src/render/plasma.ts
+  s_ca316eacaa078e::t_b20658b0f0cd70 116-123,135-136
+  s_ca316eacaa078e::t_752db18881d88e 52-60,62-69,71,73-77,81,85
+starfighter2/src/ui/panel.ts
+  s_ca316eacaa078e::t_e7f416053e4b0d 1-70
+starfighter2/tests/fixtures/replays/sf2-m0-3600-11.json
+  s_ca316eacaa078e::t_a2d7d2bc67cd45 1
+starfighter2/tests/sim/units.test.ts
+  s_45e8329e074419::t_c48bc7a4a4bc9d 34,36-37
+  s_45e8329e074419::t_141fa16bec376e 1-33,35,38-54
+starfighter2/docs/M0_FINAL.md
+  s_ca316eacaa078e::t_88e19c2fc852ac 48-56
+  s_ca316eacaa078e::t_9bd065bfe271ab 1-47,57
+starfighter2/src/engine/frames.ts
+  s_ca316eacaa078e::t_6400d56d55fd78 112-113,122-127
+  s_ca316eacaa078e::t_bd485c48f6bbd3 1-2,17-37,55-57,62-69,81,110-111,114-121,128
+  s_ca316eacaa078e::t_fd65f8a5504b4b 83-85
+  s_ca316eacaa078e::t_18a6eed89f5b90 43,49,82,86,107
+  s_ca316eacaa078e::t_755f8d0b6933b6 42,48,89,93-94
+  s_ca316eacaa078e::t_6a326696a08f37 44-47,87-88,90-92,129-136
+starfighter2/tools/art/pixels.ts
+  s_ca316eacaa078e::t_b94b807e773361 75-79,82-88,90-91
+  s_ca316eacaa078e::t_7aa98707ef5867 2
+  s_ca316eacaa078e::t_4c0f6780e1ad57 12,95-109
+  s_ca316eacaa078e::t_704c28f72edee7 80-81,89
+starfighter2/docs/tech/BGM.md
+  s_ca316eacaa078e::t_53c3b5774df2ce 17
+  s_ca316eacaa078e::t_4ce7332be97d38 1-16,18-32
+starfighter2/docs/M0_5.md
+  s_ca316eacaa078e::t_5547d606576ef4 42,54-56,59-60,63-98,100,102,104,156-157
+  s_ca316eacaa078e::t_9d60316dc78d4a 2,6-34
+  s_ca316eacaa078e::t_9a456fe42eb203 137-138,140-144
+  s_ca316eacaa078e::t_53c3b5774df2ce 3-4
+  s_ca316eacaa078e::t_f7ed091bfb5aa6 99,107-135
+  s_ca316eacaa078e::t_903bb4dae507f3 35-41,43-53,57-58,62,145-155,158-161,163-164
+  s_ca316eacaa078e::t_ec007fc69b5c6e 1,5,61,101,103,105-106,136,162,165
+  s_ca316eacaa078e::t_97075ca6dd9af0 139
+starfighter2/docs/replay/ROUND_10.md
+  s_ca316eacaa078e::t_701339fc84dc79 1-32
+starfighter2/docs/replay/ROUND_11.md
+  s_ca316eacaa078e::t_46cf9a629d7dfd 1-67
+starfighter2/README.md
+  s_ca316eacaa078e::t_4ce7332be97d38 21,33
+  s_ca316eacaa078e::t_53c3b5774df2ce 5-9,25,42,73
+  s_ca316eacaa078e::t_5547d606576ef4 26,54
+  s_ca316eacaa078e::t_9d04298fb825db 30
+  s_ca316eacaa078e::t_ec007fc69b5c6e 58
+  s_ca316eacaa078e::t_88e19c2fc852ac 70-71
+starfighter2/tools/art/units.py
+  s_ca316eacaa078e::t_2562c0256a45a9 16,133-134,144
+  s_ca316eacaa078e::t_6b600791ccd5e6 1-15,17-39,50-83,87-117
+  s_ca316eacaa078e::t_6b8999479a407e 128-132,135-143,145,151-152,154-172,175-176,180-231
+  s_ca316eacaa078e::t_1200dc69e52c8e 45-49,84-86,118-127,146-150,153,173-174,177-179
+  s_ca316eacaa078e::t_862fa6e73a2d00 40-44
+starfighter2/src/audio/music.ts
+  s_ca316eacaa078e::t_2e328760264bff 1-3,5-6,8-10,12,38-46,48-49,53-55,57-58,60-63,65-66,73-87,90-104,107-109,115,117,121-124,129-131,133,137,149,152-154
+  s_ca316eacaa078e::t_766e00cc792684 4,7
+  s_ca316eacaa078e::t_1cc03bdaac1298 11,72,136
+  s_ca316eacaa078e::t_e7f416053e4b0d 18-22
+  s_ca316eacaa078e::t_53c3b5774df2ce 30
+  s_ca316eacaa078e::t_298573951bb52a 13-17,23-29,31-37,47,50-52,56,59,64,67-71,113-114,116,135
+  s_ca316eacaa078e::t_6f2db48810bc8e 88-89,105-106,110-112,118-120,125-128,132,134,138-148,150-151
+starfighter2/tools/art/browser.ts
+  s_ca316eacaa078e::t_85613040742489 20-21,41-44,74-76,107-110,118-122,129-132,154-157,176-182,186,192
+  s_ca316eacaa078e::t_f2506adf090a36 15-19,22-23,146-153,158,167,169-175
+  s_ca316eacaa078e::t_6400d56d55fd78 111-117,123-128
+  s_ca316eacaa078e::t_1a89f8d6249aa3 37-40,46,51,54,67,191
+  s_ca316eacaa078e::t_eadcd55a01d59d 159-160,166,168,183-184,201
+  s_ca316eacaa078e::t_766e00cc792684 48-50,52-53,161-165,185,187-190,203
+  s_ca316eacaa078e::t_755f8d0b6933b6 78-79
+  s_ca316eacaa078e::t_53c3b5774df2ce 105,135,193-200
+starfighter2/docs/M0_5_CLAUDE.md
+  s_ca316eacaa078e::t_9d60316dc78d4a 1-3,5,7-9,11-14,28
+  s_ca316eacaa078e::t_88e19c2fc852ac 6
+  s_ca316eacaa078e::t_9d04298fb825db 4
+  s_ca316eacaa078e::t_5547d606576ef4 10,15-27
+starfighter2/src/style.css
+  s_ca316eacaa078e::t_d7bbebdaf952c7 543-582,586-589,592-600,602-606,611,615-624,626-627,629-643,661-662,673
+  s_ca316eacaa078e::t_6400d56d55fd78 512-521,524-532,535-542,583-585,590-591,601,607-610,612-614,625,628,644-660,663-672
+  s_ca316eacaa078e::t_1a7f18ebfa973a 127,496-511,522,533-534
+  s_ca316eacaa078e::t_1cc03bdaac1298 523
+starfighter2/tests/engine/round09.test.ts
+  s_ca316eacaa078e::t_4c3be04b72c249 61-77,79,81-82
+  s_ca316eacaa078e::t_c550ca98159d03 78,80
+  s_ca316eacaa078e::t_bed5d96340fbff 1-60,83-96
+starfighter2/src/render/breakup.ts
+  s_ca316eacaa078e::t_3e7108d04bb611 198,213,216,228,246-248,363
+  s_ca316eacaa078e::t_752db18881d88e 308-310,316,335-336,338,347-348,364
+  s_ca316eacaa078e::t_f87ceb5a81e868 311-315,317-334,342,349-362,373
+  s_ca316eacaa078e::t_5eb745077e53c3 368
+  s_ca316eacaa078e::t_fd65f8a5504b4b 199-212,229-245
+starfighter2/src/render/units.ts
+  s_ca316eacaa078e::t_0f45e7477df3c9 1-12,14,18-21,23-26,28-33,38,43,45,67,73,75-78,80,83-94,104-105,107,109,111-114,118-119,121,124,126-139,141,143-147,149-151,153-154,156-166,170
+  s_ca316eacaa078e::t_3e7108d04bb611 49-53,57-64,68,95-100,102
+  s_ca316eacaa078e::t_183ea7eaed07a3 79,81-82
+  s_ca316eacaa078e::t_b9c19731326c97 122-123
+  s_ca316eacaa078e::t_82c9c31bc6e8c4 46-47,103,115
+  s_ca316eacaa078e::t_2e75bbb9be635a 13,15-17,22,27,34-37,39-41,44,54-56,66,69-72,74,106,108,110,116-117,120,125,140,142,148,155,167-169,171
+  s_ca316eacaa078e::t_ee2eee2e5224e5 42,48,65
+  s_ca316eacaa078e::t_99ed6b7c632acb 152
+  s_ca316eacaa078e::t_935481e2bb75a8 101
+starfighter2/tests/engine/round11.test.ts
+  s_ca316eacaa078e::t_3e465cdea707c3 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "524bce827b9b43130a415cb0c6ef35c39a5e65dc",
+  "prompts": {},
+  "sessions": {
+    "s_45e8329e074419": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fa7885db-d59d-4529-8f67-88c63a5e8d7c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    },
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
