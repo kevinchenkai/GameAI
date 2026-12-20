@@ -1,0 +1,3 @@
+# Keep raw phone recordings local. Tests use sanitized, hash-checked copies.
+docs/replay/**/*.json
+*.blend[0-9]*

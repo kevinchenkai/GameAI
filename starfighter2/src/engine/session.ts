@@ -1,0 +1,63 @@
+import {
+  IDLE_INPUT,
+  type InputIntent,
+  type Replay,
+  type ReplayMeta,
+  type SimEvent,
+  type SimInit,
+} from '../contract'
+import { createRecorder, createSim, jumpTo, runReplay } from '../sim'
+
+// runReplay performs shared structural checks before expanding the input stream.
+export function verifyReplay(data: unknown) {
+  const replay = data as Replay
+  const result = runReplay(replay)
+  if (!result.ok) throw Error(result.errors[0] ?? '回放哈希不一致')
+  if (!result.inputs.length) throw Error('回放没有可播放的输入')
+  return { replay, inputs: result.inputs, warnings: result.warnings }
+}
+
+export class Flight {
+  sim
+  recorder
+  private playback?: InputIntent[]
+  readonly events: SimEvent[] = []
+
+  constructor(init: SimInit, meta: ReplayMeta = {}, playback?: InputIntent[]) {
+    this.sim = createSim(init)
+    this.recorder = createRecorder(init, meta)
+    this.playback = playback
+  }
+
+  get watching() {
+    return !!this.playback
+  }
+  get finished() {
+    return (
+      this.sim.snapshot.status !== 'playing' ||
+      (this.playback !== undefined && this.sim.snapshot.tick >= this.playback.length)
+    )
+  }
+
+  step(input: InputIntent) {
+    this.events.length = 0
+    if (this.finished) return
+    const scripted = this.sim.init.levelId === 'stub-gunship-01'
+    this.recorder.step(this.sim, this.playback?.[this.sim.snapshot.tick] ?? (scripted ? IDLE_INPUT : input))
+    this.sim.drainEvents(this.events)
+  }
+
+  export() {
+    return this.recorder.finish(this.sim)
+  }
+
+  seek(replay: Replay, tick: number, takeOver = false) {
+    if (!Number.isSafeInteger(tick) || tick < 0 || tick > replay.ticks) throw Error('无效的回放位置')
+    const next = jumpTo(replay, tick)
+    this.sim = next.sim
+    this.recorder = next.recorder
+    if (takeOver) this.playback = undefined
+    this.events.length = 0
+    this.sim.drainEvents([])
+  }
+}

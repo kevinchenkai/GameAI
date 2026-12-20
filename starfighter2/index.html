@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#040a15" />
+    <link rel="icon" href="data:," />
+    <title>Star Fighter 2 · 断环突袭</title>
+  </head>
+  <body>
+    <main data-screen="title">
+      <header>
+        <div class="brand"><i></i> SF <b>II</b></div>
+        <span id="level">01 &nbsp; 断环突袭</span>
+        <button id="listen">试听音效</button>
+        <button id="sound" aria-label="音效" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9H7L12 5V19L7 15H3Z" />
+            <path class="waves" d="M16 9Q19 12 16 15 M19 5Q25 12 19 19" />
+            <path class="mute" d="M16 9L22 15M16 15L22 9" />
+          </svg>
+        </button>
+        <button id="pause" aria-label="暂停" disabled>
+          <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19" /></svg>
+        </button>
+      </header>
+      <section aria-label="断环船坞战场">
+        <canvas id="space" aria-label="拖动移动战机"></canvas>
+        <canvas id="marks" aria-hidden="true"></canvas>
+        <article id="intro">
+          <div class="orbit"></div>
+          <div class="title">
+            <small>ORBITAL &nbsp; / &nbsp; 01</small>
+            <h1>STAR<br />FIGHTER <em>2</em></h1>
+          </div>
+          <div id="viewer" role="img" aria-label="战机模型，拖动旋转查看"></div>
+          <button id="previous" aria-label="上一个模型">
+            <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+          </button>
+          <button id="next" aria-label="下一个模型">
+            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+          <span id="craft" aria-live="polite"></span>
+          <div class="launch">
+            <p id="hint"></p>
+            <button class="primary" id="start">开始突袭</button>
+            <div class="record">最高分 <b id="best">000000</b></div>
+          </div>
+        </article>
+        <article id="panel" hidden>
+          <small id="phase"></small>
+          <h2 id="headline"></h2>
+          <div id="stats"></div>
+          <small id="metrics" hidden></small>
+          <button class="primary" id="continue">继续</button>
+          <div class="actions">
+            <button id="save">导出回放</button>
+            <button id="home">主界面</button>
+          </div>
+        </article>
+        <output id="audio-tip" role="status" hidden></output>
+        <output id="fps" hidden></output>
+      </section>
+      <footer>
+        <div id="hud" hidden>
+          <div><small>机体</small><strong id="hull"></strong></div>
+          <div><small>锁定</small><strong id="locks"></strong></div>
+          <div><small>碎晶</small><strong id="shards"></strong></div>
+          <div><small>得分</small><strong id="score"></strong></div>
+        </div>
+        <div id="tools">
+          <button id="demo">齐射演示</button>
+          <button id="load">载入回放</button>
+          <button id="depth" aria-pressed="true">纵深开</button>
+          <input type="file" accept=".json,application/json" hidden id="file" />
+        </div>
+        <div id="strip" hidden>
+          <progress max="1" value="0"></progress><span id="prompt"></span><b id="time"></b>
+        </div>
+        <p role="alert" id="error" hidden></p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

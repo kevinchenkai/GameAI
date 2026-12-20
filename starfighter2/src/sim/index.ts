@@ -1,0 +1,10 @@
+// 模拟层对外入口。渲染、UI、工具只从这里导入。
+export { createSim } from './create'
+export { SIM_VERSION } from './sim'
+export { CATALOG } from './data/catalog'
+export { DEFAULT_TUNING } from './data/tuning'
+export { PROMPTS } from './data/prompts'
+export { normalizeInput } from './input'
+export { encodeInputs, decodeInputs, countInputTicks } from './replay/codec'
+export { ReplayRecorder, ReplayFormatError, createRecorder, runReplay, jumpTo, validateReplay } from './replay/replay'
+export type { RunReplayOptions, RunReplayResult } from './replay/replay'

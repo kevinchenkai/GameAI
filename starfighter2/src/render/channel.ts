@@ -1,0 +1,231 @@
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  LineBasicMaterial,
+  LineSegments,
+  Vector3,
+  Vector4,
+  BoxGeometry,
+  Group,
+  InstancedMesh,
+  Mesh,
+  MeshStandardMaterial,
+  Scene,
+} from 'three'
+import { bake, solid } from './parts'
+import { DEPTH, type FieldProjection } from './projection'
+
+// Build the two sides of one section in world coordinates. An unbroken rail
+// runs through the shorter slabs, so the motion is readable even at the edges.
+function deckSection() {
+  const pair = new Group()
+  for (const side of [-1, 1]) {
+    function box(x: number, y: number, z: number, w: number, d: number, h: number, c: number, lamp = false) {
+      return solid(pair, new BoxGeometry(w, d, h), c, side * x, y, z, !lamp)
+    }
+    box(363, 0, -77, 130, 220, 84, 0x101c32)
+    box(331, 0, -28, 89, 217, 38, 0x17293e)
+    box(306, 0, 0, 68, 213, 20, 0x243854)
+    box(288, 0, 11, 7, 220, 6, 0x4a647b)
+    box(282, 0, 11, 2, 216, 2, 0x6592bc, true)
+    box(339, 0, 6, 25, 220, 22, 0x101d30)
+    box(338, 0, 18, 5, 220, 1, 0x39729c, true)
+    for (const d of [-1, 1]) {
+      box(309, d * 56, 11, 27, 95, 5, 0x3a4e68)
+      box(309, d * 56, 14, 18, 79, 3, 0x1a304b)
+      box(270, d * 86, -3, 16, 23, 34, 0x384960)
+      box(268, d * 86, 15, 6, 12, 3, 0x839fcc, true)
+      box(288, d * 43, -39, 32, 6, 12, 0x315174).rotation.y = -side * 0.44
+      box(295, d * 46, -75, 8, 74, 38, 0x213650)
+      box(262, d * 19, -77, 30, 31, 34, 0x192a42)
+    }
+    box(315, 0, 12, 95, 14, 22, 0x51627b)
+    box(305, 0, 24, 59, 8, 3, 0x243752)
+    for (let j = -2; j <= 2; j++) box(308 + j * 8, 0, 26, 4, 7, 1, 0x91b5c6, true)
+    box(273, 0, -53, 9, 220, 8, 0x1b4055)
+    box(269, 0, -49, 2, 220, 3, 0x2c7a9d, true)
+    box(376, 0, 16, 42, 172, 46, 0x293e5b)
+    box(372, 0, 45, 25, 126, 13, 0x0e1e36)
+    for (let j = -3; j <= 3; j++) box(370, j * 16, 54, 15, 6, 5, 0x44607b)
+  }
+  return bake(pair)
+}
+
+// Open lattice with deep crossmembers. The clear gaps reveal the orbit below.
+function bridge() {
+  const g = new Group()
+  const box = (x: number, y: number, z: number, w: number, d: number, h: number, c: number, lamp = false) =>
+    solid(g, new BoxGeometry(w, d, h), c, x, y, z, !lamp)
+  for (const side of [-1, 1]) {
+    box(0, side * 48, -3, 670, 12, 22, 0x243955)
+    box(0, side * 48, 10, 670, 4, 4, 0x485f7a)
+    box(0, side * 41, 5, 630, 1.6, 2, 0x337e93, true)
+    box(side * 243, 0, -4, 142, 120, 32, 0x273a4f)
+    box(side * 244, 0, 15, 130, 104, 7, 0x344760)
+    for (let j = 0; j < 6; j++) {
+      box(side * (196 + j * 19), 0, 20, 15, 86, 5, 0x172b43)
+      box(side * (196 + j * 19), 0, 23, 7, 48, 1, 0x364966)
+    }
+    box(side * 182, 0, 21, 13, 114, 9, 0x465975)
+    for (let j = 0; j < 5; j++) box(side * 182, -36 + j * 18, 27, 8, 8, 2, 0x839fcc, true)
+  }
+  for (let j = -2; j <= 2; j++) {
+    box(j * 70, 0, -10, 110, 8, 8, 0x253958).rotation.z = (j % 2 ? 1 : -1) * 0.91
+    box(j * 70, 0, -8, 7, 17, 13, 0x445b78)
+  }
+  return bake(g)
+}
+
+function tower() {
+  const g = new Group()
+  for (const side of [-1, 1]) {
+    const x = side * 359
+    solid(g, new BoxGeometry(65, 70, 128), 0x1a2940, x, 0, 60)
+    solid(g, new BoxGeometry(52, 57, 145), 0x2b425a, x, 0, 80)
+    solid(g, new BoxGeometry(66, 65, 18), 0x415875, x, 0, 152)
+    solid(g, new BoxGeometry(49, 53, 9), 0x182941, x, 0, 163)
+    for (let j = -2; j <= 2; j++) solid(g, new BoxGeometry(5, 42, 5), 0x364e69, x + j * 8, 0, 170)
+    for (const d of [-1, 1]) {
+      solid(g, new BoxGeometry(7, 4, 97), 0x132543, x + d * 17, -29, 80)
+      solid(g, new BoxGeometry(3, 2, 83), 0x81a1cb, x + d * 17, -32, 80, false)
+    }
+    solid(g, new BoxGeometry(43, 3, 4), 0x839fcc, x, -34, 152, false)
+  }
+  return bake(g)
+}
+
+export function createChannel(scene: Scene, projection: FieldProjection) {
+  // A single cold reflection on structural metal. No new lights, geometry or post passes.
+  const flash = { value: new Vector4(0, 0, 0, 0) }
+  const center = new Vector3()
+  function illuminate(material: MeshStandardMaterial) {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.deckFlash = flash
+      shader.vertexShader =
+        'uniform vec4 deckFlash; varying float bounce;\n' +
+        shader.vertexShader.replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+        vec3 df = (mvPosition.xyz-deckFlash.xyz)/475.;
+        float weight = max(0.,1.-dot(df,df));
+        bounce=deckFlash.w*weight*weight;`,
+        )
+      shader.fragmentShader =
+        'varying float bounce;\n' +
+        shader.fragmentShader.replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+        totalEmissiveRadiance+=vec3(.11,.105,.34)*bounce*(.24+diffuseColor.rgb*2.);`,
+        )
+    }
+  }
+  const carrier = new Group()
+  const dust = createDust(scene, projection)
+  const sections = deckSection().children.map((child) => {
+    const src = child as Mesh
+    const line = new InstancedMesh(src.geometry, src.material, 10)
+    line.frustumCulled = false
+    line.receiveShadow = src.material instanceof MeshStandardMaterial
+    if (src.material instanceof MeshStandardMaterial) {
+      src.material.color.multiplyScalar(0.65)
+      illuminate(src.material)
+    }
+    scene.add(line)
+    return line
+  })
+  const sill = bridge()
+  const pair = tower()
+  const spires = [pair, pair.clone()]
+  for (const g of [sill, ...spires]) {
+    for (const m of g.children) {
+      const material = (m as Mesh).material
+      m.receiveShadow = material instanceof MeshStandardMaterial
+      if (material instanceof MeshStandardMaterial) illuminate(material)
+    }
+    scene.add(g)
+  }
+  return (
+    scroll: number,
+    layered: boolean,
+    title: boolean,
+    blast?: { x: number; y: number; power: number },
+  ) => {
+    flash.value.w = 0
+    if (layered && !title && blast?.power) {
+      projection
+        .place(center, blast.x, blast.y, DEPTH.plane)
+        .applyMatrix4(projection.camera.matrixWorldInverse)
+      flash.value.set(center.x, center.y, center.z, blast.power)
+    }
+    const unit = projection.unit
+    const pitch = projection.camera.rotation.x
+    const period = 220 * Math.cos(pitch)
+    // Place entire spans, then let the perspective camera do the foreshortening.
+    const travel = title ? scroll * 0.7 : scroll * 1.24
+    dust(travel, layered && !title)
+    for (let i = 0; i < 10; i++) {
+      projection.track(
+        carrier.position,
+        0,
+        ((travel + i * period) % (10 * period)) - period * 6,
+        DEPTH.below + 58,
+      )
+      carrier.scale.setScalar(unit)
+      carrier.updateMatrix()
+      for (const m of sections) m.setMatrixAt(i, carrier.matrix)
+    }
+    for (const m of sections) m.instanceMatrix.needsUpdate = true
+    for (let i = 0; i < 2; i++) {
+      const tower = spires[i]
+      tower.visible = layered
+      const distance = ((travel + i * 4 * period) % (8 * period)) - 5 * period
+      projection.track(tower.position, 0, distance, DEPTH.below + 58)
+      tower.scale.setScalar(unit)
+    }
+    sill.visible = layered && !title
+    projection.track(sill.position, 0, ((travel + 590) % 1540) - 900, DEPTH.below + 90)
+    sill.scale.setScalar(unit)
+  }
+}
+
+// Sparse ice grains in front of and below the flight plane. Their motion and
+// apparent length come from the same perspective as the hulls and the rail.
+function createDust(scene: Scene, projection: FieldProjection) {
+  const count = 96
+  const geometry = new BufferGeometry()
+  const coordinates = new Float32BufferAttribute(new Float32Array(count * 6), 3)
+  const tint = new Float32BufferAttribute(new Float32Array(count * 6), 3)
+  for (let i = 0; i < count; i++) {
+    tint.setXYZ(2 * i, 0.37, 0.65, 0.95)
+    tint.setXYZ(2 * i + 1, 0.006, 0.02, 0.065)
+  }
+  geometry.setAttribute('position', coordinates)
+  geometry.setAttribute('color', tint)
+  const specks = new LineSegments(
+    geometry,
+    new LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.39,
+      depthWrite: false,
+    }),
+  )
+  specks.frustumCulled = false
+  scene.add(specks)
+  const point = new Vector3()
+  return (travel: number, show: boolean) => {
+    specks.visible = show
+    if (!show) return
+    for (let i = 0; i < count; i++) {
+      const x = (i % 2 ? 1 : -1) * (85 + ((i * 73) % 300))
+      const z = 630 + ((i * 107) % 855)
+      const y = ((i * 317 + travel * 2.1) % 1470) - 906
+      const size = z < 890 ? 12 : 4
+      for (let j = 0; j < 2; j++) {
+        projection.track(point, x, y - size * j, z)
+        coordinates.setXYZ(i * 2 + j, point.x, point.y, point.z)
+      }
+    }
+    coordinates.needsUpdate = true
+  }
+}

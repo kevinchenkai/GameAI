@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# ./deploy.sh               构建并预演，远端只读
+# DRY_RUN=0 ./deploy.sh     正式发布并核对线上文件
+# CHECK_ONLY=1 ./deploy.sh  只做本地检查
+set -Eeuo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+fail() { printf '部署中止：%s\n' "$*" >&2; exit 1; }
+host="${REMOTE_HOST:-ubuntu@211.159.177.55}"
+root=/www/wwwroot/g.ismayday.mobi
+app="$root/starfighter2"
+url=https://g.ismayday.mobi/starfighter2/
+dry="${DRY_RUN-1}"
+check="${CHECK_ONLY-0}"
+
+# 共享站点。拒绝误用其他项目的环境变量，禁止切换到站点根或旧版游戏。
+[[ "${REMOTE_ROOT-$root}" == "$root" && "${REMOTE_APP_DIR-$app}" == "$app" ]] ||
+  fail '仅允许发布到 g.ismayday.mobi/starfighter2/'
+[[ "${SITE_URL-$url}" == "$url" && "${VITE_BASE_PATH-/starfighter2/}" == /starfighter2/ ]] ||
+  fail '站点地址或构建路径不匹配'
+[[ "$host" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.@-]*$ ]] || fail 'REMOTE_HOST 无效'
+[[ "$dry" =~ ^[01]$ && "$check" =~ ^[01]$ ]] || fail 'DRY_RUN 和 CHECK_ONLY 只能为 0 或 1'
+[[ ! -L dist ]] || fail 'dist 不能是符号链接'
+
+echo "==> Star Fighter 2  $url  DRY_RUN=$dry  CHECK_ONLY=$check"
+if [[ ! -x node_modules/.bin/vite ]]; then npm ci --include=dev; fi
+npm run lint
+npm test
+npm run build
+cd dist
+resources=(assets/*.js assets/*.css assets/*.glb replays/{i1,i2,locker,pressure}.json)
+files=("${resources[@]}" index.html)
+for file in "${files[@]}"; do
+  [[ -s "$file" && -f "$file" && ! -L "$file" ]] || fail "构建产物缺失或无效 $file"
+done
+[[ "$check" == 0 ]] || { echo '本地检查通过'; exit 0; }
+
+ssh_args=(-o BatchMode=yes -o ConnectTimeout=12)
+remote() { ssh "${ssh_args[@]}" "$host" "$@"; }
+# 首次预演允许目录尚未创建。已有目录不得通过链接指向其他应用。
+remote "set -eu
+  test -d '$root'
+  for d in '$app' '$app/assets' '$app/replays'; do
+    test ! -L \"\$d\"
+    test ! -e \"\$d\" || test -d \"\$d\"
+  done
+  if [ '$dry' = 0 ]; then sudo -n install -d -o www -g www -m 755 '$app'; fi"
+
+# 仅传构建清单。保留旧哈希资源，避免已缓存的入口在更新时失效。
+flags=(-azR --checksum --itemize-changes --chown=www:www --chmod=D755,F644
+       --rsync-path='sudo -n rsync' -e "ssh ${ssh_args[*]}")
+if [[ "$dry" == 1 ]]; then
+  rsync "${flags[@]}" --dry-run "${files[@]}" "$host:$app/"
+  echo '预演完成。正式发布请运行 DRY_RUN=0 ./deploy.sh'
+  exit 0
+fi
+
+echo "==> 上传资源，最后切换入口 $host:$app/"
+rsync "${flags[@]}" "${resources[@]}" "$host:$app/"
+rsync "${flags[@]}" index.html "$host:$app/"
+
+echo '==> 核对服务器文件和 HTTPS 响应'
+node - "${files[@]}" <<'NODE' | remote "cd '$app' && md5sum --check -"
+const fs = require('node:fs')
+const {createHash} = require('node:crypto')
+for (const file of process.argv.slice(2)) {
+  console.log(createHash('md5').update(fs.readFileSync(file)).digest('hex') + '  ' + file)
+}
+NODE
+for file in "${files[@]}"; do
+  path="$file"
+  [[ "$file" != index.html ]] || path=''
+  curl -fsS --compressed --max-time 25 --retry 2 "$url$path" | cmp -s - "$file" ||
+    fail "线上内容与本地不一致 $url$path"
+done
+echo "发布完成 $url"
