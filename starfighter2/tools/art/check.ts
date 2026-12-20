@@ -1,4 +1,5 @@
 // npm run art:check [-- --legacy] — local only. Nothing in tests/fixtures/replays is published.
+import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
@@ -8,20 +9,25 @@ import type { Replay } from '../../src/contract'
 import { phaseReplay, phases, solidTick } from './phaseReplay'
 import { runReplay } from '../../src/sim'
 import type { renderSeries } from './frame'
+import { summarize } from './contrast'
 
-const preview = process.argv.includes('--vfx')
+const low = process.argv.includes('--low')
+const compare = process.argv.includes('--units')
+const preview = compare || process.argv.includes('--vfx')
 const legacy = process.argv.includes('--legacy')
-const width = Number(process.env.ART_WIDTH || 390)
-const height = Number(process.env.ART_HEIGHT || 844)
-const dir =
-  '.checks/' +
-  (preview ? 'vfx/' : '') +
-  (process.argv.includes('--full') ? 'full-art/' : 'art/') +
-  (legacy ? 'legacy' : 'swift') +
-  '-' +
-  width +
-  'x' +
-  height
+const width = Number(process.env.ART_WIDTH || (compare ? 360 : 390))
+const height = Number(process.env.ART_HEIGHT || (compare ? 800 : 844))
+const output = low ? '.checks/low/' : '.checks/'
+const dir = compare
+  ? output + 'units/' + width + 'x' + height
+  : output +
+    (preview ? 'vfx/' : '') +
+    (process.argv.includes('--full') ? 'full-art/' : 'art/') +
+    (legacy ? 'legacy' : 'swift') +
+    '-' +
+    width +
+    'x' +
+    height
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => i + a)
 const cases: Record<string, number[]> = {
   r1: [2460, 2520, 2536, 2547, 2560, 1047],
@@ -40,6 +46,7 @@ cases.r3.push(...range(631, 638), 882, 893, 2203, 2221, 2231)
 cases.r5.push(690, 705, 719)
 cases.shooter.push(843, 844, 999, 1000, 1156, 2303, 2304, 2421, 2422, 2539)
 const full = process.argv.includes('--full')
+if (compare && (legacy || full)) throw Error('--units uses the fixed B0 sample and Swift V2')
 for (const [from, to] of [
   [600, 660],
   [2100, 2160],
@@ -97,7 +104,7 @@ if (preview) {
   for (const phase of phases) cases['phase' + phase] = range(solidTick - 1, solidTick + phase + 6)
   cases.r8 = [2218, ...range(2230, 2243), ...range(2858, 2872), ...range(3350, 3363)]
   cases.hold8 = range(2218, 2330)
-  cases.r1.push(1320, 1321, 1337, 1350, 1365)
+  cases.r1.push(120, 170, 220, 1215, 1320, 1321, 1337, 1350, 1365)
   cases.pressure.push(...range(3000, 3480).filter((t) => full || t % 30 === 0))
   cases.r7.push(718, 719, 732, 746, ...range(747, 756), 2229, 2230, ...range(2842, 2850))
   cases.lift749 = range(748, 752)
@@ -105,8 +112,54 @@ if (preview) {
   cases.hold7 = [2274, 2275, 2324, 2343, 2344, 2345, 2346, 2352]
   cases.pressure.push(1324, 1326, 1378, 1379, 2807, ...range(2900, 2945))
 }
+// Keep the 395 pre-review screenshot ticks independent from the new stress fixtures.
+const holdImages = [2218, 2230, 2231, 2233, 2250, 2260, 2275, 2293, 2325, 2326]
+if (compare) {
+  for (const name of Object.keys(cases))
+    if (!/^(r[1-8]|pressure|hold[78]?|lift749|lift750)$/.test(name)) delete cases[name]
+  cases.hold8 = holdImages
+} else if (preview) {
+  cases.i1 = [600]
+  cases.r10 = [800, 808, 1968, 2252, 2260, 3535]
+  cases.r11 = [
+    ...sequence(750, 780, [764, 765, 773]),
+    ...range(1628, 1634),
+    ...sequence(1763, 1805, [1763, 1781, 1802]),
+    ...sequence(2207, 2244, [2207, 2231, 2233, 2241]),
+    3241,
+    3251,
+    3463,
+  ]
+  cases.r9 = [
+    // Sample the orbit once per second as well as the two shock fronts and chain reactions.
+    ...Array.from({ length: 60 }, (_, i) => i * 60 + 1),
+    ...range(721, 746),
+    ...range(2243, 2273),
+    170,
+    227,
+    600,
+    ...range(705, 720),
+    726,
+    ...range(879, 882),
+    1029,
+    1030,
+    1179,
+    2231,
+    2235,
+    3359,
+    3387,
+    3396,
+    3404,
+    ...range(3412, 3426),
+    3530,
+    3548,
+  ]
+  cases.pressure.push(294, ...range(396, 402))
+  cases.r8.push(...range(180, 190), ...range(1374, 1380))
+}
 for (const name of Object.keys(cases)) cases[name] = [...new Set(cases[name])]
 const files: Record<string, string> = {
+  i1: 'public/replays/i1.json',
   r1: 'tests/fixtures/replays/sf2-m0-3600.json',
   r2: 'tests/fixtures/replays/sf2-m0-3600-2.json',
   r3: 'tests/fixtures/replays/sf2-m0-3600-3.json',
@@ -115,6 +168,9 @@ const files: Record<string, string> = {
   r6: 'tests/fixtures/replays/sf2-m0-3600-6.json',
   r7: 'tests/fixtures/replays/sf2-m0-3600-7.json',
   r8: 'tests/fixtures/replays/sf2-m0-3600-8.json',
+  r9: 'tests/fixtures/replays/sf2-m0-3600-9.json',
+  r10: 'tests/fixtures/replays/sf2-m0-3600-10.json',
+  r11: 'tests/fixtures/replays/sf2-m0-3600-11.json',
   hold8: 'tests/fixtures/replays/round-08/simulated-hold.json',
   lift749: 'tests/fixtures/replays/round-07/simulated-lift-749.json',
   lift750: 'tests/fixtures/replays/round-07/simulated-lift-750.json',
@@ -132,25 +188,35 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true }).cat
   throw error
 })
 try {
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: { width, height },
-    deviceScaleFactor: Number(process.env.ART_DPR || 1),
+    deviceScaleFactor: Number(process.env.ART_DPR || (compare ? 2 : 1)),
   })
+  const page = await context.newPage()
   const browserErrors: string[] = []
   page.on('pageerror', (e) => browserErrors.push(e.message))
   page.on('console', (msg) => {
     if (msg.type() === 'error') browserErrors.push(msg.text())
   })
-  await page.goto(
+  const checkUrl =
     server.resolvedUrls!.local[0] +
-      'tools/art/check.html' +
-      '?vfx=' +
-      Number(preview) +
-      (legacy ? '&model=legacy' : ''),
-  )
+    'tools/art/check.html' +
+    '?vfx=' +
+    Number(preview) +
+    (low ? '&quality=low' : '') +
+    (legacy ? '&model=legacy' : '')
+  const reference = compare ? await page.context().newPage() : undefined
+  if (reference) {
+    reference.on('pageerror', (e) => browserErrors.push(e.message))
+    await reference.goto(checkUrl + '&units=legacy')
+    await reference.waitForFunction(() => 'renderSeries' in window)
+    await reference.waitForSelector('[data-units=legacy]')
+  }
+  await page.goto(checkUrl)
   await page.waitForFunction(() => 'renderSeries' in window)
   mkdirSync(dir, { recursive: true })
-  const results = []
+  const results: (Omit<Awaited<ReturnType<typeof renderSeries>>[number], 'png'> & { id: string })[] = []
+  const baseline: Pick<(typeof results)[number], 'id' | 'samples'>[] = []
   for (const [name, ticks] of Object.entries(cases)) {
     const phase = phases.find((n) => name === 'phase' + n)
     const replay: Replay =
@@ -161,21 +227,31 @@ try {
           : JSON.parse(readFileSync(files[name], 'utf8'))
     if (!runReplay(replay).ok) throw Error(name + ' replay mismatch')
     for (const depth of [true, false]) {
-      const rows = await page.evaluate(
-        async (args) =>
-          (window as Window & typeof globalThis & { renderSeries: typeof renderSeries }).renderSeries(args),
-        {
-          replay,
-          ticks,
-          depth,
-          images:
-            name === 'hold8'
-              ? [2218, 2230, 2231, 2233, 2250, 2260, 2275, 2293, 2325, 2326]
-              : name === 'pressure' && full
-                ? ticks.filter((t) => t < 3190 || t % 30 === 0)
-                : ticks,
-        },
+      const capture = (target: typeof page, images: number[]) =>
+        target.evaluate(
+          async (args) =>
+            (window as Window & typeof globalThis & { renderSeries: typeof renderSeries }).renderSeries(args),
+          {
+            replay,
+            ticks,
+            depth,
+            images,
+          },
+        )
+      const rows = await capture(
+        page,
+        compare
+          ? []
+          : name === 'hold8'
+            ? holdImages
+            : name === 'pressure' && full
+              ? ticks.filter((t) => t < 3190 || t % 30 === 0)
+              : ticks,
       )
+      if (reference) {
+        for (const { tick, samples } of await capture(reference, []))
+          baseline.push({ id: name + '-' + tick + '-d' + Number(depth), samples })
+      }
       for (const { png, ...row } of rows) {
         const id = name + '-' + row.tick + '-d' + Number(depth)
         if (phase !== undefined && row.tick === solidTick + phase) {
@@ -198,6 +274,48 @@ try {
   }
   if (browserErrors.length) throw Error(browserErrors.slice(0, 2).join('\n'))
   writeFileSync(dir + '/report.json', JSON.stringify(results, null, 2))
+  if (preview && !compare) {
+    for (const depth of [0, 1]) {
+      const at = (name: string, tick: number) =>
+        results.find((r) => r.id === name + '-' + tick + '-d' + depth)!
+      const near = at('r9', 3423).near.find((round) => round.id === 723)
+      assert(near && near.ratio >= 3 && near.gap < 2, 'Round 9 flak under the nose')
+      const peak = at('pressure', 294).units
+      const first = at('i1', 600).units
+      if (peak.instances !== 14 || !peak.triangles || !first.gunship || first.instances !== 12)
+        throw Error('Missing peak instances')
+      console.log(
+        'depth',
+        depth,
+        'pressure 294',
+        peak.triangles + peak.support,
+        'i1 600',
+        first.triangles + first.support + first.gunship,
+      )
+      for (const [name, tick, kind, count] of [
+        ['r8', 180, 'drone', 5],
+        ['r8', 1374, 'dart', 2],
+        ['pressure', 396, 'drone', 10],
+      ] as const)
+        if (!at(name, tick).hits.some((h) => h.kind === kind && h.count >= count))
+          throw Error('Missing hit fixture ' + name + ' ' + tick)
+    }
+  }
+  if (compare) {
+    if (results.length !== 790 || baseline.length !== 790)
+      throw Error('Expected 395 B0 ticks, two depth modes')
+    // Compare the same objects on the same ticks even if the fixture selection changes later.
+    const keys = (rows: typeof baseline) => rows.map((row) => [row.id, ...row.samples.map((u) => u.id)])
+    assert.deepEqual(keys(results), keys(baseline))
+    const previous = summarize(baseline)
+    const summary = summarize(results).map((r, i) => ({ ...r, legacy: previous[i].p10 }))
+    writeFileSync(dir + '/legacy.json', JSON.stringify(baseline))
+    writeFileSync(dir + '/contrast.json', JSON.stringify(summary, null, 2))
+    console.table(summary.map(({ worst, ...m }) => ({ ...m, min: worst.ratio, frame: worst.frame })))
+    if (summary.some((r) => r.p10 < r.legacy || r.p10 < (r.kind === 'turret' ? 2.5 : 3)))
+      throw Error('B0 P10 regression')
+  }
+  console.log('Peak lane median:', Math.max(...results.map((row) => row.lane)).toFixed(4))
   const crowded = results.filter((row) => row.rawRatios.some((r) => r < 3))
   console.log(
     'Full annulus below 3:1 (includes neighbouring rounds):',
@@ -209,12 +327,13 @@ try {
     Math.min(...results.flatMap((row) => row.ratios)).toFixed(2),
   )
   const close = results.flatMap((row) => row.near)
-  for (const depth of [0, 1]) {
-    for (const tick of [3515, 3518]) {
-      const pair = results.find((row) => row.id === 'shooter-' + tick + '-d' + depth)?.near
-      if (!pair || pair.length < 2) throw Error('F12 missing close pair at ' + tick)
+  if (!compare)
+    for (const depth of [0, 1]) {
+      for (const tick of [3515, 3518]) {
+        const pair = results.find((row) => row.id === 'shooter-' + tick + '-d' + depth)?.near
+        if (!pair || pair.length < 2) throw Error('F12 missing close pair at ' + tick)
+      }
     }
-  }
   console.log(
     'A4b (net clearance <=48):',
     close.length,

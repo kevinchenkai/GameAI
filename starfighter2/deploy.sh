@@ -28,7 +28,7 @@ npm run lint
 npm test
 npm run build
 cd dist
-resources=(assets/*.js assets/*.css assets/*.glb replays/{i1,i2,locker,pressure}.json)
+resources=(assets/*.js assets/*.css assets/*.glb assets/bwv847-*.mp3 replays/{i1,i2,locker,pressure}.json)
 files=("${resources[@]}" index.html)
 for file in "${files[@]}"; do
   [[ -s "$file" && -f "$file" && ! -L "$file" ]] || fail "构建产物缺失或无效 $file"

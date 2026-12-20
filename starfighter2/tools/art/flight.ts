@@ -37,7 +37,7 @@ try {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(base)
-  await page.waitForSelector('[data-gunship="gunship-v2"][data-model="swift-v2"]')
+  await page.waitForSelector('[data-gunship="gunship-v2"][data-model="swift-v2"][data-units="blender"]')
   for (const variant of ['B', 'A']) {
     await page.locator('#previous').tap()
     await page.waitForFunction((id) => document.querySelector('#craft')?.textContent?.endsWith(id), variant)
@@ -66,7 +66,7 @@ try {
   }
   if (preview) {
     await page.goto(base + '?vfx=1&perf=1')
-    await page.waitForSelector('[data-gunship="gunship-v2"][data-model="swift-v2"]')
+    await page.waitForSelector('[data-gunship="gunship-v2"][data-model="swift-v2"][data-units="blender"]')
     await page.waitForSelector('[data-debris="blender"]')
     await page.locator('#start').tap()
     for (const [key, file, at, until] of [
@@ -90,6 +90,22 @@ try {
     await page.waitForFunction(() => window.__sf2.snapshot().tick >= 2275)
     await page.screenshot({ path: dir + '/debris-fallback.png' })
     await page.waitForFunction(() => window.__sf2.snapshot().tick >= 2351)
+    await page.unroute('**/gunship-debris.glb')
+    for (const units of ['legacy', 'fallback']) {
+      if (units === 'fallback') await page.route('**/units-v1.glb', (route) => route.abort())
+      await page.goto(base + (units === 'legacy' ? '?units=legacy' : ''))
+      await page.waitForSelector('[data-gunship="gunship-v2"][data-units="' + units + '"]')
+      await page.locator('#start').tap()
+      await page.waitForFunction(() => window.__sf2.snapshot().tick > 70)
+      await page.locator('#pause').tap()
+      await page.waitForSelector('main[data-screen="paused"]')
+      await page.locator('#home').tap()
+      await page.locator('#start').tap()
+      await page.evaluate((data) => window.__sf2.loadReplay(data, 37), seventh)
+      await page.waitForFunction(() => window.__sf2.snapshot().tick >= 2240)
+      await page.screenshot({ path: dir + '/units-' + units + '.png' })
+      console.log('units', units, 'played')
+    }
   }
   if (errors.length) throw Error(errors.join('\n'))
   writeFileSync(dir + '/metrics.json', JSON.stringify(metrics, null, 2))

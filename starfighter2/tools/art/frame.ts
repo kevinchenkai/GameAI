@@ -4,8 +4,10 @@ import { createRange } from '../../src/render/range'
 import { createOverlay } from '../../src/render/overlay'
 import { createSim, decodeInputs } from '../../src/sim'
 import { FIELD_W as W, FIELD_H as H, type Replay, type SimEvent } from '../../src/contract'
+import { Color, Mesh } from 'three'
 import { inspectHull } from './hull'
 import { inspect } from './pixels'
+import { laneMedian, sampleUnits } from './contrast'
 
 const world = document.querySelector<HTMLCanvasElement>('#scene')!
 const hud = document.querySelector<HTMLCanvasElement>('#hud')!
@@ -49,6 +51,8 @@ export async function renderSeries({
   await range.ready
   if (settings.enabled && world.dataset.debris !== 'blender') throw Error('Missing Blender debris')
   range.clear()
+  if (world.dataset.units !== 'blender' && world.dataset.units !== 'legacy')
+    throw Error('Missing Blender units')
   if (world.dataset.gunship !== 'gunship-v2') throw Error('Missing gunship V2')
   if (!location.search.includes('legacy') && world.dataset.model !== 'swift-v2')
     throw Error('Missing Swift V2')
@@ -208,7 +212,15 @@ export async function renderSeries({
     ctx.fillStyle = '#040a15'
     ctx.fillRect(0, 0, image.width, image.height)
     ctx.drawImage(world, 0, 0, image.width, image.height)
+    const lane = laneMedian(ctx.getImageData(0, 0, image.width, image.height))
+    if (lane > 0.12) errors.push('P4 bright channel ' + lane.toFixed(3))
     ctx.drawImage(hud, 0, 0)
+    const expectedDpr = Math.min(devicePixelRatio, settings.enabled && settings.quality.tier === 0 ? 1.5 : 2)
+    if (
+      Math.abs(world.width - world.clientWidth * expectedDpr) > 1 ||
+      Math.abs(hud.width - hud.clientWidth * Math.min(2, devicePixelRatio)) > 1
+    )
+      errors.push('Resolution mismatch')
     const core = range.projectedCore()
     const drift = Math.hypot(core.x - s.player.x, core.y - s.player.y)
     if (world.dataset.model === 'swift-v2' && !core.named) errors.push('Core node missing')
@@ -226,7 +238,8 @@ export async function renderSeries({
       errors.push('V3 core')
     const luminance = flashesPerSecond(composite, s.tick)
     if (luminance.count > 3) errors.push('V12 flashes')
-    const stats = inspect(composite, s, s.tick - hit < 14, errors)
+    const solid = events.filter((e) => e.t === 'flakSolid')
+    const stats = inspect(composite, s, s.tick - hit < 14, errors, solid)
     const crossings = settings.enabled ? crossingVisibility(composite, s) : []
     if (crossings.some((v) => v < 0.95)) errors.push('flak visibility ' + Math.min(...crossings))
     const hint = overlay.hintBox
@@ -244,7 +257,49 @@ export async function renderSeries({
           errors.push('hint overlap ' + e.id)
       }
     const hull = inspectHull(range.inspection, s, errors)
+    const units = { batches: 0, triangles: 0, support: 0, gunship: 0, instances: 0 }
+    const hits: { kind: string; id: number; slot: number; count: number; tint: number }[] = []
+    for (const batch of Object.values(range.inspection.fleet?.batches ?? {})) {
+      if (!batch.visible) continue
+      units.batches++
+      units.instances += batch.count
+      const entities = s.entities.filter((e) => e.kind === batch.name)
+      if (batch.count !== entities.length) errors.push('Instance mismatch ' + batch.name)
+      // Read back per-instance paint for every slot, including neighbours of flashing units.
+      if (batch.name === 'dart' || batch.name === 'drone') {
+        const color = new Color()
+        for (const [slot, e] of entities.entries()) {
+          batch.getColorAt(slot, color)
+          const base = 0.72 + (0.28 * e.hp) / e.hpMax
+          if (Math.abs(color.r - base - 0.33 * Math.min(4, e.hitFlash)) > 0.0001)
+            errors.push('Tint mismatch ' + e.id)
+          if (e.hitFlash) hits.push({ kind: batch.name, id: e.id, slot, count: batch.count, tint: color.r })
+        }
+      }
+      if (batch.count > batch.instanceMatrix.count) errors.push('Overflow ' + batch.name)
+      const g = batch.geometry
+      const triangles = (batch.count * (g.index?.count ?? g.attributes.position.count)) / 3
+      if (batch.name === 'turret') {
+        units.support = batch.count * range.inspection.fleet!.supportTriangles
+        if (triangles > 800 * batch.count) errors.push('Mounted turret budget')
+      }
+      units.triangles += triangles
+    }
+    units.triangles -= units.support
+    if (units.batches > 4 || units.triangles + units.support > 10000) errors.push('Small units budget')
+    for (const e of s.entities)
+      if (e.kind === 'gunship')
+        range.inspection.active.get(e.id)?.traverseVisible((part) => {
+          if (part instanceof Mesh) {
+            const g = part.geometry
+            units.gunship += Math.min(g.drawRange.count, g.index?.count ?? g.attributes.position.count) / 3
+          }
+        })
     rows.push({
+      lane,
+      units,
+      hits,
+      samples: sampleUnits(composite, s),
       hull,
       hint,
       crossings,

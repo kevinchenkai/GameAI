@@ -635,7 +635,16 @@ export function createOverlay(
     }
     if (!enhanced) drawTargets()
     if (layered) {
-      // Restrained sight lines connect the wing emitters to the lower-plane reticle.
+      // Leave the approach corridor quiet when a round crosses the aiming lines.
+      const crowded = s.entities.some(
+        (e) =>
+          e.harmful &&
+          (e.kind === 'flak' || e.kind === 'bullet') &&
+          e.y > y &&
+          e.y < py &&
+          Math.abs(e.x - px) < 34,
+      )
+      if (crowded) ctx.globalAlpha = 0.24
       for (const side of [-1, 1]) {
         line(
           px + side * 12,
@@ -646,6 +655,7 @@ export function createOverlay(
           1.1,
         )
       }
+      if (crowded) ctx.globalAlpha = 1
     }
     ring(x, y, r, '#031128a6', 3.5)
     ring(x, y, r, '#55edd8c0')
@@ -760,7 +770,10 @@ export function createOverlay(
       if (!e.harmful || (e.kind !== 'bullet' && e.kind !== 'flak')) continue
       const ex = lerp(e.px, e.x, a),
         ey = lerp(e.py, e.y, a)
-      ring(ex, ey, e.radius + 3.6, '#03071cb2', 6.8)
+      // Darken the ship and crossing tracers, before redrawing the white heart.
+      const close = (ex - px) ** 2 + (ey - py) ** 2 < 60 ** 2
+      if (close) ring(ex, ey, e.radius + 4.5, '#03071cf0', 7.8)
+      else ring(ex, ey, e.radius + 3.6, '#03071cb2', 6.8)
       ring(ex, ey, e.radius + 0.6, '#090e24', 2.8)
     }
     if (p.invuln) ring(px, py, 30, '#75daff', 2)
@@ -780,7 +793,7 @@ export function createOverlay(
       const fresh = flash && flash.tick === s.tick
       const dx = fresh ? p.x - e.x : e.x - e.px,
         dy = fresh ? p.y - e.y : e.y - e.py
-      const k = 12 / (Math.hypot(dx, dy) || 1)
+      const k = ((ex - px) ** 2 + (ey - py) ** 2 < 36 ** 2 ? 8 : 12) / (Math.hypot(dx, dy) || 1)
       // A round stays in the simulation beyond the viewport. Don't leave an isolated orange tail.
       if (ex >= -e.radius && ex <= W + e.radius && ey >= -e.radius && ey <= H + e.radius)
         line(ex, ey, ex - k * dx, ey - k * dy, '#ee4916bc', 3.3)
@@ -823,7 +836,7 @@ export function createOverlay(
         ey = lerp(e.py, e.y, a)
       ctx.beginPath()
       ctx.arc(ex, ey, e.radius - 0.8, 0, tau)
-      ctx.fillStyle = '#ffcf6a'
+      ctx.fillStyle = (ex - px) ** 2 + (ey - py) ** 2 < 60 ** 2 ? '#ffdf76' : '#ffcf6a'
       ctx.fill()
     }
     // Raster-align only the glints, so a small highlight survives even on a 1x display.

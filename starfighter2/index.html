@@ -13,7 +13,14 @@
         <div class="brand"><i></i> SF <b>II</b></div>
         <span id="level">01 &nbsp; 断环突袭</span>
         <button id="listen">试听音效</button>
-        <button id="sound" aria-label="音效" aria-pressed="true">
+        <button id="music" aria-label="背景音乐" aria-pressed="true" title="战斗音乐 · 巴赫 BWV 847">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 17V6L20 3V14M9 9L20 6" />
+            <ellipse cx="6" cy="18" rx="3" ry="2.25" /><ellipse cx="17" cy="15" rx="3" ry="2.25" />
+            <path class="mute" d="M2 2L22 22" />
+          </svg>
+        </button>
+        <button id="sound" aria-label="总声音" aria-pressed="true">
           <svg viewBox="0 0 24 24">
             <path d="M3 9H7L12 5V19L7 15H3Z" />
             <path class="waves" d="M16 9Q19 12 16 15 M19 5Q25 12 19 19" />
@@ -51,6 +58,24 @@
           <small id="phase"></small>
           <h2 id="headline"></h2>
           <div id="stats"></div>
+          <div id="debrief" hidden>
+            <div class="result-score">
+              <span>本局得分</span>
+              <strong id="final-score"></strong>
+            </div>
+            <div id="awards">
+              <span id="flawless" hidden>无伤通关</span>
+              <span id="record" hidden>个人新纪录</span>
+            </div>
+            <dl id="breakdown">
+              <div><dt>击毁</dt><dd id="kills"></dd></div>
+              <div><dt>受击</dt><dd id="hits"></dd></div>
+              <div><dt>拆核</dt><dd id="cores"></dd></div>
+              <div><dt>清弹</dt><dd id="cleared"></dd></div>
+              <div><dt>最高锁数</dt><dd id="peak-locks"></dd></div>
+              <div><dt>多目标齐射</dt><dd id="multi"></dd></div>
+            </dl>
+          </div>
           <small id="metrics" hidden></small>
           <button class="primary" id="continue">继续</button>
           <div class="actions">
@@ -58,6 +83,7 @@
             <button id="home">主界面</button>
           </div>
         </article>
+        <output id="baseline" hidden>空场采样中 · 开始游戏可跳过</output>
         <output id="audio-tip" role="status" hidden></output>
         <output id="fps" hidden></output>
       </section>

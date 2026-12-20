@@ -17,7 +17,21 @@ export function verifyReplay(data: unknown) {
   return { replay, inputs: result.inputs, warnings: result.warnings }
 }
 
+// Display-only counters. A lock can be acquired and spent within a single tick.
+export class FlightStats {
+  peakLocks = 0
+  multiVolleys = 0
+
+  observe(events: readonly SimEvent[]) {
+    for (const e of events) {
+      if (e.t === 'lockGained') this.peakLocks = Math.max(this.peakLocks, e.total)
+      if (e.t === 'volley' && e.hits.some((hit) => hit.id !== e.hits[0].id)) this.multiVolleys++
+    }
+  }
+}
+
 export class Flight {
+  stats = new FlightStats()
   sim
   recorder
   private playback?: InputIntent[]
@@ -45,6 +59,7 @@ export class Flight {
     const scripted = this.sim.init.levelId === 'stub-gunship-01'
     this.recorder.step(this.sim, this.playback?.[this.sim.snapshot.tick] ?? (scripted ? IDLE_INPUT : input))
     this.sim.drainEvents(this.events)
+    this.stats.observe(this.events)
   }
 
   export() {
@@ -57,7 +72,11 @@ export class Flight {
     this.sim = next.sim
     this.recorder = next.recorder
     if (takeOver) this.playback = undefined
+    // jumpTo queues all events for the prefix. Fold them without replaying old audio or effects.
+    const prefix: SimEvent[] = []
+    this.sim.drainEvents(prefix)
+    this.stats = new FlightStats()
+    this.stats.observe(prefix)
     this.events.length = 0
-    this.sim.drainEvents([])
   }
 }

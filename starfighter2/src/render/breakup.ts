@@ -195,9 +195,25 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
       const age = cannon.age(s.tick)
       place(7, (tip.x + 1) * 240, (1 - tip.y) * 360, DEPTH.plane, 9, 12, age * 0.5, age ? 0.36 : 0.6, angle)
     }
+    // A pair of violet vents opens away from the projectile, always beneath the HUD.
+    for (const muzzle of cannon.muzzles) {
+      const age = s.tick - muzzle.tick
+      for (const side of [-1, 1])
+        place(
+          5,
+          muzzle.x + side * (6 + age * 0.55),
+          muzzle.y - 2,
+          DEPTH.plane - 16,
+          5.4,
+          2.4,
+          age / 3,
+          0.9 - age * 0.28,
+          side * 0.36,
+        )
+    }
     for (const hit of cannon.impacts) {
       const u = (s.tick - hit.tick) / 5
-      if (hit.hp > 0)
+      if (hit.hp > 0) {
         place(
           6,
           hit.x,
@@ -209,6 +225,27 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
           0.95 * (1 - u * u),
           0.29 * Math.sin(hit.id * 19 + hit.tick),
         )
+        // Contact glints shear along the hull, with separate lengths and release angles.
+        const unit = s.entities.find((e) => e.id === hit.id)
+        if (unit && (unit.kind === 'drone' || unit.kind === 'dart')) {
+          const normal = Math.atan2(unit.y - hit.y, hit.x - unit.x)
+          for (const side of [-1, 1]) {
+            const angle = normal + side * (0.88 + u * 0.28)
+            const distance = 3 + u * (side < 0 ? 10 : 14)
+            place(
+              5.5,
+              hit.x + Math.cos(angle) * distance,
+              hit.y - Math.sin(angle) * distance,
+              DEPTH.plane - 20,
+              7 - 4 * u,
+              2.2 - 0.8 * u,
+              u,
+              0.9 * (1 - u * u),
+              angle,
+            )
+          }
+        }
+      }
     }
     if (lastTier === 3 && budget.smoke) {
       const ship = s.entities.find((e) => e.id === lastShip)
@@ -268,27 +305,72 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
         continue
       }
       const u = t / (killLife(e) - burstDelay(e))
-      if (turret) place(4, x, y, z, 45 + 28 * u, 43 + 22 * u, u, 0.86 * (1 - u), e.id)
-      else flash(x, y, z, r, t, ship ? 12 : 9, e.id)
+      // Lower-deck discharges expand along the surface. Their silhouette
+      // stays flatter than the flying units even when a flak warning is over it.
+      if (turret) {
+        const tilt = layered ? 0.61 : 1
+        place(4, x, y, z - 4, 49 + 34 * u, (45 + 28 * u) * tilt, u, 0.9 * (1 - u), 0.06)
+        if (t < 10) place(1, x, y, z - 10, 42 + u * 48, (38 + u * 40) * tilt, t / 10, 0.62 * (1 - t / 10), 0)
+      } else if (mine && layered) {
+        if (t < 9) place(1, x, y, z - 12, 34 + u * 12, 21 + u * 12, t / 9, 0.74 * (1 - u), -0.1)
+      } else flash(x, y, z, r, t, ship ? 12 : 9, e.id)
+      if (!ship && !mine && t < 8) {
+        const speed = turret ? 1.85 : 2.65
+        for (let i = 0; i < 3; i++) {
+          const angle = i * 2.094 + e.id + 0.17 * (i % 2)
+          const age = t / 8,
+            radius = 6 + t * speed
+          const along = Math.sin(angle) * (turret && layered ? 0.6 : 1)
+          place(
+            5,
+            x + Math.cos(angle) * radius,
+            y - along * radius,
+            z - 24,
+            13 - 6 * age,
+            2.4 - age,
+            age,
+            0.78 * (1 - age),
+            Math.atan2(along, Math.cos(angle)),
+          )
+        }
+      }
       if (ship) {
-        if (quality.tier > 0 && t < 24) {
+        if (t < 24) {
           reflection.x = x
           reflection.y = y
           reflection.power = Math.max(0, 1 - t / 13) ** 2
-          for (let i = 0; i < 2; i++) {
+          for (let i = 0; i < Math.min(2, budget.chain); i++) {
             const dt = t - 6 - i * 8
             if (dt >= 0) reflection.power += 0.36 * Math.max(0, 1 - dt / 9) ** 2
+          }
+        }
+        // Secondary lobes peel away from the keel before the larger
+        // fuel-cell bursts. Keep both in the same instanced alpha batch.
+        if (t >= 2 && t < 14) {
+          const v = (t - 2) / 12
+          for (const side of [-1, 1]) {
+            place(
+              1,
+              x + side * (9 + 21 * v),
+              y + side * 8 - 15 * v,
+              z - 25,
+              33 + 30 * v,
+              47 + 15 * v,
+              v,
+              0.72 * (1 - v * v),
+              side * 0.64,
+            )
           }
         }
         const d = 2 * 110 * Math.sqrt((t + 1) / 18)
         if (t < 18) place(2, x, y, z - 30, d, d, t / 18, 0.72 * (1 - t / 18), 0)
         // A short horizontal flare gives way to asymmetric, outward streaks.
-        if (t < 7) place(5, x, y, z - 40, r * (2.9 - t * 0.17), 10 - t, 0, 0.86 * (1 - t / 7), -0.06)
+        if (t < 10) place(8, x, y, z - 40, r * (3.2 - t * 0.12), 68, t / 10, 0.88 * (1 - t / 10), -0.06)
         for (let j = 0; j < 8 + quality.tier * 5; j++) {
           const a = 2.39996 * j + e.id
           const dt = t - (j % 5)
           if (dt < 0 || dt > 16) continue
-          const d = 11 + (dt + 1) * (3.6 + ((j * 47) % 53) / 10),
+          const d = 11 + (dt + 1) * (4.2 + ((j * 47) % 53) / 9) * (1 - (0.24 * dt) / 16),
             p = dt / 16
           place(
             5,

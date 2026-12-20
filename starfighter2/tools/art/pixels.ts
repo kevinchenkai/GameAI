@@ -1,5 +1,5 @@
 import { FIELD_W, FIELD_H, type SimSnapshot } from '../../src/contract'
-const linear = Array.from({ length: 256 }, (_, i) =>
+export const linear = Array.from({ length: 256 }, (_, i) =>
   i < 11 ? i / 3294.6 : ((i / 255 + 0.055) / 1.055) ** 2.4,
 )
 
@@ -9,6 +9,7 @@ export function inspect(
   s: SimSnapshot,
   hit: boolean,
   errors: string[],
+  flashes: readonly { x: number; y: number }[] = [],
 ) {
   const sx = w / FIELD_W,
     sy = h / FIELD_H
@@ -71,12 +72,41 @@ export function inspect(
       color === 1 &&
       size >= 4 &&
       !(hit && Math.min(x, FIELD_W - x, y, FIELD_H - y) < 20) &&
-      !threats.some((e) => e.harmful && Math.hypot(e.x - x, e.y - y) <= e.radius + 6)
+      !threats.some((e) => e.harmful && Math.hypot(e.x - x, e.y - y) <= e.radius + 6) &&
+      !threats.some((e) => {
+        // A lock gauge can divide a bullet trail into two components. Only accept pixels
+        // inside the actual 3.3 px stroke swept backwards from a moving live bullet.
+        if (e.kind !== 'bullet' || !e.harmful) return false
+        const dx = e.px - e.x,
+          dy = e.py - e.y
+        const speed = Math.hypot(dx, dy)
+        if (!speed) return false
+        const length = Math.hypot(e.x - p.x, e.y - p.y) < 36 ? 8 : 12
+        return list.every((pixel) => {
+          const u = ((pixel % w) + 0.5) / sx - e.x
+          const v = (Math.floor(pixel / w) + 0.5) / sy - e.y
+          const along = Math.max(0, Math.min(length, (u * dx + v * dy) / speed))
+          return Math.hypot(u - (along * dx) / speed, v - (along * dy) / speed) <= 1.65
+        })
+      })
     )
       errors.push('orange at ' + Math.round(x) + ',' + Math.round(y))
     const dist = Math.hypot(x - p.x, y - p.y)
-    if (color === 2 && size >= 3 && dist > p.coreR + 1 && dist <= 48)
-      errors.push('white at ' + Math.round(x) + ',' + Math.round(y))
+    if (color === 2 && size >= 3 && dist > p.coreR + 1 && dist <= 48) {
+      // A 1.5 px wide, 15 px radius flash arc can have the same area as a second heart.
+      // Require an actual flakSolid this tick and check every pixel, including attached blobs.
+      const arc = flashes.some((f) => {
+        let extent = 0
+        for (const pixel of list) {
+          const u = ((pixel % w) + 0.5) / sx
+          const v = (Math.floor(pixel / w) + 0.5) / sy
+          if (Math.abs(Math.hypot(u - f.x, v - f.y) - 15) > 1) return false
+          extent = Math.max(extent, Math.hypot(u - x, v - y))
+        }
+        return extent >= 3
+      })
+      if (!arc) errors.push('white at ' + Math.round(x) + ',' + Math.round(y))
+    }
   }
   const closeGlints = new Set<number>()
   const near: { id: number; gap: number; ratio: number }[] = []

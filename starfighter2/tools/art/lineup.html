@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<title>Star Fighter 2 · 敌方图鉴</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin:0 auto; padding:40px 44px 28px; width:1240px; background:#060b18; color:#e5edff; font:16px "PingFang SC",sans-serif }
+  header,footer,aside { display:flex; align-items:center; justify-content:space-between }
+  header { padding-bottom:24px }
+  header strong { font:italic 1000 34px/1 "Arial Black", sans-serif; letter-spacing:-2px }
+  em { color:#77f4e2 }
+  header label { font-size:21px; margin-left:22px; padding-left:24px; border-left:1px solid #334265; letter-spacing:4px; font-weight:600 }
+  small,aside,footer { font:600 13px Menlo,monospace; color:#87a1c3; letter-spacing:1.6px }
+  header small { color:#77f4e2; border:1px solid #235559; padding:8px 13px }
+  main { display:grid;grid-template-columns:repeat(6,1fr);gap:14px }
+  article { grid-column:span 2; height:328px;position:relative; border:1px solid #283550; overflow:hidden;
+    background:linear-gradient(#a3caff07 1px, transparent 1px) center / 32px 32px,linear-gradient(90deg,#a3caff07 1px,transparent 1px) center / 32px 32px,radial-gradient(ellipse at 50% 44%,#273353 0,#141e38 48%,#0b1326 85%); }
+  article:nth-child(-n+2) {grid-column:span 3;height:386px}
+  article:before {content:'';position:absolute;inset:10% 0 0; margin:0 auto;height:68%; aspect-ratio:1;border:1px solid #a3caff1c;border-radius:50%; box-shadow: 0 0 0 16px #5d74c007, 0 0 0 17px #a3caff09 }
+  canvas {width:100%;height:100%;position:absolute;filter:drop-shadow(0 14px 10px #020820ad)}
+  aside {position:absolute; inset:18px 20px auto;color:#9ab2da}
+  b { color:#7be5dd }
+  section {position:absolute;inset:auto 20px 17px;display:flex;align-items:baseline;gap:13px;font-size:23px;font-weight:600;letter-spacing:2px}
+  section small {font-size:13px;color:#b2adf1}
+  footer {padding-top:20px}
+</style>
+<header><div><strong>STAR FIGHTER <em>2</em></strong><label>敌方图鉴</label></div><small>M0.5 &nbsp;/&nbsp; VOL. 01</small></header>
+<main></main>
+<footer><span>BLENDER &nbsp; / &nbsp; THREE.JS</span><span>ORBITAL &nbsp; — &nbsp; 01</span></footer>
+<script type="module">
+  import { WebGLRenderer, Scene, OrthographicCamera, HemisphereLight, DirectionalLight, Vector3, Box3 } from 'three'
+  import { loadUnits, unitFleet, unitKinds } from '../../src/render/units'
+  const library=await loadUnits(), fleet=unitFleet(library)
+  const scene = new Scene()
+  scene.add(new HemisphereLight(0xe6efff,0x5854aa,1.45))
+  for(const [hex,amount,x,y,z] of [[0xfff6fe,2.35,-6,4,6],[0x69c8ff,3.6,4,3,1],[0xd885ff,2.4,-3,-4,1]]){
+    const light=new DirectionalLight(hex,amount)
+    light.position.set(x,y,z)
+    scene.add(light)
+  }
+  const renderer = new WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+  for(const [i,kind] of unitKinds.entries()){
+    const article=document.createElement('article')
+    const name=['无人机','快机','浮升炮台','浮雷','供能器'][i]
+    const g=library[kind]
+    const triangles=(g.index?.count??g.attributes.position.count)/3
+    article.innerHTML='<canvas></canvas><aside><b>0'+(i+1)+'</b><span>'+triangles+' TRI</span></aside><section>'+ name +'<small>'+kind.toUpperCase()+'</small></section>'
+    document.querySelector('main').append(article)
+    const model=fleet.preview(kind)
+    model.rotation.set([-.53,-.46,-.54,-.44,-.35][i],[.2,-.18,.12,.21,-.08][i],[-.39,.62,.21,-.29,.04][i])
+    scene.add(model)
+    const rect=new Box3().setFromObject(model,true)
+    model.position.sub(rect.getCenter(new Vector3()))
+    const {x,y}=rect.getSize(new Vector3())
+    const w=article.clientWidth,h=article.clientHeight
+    const unit=Math.max(x/(w*.74),y/(h*.654))
+    const camera=new OrthographicCamera(-w*unit/2,w*unit/2,h*unit*.45,-h*unit*.55,.1,200)
+    camera.position.z=100
+    renderer.setSize(w*2,h*2)
+    renderer.render(scene,camera)
+    const canvas=article.querySelector('canvas')
+    canvas.width=w*2
+    canvas.height=h*2
+    canvas.getContext('2d').drawImage(renderer.domElement,0,0)
+    scene.remove(model)
+  }
+  document.body.dataset.ready='true'
+</script>

@@ -46,7 +46,11 @@ void main(){
   // Catch the blast on the faces turned toward the torn keel, then cool in flight.
   float heat=plate?0.:max(0.,1.-abs(time-delay)/13.);
   vec3 inward=normalize(normalMatrix*(-point+vec3(0.,0.,5.)));
-  light+=vec3(.18,.14,.38)*heat*heat*max(0.,dot(inward,n));
+  float hotFace=max(0.,dot(inward,n));
+  light+=vec3(.24,.21,.49)*heat*heat*hotFace;
+  // The passing wave highlights exposed bevels in sequence, from the hull out.
+  float arrival=abs(length(point.xy)-6.5*(time-delay));
+  if(!plate) light+=vec3(.13,.21,.44)*max(0.,1.-arrival/22.)*(rim+.32*hotFace);
   paint=min(light+vec3(.115,.046,.2)*exp(-age*.158),vec3(.48,.39,.75));
   // Cool to steel as the flash dies. A passing dart keeps its violet silhouette.
   float luma=dot(paint,vec3(.21,.72,.07));

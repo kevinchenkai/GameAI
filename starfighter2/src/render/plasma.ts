@@ -49,33 +49,40 @@ void main(){
  if(fx.x<.5){
    color=vec3(.19,.135,.32)*side;
  }else if(fx.x<1.5){
-   // A billowing shell expanding away from a short-lived, ice-violet core.
-   float n=clouds(p*(1.4-.62*u)+vec2(.17,-.41)*u);
-   float d=r+.52*(n-.5);
-   float rim=.40+.38*u;
-   float front=1.-smoothstep(.012,.11,abs(d-rim));
-   float lobe=1.-smoothstep(rim-.22,rim+.14,d);
+   // Advect two scales of plasma outwards. Bright torn edges separate
+   // the initial ice-blue flash from the slower violet envelope.
+   vec2 flow=p/(.57+.54*u);
+   float n=clouds(flow);
+   float turbulence=clouds(flow*1.9+vec2(-.64,.36)*u+n*.22);
+   float d=r+.56*(n-.5)+.22*(turbulence-.5);
+   float rim=.32+.44*u;
+   float front=1.-smoothstep(.008,.104,abs(d-rim));
+   float lobe=1.-smoothstep(rim-.24,rim+.12,d);
    float halo=1.-smoothstep(.0,1.,r);
-   float heat=1.-smoothstep(.12,.57,d+u*.34);
-   float streak=(1.-smoothstep(.0,.06,abs(p.y)))*halo*(1.-u);
-   float filaments=1.-smoothstep(.005,.04,abs(d-rim*.78));
-   float field=clamp(front*.7+lobe*(.3+n*.85)+heat*.8,0.,1.);
-   color=mix(vec3(.078,.016,.33),vec3(.44,.085,.93),field);
-   color=mix(color,vec3(.9,.69,1.),clamp(heat+streak*.7+front*n*.82+filaments*.31,0.,1.));
-   alpha*=min(1.,halo*.71+lobe*(1.-u)*.67+front*.88+streak+heat)*(1.-smoothstep(.83,1.,r));
+   float heat=1.-smoothstep(.07,.61,d+u*.38);
+   float streak=(1.-smoothstep(.0,.055,abs(p.y)))*halo*(1.-u);
+   float filament=(1.-smoothstep(.015,.098,abs(d-.72*rim)))*smoothstep(.25,.66,turbulence);
+   float field=clamp(front*.81+lobe*(.14+n*.72)+heat*.85,0.,1.);
+   color=mix(vec3(.039,.008,.18),vec3(.39,.054,.89),field);
+   color=mix(color,vec3(.42,.36,1.),front*clamp(.05+1.35*turbulence,0.,1.));
+   color=mix(color,vec3(.77,.74,1.),clamp(heat+streak*.77+filament*.76,0.,1.));
+   alpha*=min(1.,halo*.51+lobe*(1.-u)*.8+front*.96+streak+heat)*(1.-smoothstep(.81,1.,r));
  }else if(fx.x<2.5){
+   // The two thin pressure fronts break apart as they cool.
    float q=texture2D(grain,p*.093+u*.09).r;
-   float d=abs(r-.92+.044*(q-.5));
-   color=mix(vec3(.25,.04,.79),vec3(.62,.39,.96),q);
-   alpha*=(1.-smoothstep(.001,.037,d))*(.4+q)+.31*(1.-smoothstep(.0,.14,d));
+   float d=r-.92+.044*(q-.5);
+   float wave=1.-smoothstep(.001,.035,abs(d));
+   float echo=1.-smoothstep(.001,.025,abs(d+.06+u*.1));
+   color=mix(vec3(.17,.044,.72),vec3(.36,.56,1.),q);
+   alpha*=clamp((wave+.48*echo)*(.48+q-.4*u)+.26*(1.-smoothstep(.0,.14,abs(d))),0.,1.);
  }else if(fx.x<3.5){
    float n=clouds(p+vec2(u*.43,u*.9));
    float d=r+.57*(n-.5);
-   color=mix(vec3(.009,.006,.032),vec3(.18,.076,.28),smoothstep(.18,.85,d)*(1.-u));
+   color=mix(vec3(.006,.009,.027),vec3(.22,.116,.42),smoothstep(.3,.87,d)*(1.-u)*(1.-u));
    alpha*=(1.-smoothstep(.2,.93,d))*(1.-smoothstep(.8,1.,r));
  }else if(fx.x<4.5){
    float a=atan(p.y,p.x);
-   color=vec3(.2,.31,.87);
+   color=mix(vec3(.13,.08,.56),vec3(.32,.42,1.),.5+.5*cos(a*6.-u*6.));
    float d=abs(r-.77-.06*sin(a*8.+u*8.)-.035*sin(a*17.));
    alpha*=1.-smoothstep(.02,.105,d);
  }else{
@@ -106,8 +113,14 @@ void main(){
  float t=fx.y;
  float r=length(p);
  float alpha=0.;
- bool muzzle=fx.x>6.;
- if(muzzle){
+ bool flare=fx.x>7.5;
+ bool muzzle=fx.x>6.&&!flare;
+ if(flare){
+   // One screen-blended streak, confined to the hull and the shock front.
+   float glow=max(0.,1.-length(p*vec2(1.7,1.1)));
+   float line=1.-smoothstep(.0,.065,abs(p.y));
+   alpha=.55*glow*glow+line*(1.-abs(p.x))*.69;
+ }else if(muzzle){
    alpha=(1.-smoothstep(.0,.38,abs(p.x)))*(1.-smoothstep(.05,.99,abs(p.y)));
    alpha+=.86*(1.-smoothstep(0.,1.,r))+.6*(1.-smoothstep(.04,.29,abs(p.y)));
  }else{
@@ -119,7 +132,8 @@ void main(){
  float gap=distance(screenPt,heart);
  alpha*=muzzle?mix(.36,1.,smoothstep(25.,32.,gap)):smoothstep(25.,42.,gap);
  if(alpha<.002)discard;
- gl_FragColor=vec4(mix(vec3(.035,.57,.98),vec3(.31,.85,1.),1.-t),alpha);
+ vec3 light=flare?vec3(.45,.21,.96):mix(vec3(.035,.57,.98),vec3(.31,.85,1.),1.-t);
+ gl_FragColor=vec4(light,alpha);
  #include <colorspace_fragment>
  gl_FragColor.rgb*=alpha;
 }`

@@ -171,6 +171,10 @@ export class Effects {
     private readonly v2 = false,
   ) {}
 
+  get activeContext() {
+    return this.status === 'ready' ? this.ctx : undefined
+  }
+
   get status(): AudioStatus {
     if (!this.enabled) return 'off'
     if (this.failed) return 'unavailable'
@@ -217,7 +221,7 @@ export class Effects {
     this.changed()
   }
 
-  play(event: SimEvent, entities: readonly EntityView[] = [], cap = 4, playerX?: number) {
+  play(event: SimEvent, entities: readonly EntityView[] = [], cap = 4, playerX?: number, withMusic = false) {
     if (this.status !== 'ready') return
     if (this.v2 && event.t === 'kill' && event.kind === 'gunship') {
       this.trigger('shipBurst', 1, 1, burstDelay(event))
@@ -226,7 +230,8 @@ export class Effects {
     const cue = cueFor(event, entities)
     if (!cue) return
     if (!this.enhanced) return this.trigger(cue)
-    if (cue === 'cannon' && playerX !== undefined) return this.trigger(cue, event.x < playerX ? 0.97 : 1.03)
+    if (cue === 'cannon' && playerX !== undefined)
+      return this.trigger(cue, event.x < playerX ? 0.97 : 1.03, withMusic ? 0.72 : 1)
     if (event.t === 'flakSolid') this.lastSolid = event.tick
     if (cue === 'impact') {
       const elapsed = event.tick - this.lastImpact

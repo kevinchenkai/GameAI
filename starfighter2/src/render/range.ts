@@ -1,3 +1,4 @@
+import { isUnit, loadUnits, unitFleet } from './units'
 import { createBreakup } from './breakup'
 import { previewSettings } from '../engine/vfx'
 import {
@@ -21,6 +22,7 @@ import { loadGunships, poseGunship, armorTier } from './gunship'
 import { animateJets, loadSwift } from './swift'
 import { bake, solid } from './parts'
 import { swift, drone, dart, gunship } from './ships'
+import { hullFinish } from './hull'
 import { createChannel } from './channel'
 import type { ModelView } from '../ui/showcase'
 import type { EntityKind, EntityView, SimSnapshot, Tuning } from '../contract'
@@ -49,7 +51,7 @@ function model(kind: EntityKind) {
   return bake(g)
 }
 
-function turretBase() {
+export function turretBase() {
   const g = new Group()
   solid(g, new BoxGeometry(145, 30, 11), 0x233754, 86, 0, -12)
   for (const s of [-1, 1]) {
@@ -78,8 +80,9 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   const scene = new Scene()
   const fx = settings.enabled ? createBreakup(scene, projection, settings.quality) : undefined
   scene.fog = new Fog(0x13233f, 1120, 2580)
-  const orbit = createOrbit(scene, projection)
-  const channel = createChannel(scene, projection)
+  const hull = hullFinish()
+  const orbit = createOrbit(scene, projection, hull.coat)
+  const channel = createChannel(scene, projection, hull.coat, hull.flash)
   const key = new DirectionalLight(0xe0edff, 3.1)
   key.target.position.set(0, 710, -850)
   key.position.set(-210, 92, 350)
@@ -113,6 +116,9 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     ? Promise.resolve()
     : loadGunships()
         .then((models) => {
+          // Prime both hull variants with the combat lights before the first approach.
+          renderer.compile(models.A, projection.camera, scene)
+          renderer.compile(models.B, projection.camera, scene)
           incoming = models
         })
         .catch((reason) => {
@@ -123,14 +129,44 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   const debrisReady = fx
     ?.load()
     .then(() => {
+      // Hidden fragments share their shader with the first breakup at T+8.
+      renderer.compile(fx.root, projection.camera, scene)
       canvas.dataset.debris = 'blender'
     })
     .catch((reason) => {
       canvas.dataset.debris = 'fallback'
       console.warn('Debris GLB unavailable, using procedural fragments.', reason)
     })
-  const ready = Promise.all([swiftReady, shipReady, debrisReady])
+  const mount = turretBase()
+  let fleet: ReturnType<typeof unitFleet> | undefined
+  let queued: typeof fleet
+  const legacyUnits = new URLSearchParams(location.search).get('units') === 'legacy'
+  canvas.dataset.units = legacyUnits ? 'legacy' : 'loading'
+  const unitReady = legacyUnits
+    ? Promise.resolve()
+    : loadUnits()
+        .then((library) => {
+          // Only keep the mount's structural metal. Its old luminous ring resembled a warning.
+          const built = unitFleet(library, (mount.children[0] as Mesh).geometry)
+          renderer.compile(built.root, projection.camera, scene)
+          queued = built
+        })
+        .catch((reason) => {
+          canvas.dataset.units = 'fallback'
+          console.warn('Unit GLB unavailable, using procedural units.', reason)
+        })
+  const ready = Promise.all([swiftReady, shipReady, debrisReady, unitReady])
   function adoptModel() {
+    if (queued) {
+      fleet = queued
+      queued = undefined
+      scene.add(fleet.root)
+      canvas.dataset.units = 'blender'
+      if (exhibit && exhibit.name !== 'swift') {
+        scene.remove(exhibit)
+        exhibit = undefined
+      }
+    }
     if (incoming) {
       ships = incoming
       incoming = undefined
@@ -158,10 +194,10 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   const axis = new Vector3(0, 1, 0)
   const delta = new Vector3()
   const point = new Vector3()
-  const mount = turretBase()
   let pan = 0
   const templates = new Map<EntityKind, Group>()
   function make(kind: EntityKind) {
+    if (fleet && isUnit(kind)) return fleet.preview(kind)
     let source = templates.get(kind)
     if (!source) {
       source = model(kind)
@@ -172,10 +208,12 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   let exhibit: Group | undefined
   const active = new Map<number, Group>()
   const seen = new Set<number>()
+  // Keep the HUD at native scale. Throttle only the battle's multisampled 3D layer.
+  let compact = false
   function resize() {
-    const ratio = Math.min(devicePixelRatio, 2)
-    renderer.setPixelRatio(ratio)
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
+    const ratio = Math.min(devicePixelRatio, compact ? 1.5 : 2)
+    renderer.setDrawingBufferSize(canvas.clientWidth, canvas.clientHeight, ratio)
+    canvas.dataset.worldDpr = String(ratio)
   }
   resize()
   new ResizeObserver(resize).observe(canvas)
@@ -206,6 +244,11 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
 
     const p = s.player
     const showcase = preview !== null
+    const low = !showcase && settings.enabled && settings.quality.tier === 0
+    if (compact !== low) {
+      compact = low
+      resize()
+    }
     if (showcase) pan += (40 * Math.sin(preview * 0.012) - pan) * 0.093
     else steer(lerp(p.px, p.x, a))
     projection.setView(layered, pan)
@@ -229,7 +272,8 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
             support.translateX(5)
             support.scale.x = 1.33
           }
-          for (const child of gem.children) if (child instanceof Mesh) child.material.color.setScalar(1)
+          if (!fleet)
+            for (const child of gem.children) if (child instanceof Mesh) child.material.color.setScalar(1)
           gem.position.copy(socket.position)
           exhibit.add(gem)
         }
@@ -265,9 +309,15 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     animateJets(exhibit ?? player, jetTime)
     player.visible = !showcase && (p.invuln === 0 || p.invuln % 9 < 6)
     seen.clear()
+    fleet?.begin()
     for (const link of struts.values()) link.visible = false
     for (const e of s.entities) {
       if (e.kind === 'bullet' || e.kind === 'shot' || e.kind === 'flak') continue
+      if (fleet && isUnit(e.kind) && (e.kind !== 'core' || ships)) {
+        projection.place(point, lerp(e.px, e.x, a), lerp(e.py, e.y, a), entityDepth(e, layered))
+        fleet.place(e, e.kind, point, projection, s.tick, layered)
+        continue
+      }
       let obj = active.get(e.id)
       if (!obj) {
         if (ships && e.kind === 'gunship') {
@@ -356,6 +406,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
         }
       }
     }
+    fleet?.finish()
     fx?.draw(s, layered, lerp(p.px, p.x, a), lerp(p.py, p.y, a), player)
     channel(offset, layered, showcase, fx?.reflection)
     renderer.render(scene, projection.camera)
@@ -369,6 +420,14 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     advance(s: SimSnapshot, events: readonly import('../contract').SimEvent[]) {
       fx?.step(s, events, active)
     },
-    inspection: { active, renderer, camera: projection.camera, fx },
+    inspection: {
+      active,
+      renderer,
+      camera: projection.camera,
+      fx,
+      get fleet() {
+        return fleet
+      },
+    },
   }
 }

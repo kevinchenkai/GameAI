@@ -1,7 +1,10 @@
 const lineup = [
   { id: 'swift', label: '我方 · 雨燕', size: 2.9 },
   { id: 'drone', label: '敌方 · 无人机', size: 5.6 },
-  { id: 'dart', label: '敌方 · 快机', size: 4.9 },
+  { id: 'dart', label: '敌方 · 快机', size: 5.9 },
+  { id: 'turret', label: '敌方 · 浮升炮台', size: 5.1 },
+  { id: 'mine', label: '敌方 · 浮雷', size: 7.5 },
+  { id: 'core', label: '敌方 · 供能器', size: 5.6 },
   { id: 'gunship', label: '敌方 · 炮舰 A', size: 1.85 },
   { id: 'gunshipB', label: '敌方 · 炮舰 B', size: 1.6 },
 ] as const

@@ -1,0 +1,140 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { BattleMusic } from '../../src/audio/music'
+import type { SimEvent } from '../../src/contract'
+
+afterEach(() => vi.unstubAllGlobals())
+
+function rig() {
+  const start = vi.fn(),
+    stop = vi.fn(),
+    target = vi.fn()
+  const ctx = {
+    destination: {},
+    currentTime: 0,
+    decodeAudioData: vi.fn(async () => ({ duration: 60 })),
+    createBufferSource: () => ({ connect: vi.fn(), disconnect: vi.fn(), context: ctx, start, stop }),
+    createGain: () => ({
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      gain: {
+        setValueAtTime: vi.fn(),
+        linearRampToValueAtTime: vi.fn(),
+        cancelScheduledValues: vi.fn(),
+        setTargetAtTime: target,
+      },
+    }),
+  }
+  const fetch = vi.fn(async () => new Response(new Uint8Array([1])))
+  vi.stubGlobal('fetch', fetch)
+  return {
+    ctx: ctx as unknown as AudioContext,
+    clock: ctx,
+    start,
+    stop,
+    target,
+    fetch,
+    music: new BattleMusic(),
+  }
+}
+
+it('waits for sound, decodes once, joins a late replay and stops immediately on pause', async () => {
+  const { ctx, clock, start, stop, fetch, music } = rig()
+  music.step(undefined, 1, [])
+  music.enabled = false
+  music.step(ctx, 2, [])
+  expect(fetch).not.toHaveBeenCalled()
+  music.enabled = true
+  music.step(ctx, 3, [])
+  music.step(ctx, 4, [])
+  music.stop()
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  expect(start).not.toHaveBeenCalled()
+  music.step(ctx, 2100, [])
+  expect(start).toHaveBeenCalledWith(0, 35)
+  music.step(ctx, 2101, [])
+  expect(start).toHaveBeenCalledTimes(1)
+  music.stop()
+  expect(stop).toHaveBeenCalledTimes(1)
+  clock.currentTime = 5
+  music.step(ctx, 2103, [])
+  expect(start).toHaveBeenLastCalledWith(5, 35.05)
+  music.reset()
+  music.step(ctx, 1, [])
+  expect(start).toHaveBeenLastCalledWith(5, 1 / 60)
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(ctx.decodeAudioData).toHaveBeenCalledTimes(1)
+})
+
+it('ducks once for overlapping warnings, never for ordinary shots, and fades at level end', async () => {
+  const { ctx, target, music, stop } = rig()
+  music.step(ctx, 1, [])
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  music.step(ctx, 2, [{ t: 'spawn', kind: 'shot' } as SimEvent])
+  expect(target).not.toHaveBeenCalled()
+  music.step(ctx, 3, [{ t: 'flakSolid' }, { t: 'lockGained' }] as SimEvent[])
+  expect(target.mock.calls).toEqual([
+    [0.54, 0, 0.007],
+    [1, 0.1, 0.06],
+  ])
+  music.stop(true)
+  expect(stop).toHaveBeenCalledWith(0.29)
+  expect(music.status).toBe('idle')
+})
+
+it('falls back to effects after a missing file and retries only after reset', async () => {
+  const { ctx, fetch, music, start } = rig()
+  fetch.mockResolvedValueOnce(new Response(null, { status: 404 }))
+  music.step(ctx, 1, [])
+  await vi.waitFor(() => expect(music.status).toBe('unavailable'))
+  music.step(ctx, 2, [])
+  expect(start).not.toHaveBeenCalled()
+  expect(fetch).toHaveBeenCalledTimes(1)
+  music.reset()
+  music.step(ctx, 3, [])
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  music.step(ctx, 4, [])
+  expect(start).toHaveBeenCalledOnce()
+})
+
+it('shares one compressed prefetch and waits for an unlocked context before decoding', async () => {
+  const { music, ctx, fetch, start } = rig()
+  music.enabled = false
+  music.prefetch()
+  expect(fetch).not.toHaveBeenCalled()
+  music.enabled = true
+  music.prefetch()
+  music.prefetch()
+  music.step(undefined, 2, [])
+  expect(ctx.decodeAudioData).not.toHaveBeenCalled()
+  expect(music.status).toBe('idle')
+  music.step(ctx, 10, [])
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  music.step(ctx, 12, [])
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(start).toHaveBeenCalledWith(0, 0.2)
+  expect(music.report()).toEqual({ starts: 1, failures: 0, resyncs: 0 })
+})
+
+it('recovers from speculative download failure and reuses decoded audio across ten restarts', async () => {
+  const { music, ctx, fetch, clock } = rig()
+  fetch.mockRejectedValueOnce(new Error('offline'))
+  music.prefetch()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  music.step(ctx, 1, [])
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  for (let game = 0; game < 10; game++) {
+    music.reset()
+    music.step(ctx, 1, [])
+    expect(music.report().starts).toBe(1)
+    clock.currentTime += 2
+    music.step(ctx, 2, [])
+    expect(music.report()).toMatchObject({ starts: 2, resyncs: 1 })
+    music.step(undefined, 3, [])
+    expect(music.status).toBe('idle')
+    music.step(ctx, 4, [])
+    expect(music.startTick).toBe(1)
+    music.stop(true)
+  }
+  expect(ctx.decodeAudioData).toHaveBeenCalledOnce()
+  expect(fetch).toHaveBeenCalledTimes(2)
+})

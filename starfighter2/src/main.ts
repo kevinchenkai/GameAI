@@ -1,22 +1,18 @@
 import { previewSettings } from './engine/vfx'
 import './style.css'
+import { button, element, label } from './ui/dom'
+import { formatScore, showPanel } from './ui/panel'
 import { bindShowcase } from './ui/showcase'
 import { TICK_HZ, type LevelId, type Replay, type SimInit } from './contract'
 import { PROMPTS } from './sim'
 import { Effects } from './audio/effects'
+import { BattleMusic } from './audio/music'
 import { StepClock } from './engine/clock'
-import { FrameMeter } from './engine/frames'
+import { FrameMeter, IdleBaseline } from './engine/frames'
 import { Flight, verifyReplay } from './engine/session'
 import { Controls } from './input/controls'
 import { createRange } from './render/range'
 import { createOverlay } from './render/overlay'
-
-const element = (id: string) => document.getElementById(id)!
-const button = (id: string) => element(id) as HTMLButtonElement
-function label(id: string, text: string) {
-  const node = element(id)
-  if (node.textContent !== text) node.textContent = text
-}
 
 const vfx = previewSettings(location.search)
 let previousFrame = 0,
@@ -39,12 +35,16 @@ const params = new URLSearchParams(location.search)
 const soundV2 = vfx.enabled && params.get('audio') !== '1'
 const air = params.get('air') !== '0'
 const sound = new Effects(updateSound, vfx.enabled, soundV2)
+const music = new BattleMusic()
 const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0
 const hint = touch ? '拖动准星锁住舰腹，抬指齐射' : '拖动或方向键瞄准，松开左键或按空格齐射'
 const progress = document.querySelector('progress')!
 const defaultInit: SimInit = { seed: 1, levelId: params.get('level') === 'gunship-01' ? 'gunship-01' : 'm0' }
 const scoreKey = 'sf2.best.' + defaultInit.levelId
 const measure = params.has('perf')
+const baseline = measure && params.get('baseline') === '1' ? new IdleBaseline() : undefined
+let sampling = false
+let startAfterSample: (() => void) | undefined
 let meter = new FrameMeter()
 let flight = new Flight(defaultInit)
 let screen: 'title' | 'playing' | 'paused' | 'result' = 'title'
@@ -60,13 +60,25 @@ let best = 0
 try {
   best = Number(localStorage.getItem(scoreKey)) || 0
   sound.enabled = localStorage.getItem('sf2.audio') !== 'off'
+  music.enabled = localStorage.getItem('sf2.music') !== 'off'
 } catch {
   /* Storage is optional. */
 }
 
+if (params.has('music')) music.enabled = params.get('music') !== '0'
 let tipTimer = 0
+function prefetchMusic() {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (screen === 'title' && sound.enabled && !connection?.saveData) music.prefetch()
+}
+let displayedMusic = music.status
 function updateSound() {
+  if (!sound.activeContext) music.stop()
   const status = sound.status
+  button('music').setAttribute('aria-pressed', String(music.enabled))
+  displayedMusic = music.status
+  button('music').dataset.status = displayedMusic
+  button('music').setAttribute('aria-label', music.status === 'unavailable' ? '重试背景音乐' : '背景音乐')
   const needsTap = status === 'pending' && screen !== 'title'
   button('sound').setAttribute('aria-pressed', String(sound.enabled))
   button('sound').dataset.status = status
@@ -87,10 +99,11 @@ function setSound(on: boolean) {
   if (on) {
     sound.enabled = true
     sound.unlock(true)
+    prefetchMusic()
     soundTip(sound.status === 'unavailable' ? '声音启动失败，点按重试' : '正在试听齐射音效')
   } else {
     sound.mute()
-    soundTip('音效已关闭')
+    soundTip('全部声音已关闭')
   }
   try {
     localStorage.setItem('sf2.audio', on ? 'on' : 'off')
@@ -99,9 +112,6 @@ function setSound(on: boolean) {
   }
 }
 
-function formatScore(value: number) {
-  return String(value).padStart(6, '0')
-}
 function updateHud() {
   const s = flight.sim.snapshot,
     p = s.player
@@ -121,7 +131,7 @@ function updateHud() {
   progress.value = s.tick / s.levelLength
   const level = flight.sim.init.levelId
   const seconds = s.tick / TICK_HZ
-  let prompt = p.lockTotal ? (touch ? '抬指齐射' : '松开左键或按空格齐射') : '准星扫过青色目标即可锁定'
+  let prompt = p.lockTotal ? (touch ? '抬指齐射' : '松开左键或按空格齐射') : '准星扫过浮雷、炮台或供能器'
   if (screen === 'result') prompt = '本次飞行结束'
   else if (flight.watching) prompt = '回放中'
   else if (level === 'stub-gunship-01') prompt = '自动演示 · 舰腹锁定'
@@ -133,9 +143,17 @@ function updateHud() {
   label('time', ((s.levelLength - s.tick) / TICK_HZ).toFixed(1) + 's')
 }
 
-function show(next: typeof screen) {
-  if (next !== 'playing') sound.stop()
+function show(next: typeof screen, newRecord = false) {
+  if (next !== 'playing') {
+    sound.stop()
+    music.stop(next === 'result')
+  }
   screen = next
+  if (next !== 'title') {
+    sampling = false
+    startAfterSample = undefined
+    element('baseline').hidden = true
+  }
   updateSound()
   element('audio-tip').hidden = true
   previousFrame = 0
@@ -150,7 +168,6 @@ function show(next: typeof screen) {
   element('tools').hidden = next !== 'title'
   button('pause').disabled = next !== 'playing'
   element('error').hidden = true
-  const s = flight.sim.snapshot
   const demo = flight.sim.init.levelId === 'stub-gunship-01'
   label(
     'level',
@@ -163,65 +180,23 @@ function show(next: typeof screen) {
           : '首舰演练  /  24.5 s',
   )
   label('best', formatScore(best))
-  label('phase', flight.watching ? 'REPLAY' : demo ? 'DEMO' : 'MISSION  /  01')
-  label(
-    'headline',
-    next === 'paused'
-      ? '已暂停'
-      : flight.watching
-        ? '回放结束'
-        : demo
-          ? '演示完成'
-          : s.status === 'won'
-            ? '突袭成功'
-            : '机体损毁',
-  )
-  const result = s.result
-  const perf = measure && (next === 'paused' || next === 'result') ? meter.report() : null
-  const all = perf?.all
-  element('metrics').hidden = !all || all.count < 20
-  if (all && all.count >= 20) {
-    const describe = (sample: typeof all) => sample.fps + ' FPS · P95 ' + sample.p95Ms + ' ms'
-    const lines = ['全段 · ' + describe(all)]
-    if (perf?.pressure && perf.pressure.count >= 20) lines.push('压力段 · ' + describe(perf.pressure))
-    lines.push(
-      '超过 33.3 ms 的帧 ' +
-        all.slowFrames +
-        (vfx.enabled ? ' · ' + ['低', '中', '高'][vfx.quality.tier] + '档' : ''),
+  if (next === 'paused' || next === 'result') {
+    showPanel(
+      flight,
+      next,
+      newRecord,
+      hint,
+      measure ? meter.report() : null,
+      vfx.enabled ? vfx.quality.tier : undefined,
     )
-    element('metrics').style.whiteSpace = 'pre-line'
-    label('metrics', lines.join('\n'))
   }
-  label(
-    'stats',
-    result
-      ? '得分  ' +
-          formatScore(result.score) +
-          '\n拆核 ' +
-          result.coresBroken +
-          '   清弹 ' +
-          result.cancels +
-          '   碎晶 ' +
-          result.shards
-      : '得分  ' +
-          formatScore(s.score) +
-          '\n' +
-          (flight.watching || (flight.sim.init.levelId === 'm0' && s.tick >= 35 * TICK_HZ)
-            ? '剩余 ' + ((s.levelLength - s.tick) / TICK_HZ).toFixed(1) + ' 秒'
-            : hint),
-  )
-  label(
-    'continue',
-    next === 'paused' ? '继续飞行' : flight.watching ? '再看一次' : demo ? '开始突袭' : '再次出击',
-  )
-  button('save').disabled = s.tick === 0
-  label('save', measure ? '导出回放与性能' : '导出回放')
 }
 
 function launch(levelId: LevelId = defaultInit.levelId, playback?: ReturnType<typeof verifyReplay>) {
   range.clear()
   overlay.reset()
   sound.resetTiming()
+  music.reset()
   meter = new FrameMeter()
   lastHull = -1
   lastReplay = playback?.replay
@@ -237,7 +212,8 @@ function launch(levelId: LevelId = defaultInit.levelId, playback?: ReturnType<ty
 
 function finish() {
   const s = flight.sim.snapshot
-  if (!flight.watching && flight.sim.init.levelId === defaultInit.levelId && s.score > best) {
+  const newRecord = !flight.watching && flight.sim.init.levelId === defaultInit.levelId && s.score > best
+  if (newRecord) {
     best = s.score
     try {
       localStorage.setItem(scoreKey, String(best))
@@ -246,13 +222,16 @@ function finish() {
     }
   }
   endAt = performance.now()
-  show('result')
+  show('result', newRecord)
 }
 function step() {
   if (screen !== 'playing') return
   flight.step(controls.read())
+  if (measure) meter.observe(flight.events)
   range.advance(flight.sim.snapshot, flight.events)
   overlay.advance(flight.sim.snapshot, flight.events)
+  music.step(sound.activeContext, flight.sim.snapshot.tick, flight.events)
+  if (music.status !== displayedMusic) updateSound()
   sound.beginTick(flight.events, flight.sim.snapshot.entities, vfx.quality.tier > 0 && air)
   for (const e of flight.events) {
     sound.play(
@@ -260,17 +239,26 @@ function step() {
       flight.sim.snapshot.entities,
       flight.sim.snapshot.player.lockCap,
       flight.sim.snapshot.player.x,
+      music.status === 'playing',
     )
   }
   if (flight.finished) finish()
 }
 
 function frame(now: number) {
-  if (screen === 'playing' || screen === 'title' || dirty) {
+  if (sampling && baseline) {
+    if (!document.hidden) baseline.sample(now)
+    if (baseline.result) {
+      sampling = false
+      label('baseline', '空场 ' + baseline.result.fps + ' FPS · P95 ' + baseline.result.p95Ms + ' ms')
+      startAfterSample?.()
+    }
+  } else if (screen === 'playing' || screen === 'title' || dirty) {
     if (vfx.enabled && screen === 'playing') {
       if (previousFrame) vfx.quality.sample(now - previousFrame)
       previousFrame = now
-      canvas.dataset.quality = String(vfx.quality.tier)
+      const tier = String(vfx.quality.tier)
+      if (canvas.dataset.quality !== tier) canvas.dataset.quality = tier
     }
     if (measure && screen === 'playing')
       meter.record(now, flight.sim.snapshot.tick, vfx.enabled ? vfx.quality.tier : undefined)
@@ -284,7 +272,8 @@ function frame(now: number) {
       overlay.draw(snapshot, tuning, a, debug, layered, tail)
       updateHud()
     }
-    element('fps').hidden = !debug || screen !== 'playing'
+    const hidden = !debug || screen !== 'playing'
+    if (element('fps').hidden !== hidden) element('fps').hidden = hidden
     if (debug) frameCount++
     if (debug && now - lastSample >= 500) {
       label('fps', Math.round((frameCount * 1000) / (now - lastSample)) + ' FPS')
@@ -327,11 +316,19 @@ function download() {
         diagnostics: {
           version: 1,
           playback: flight.watching,
+          units: canvas.dataset.units,
+          worldDpr: Number(canvas.dataset.worldDpr),
+          hudDpr: Math.min(2, devicePixelRatio),
           depth: layered,
           vfx: vfx.bare ? 'off' : vfx.enabled ? 'v3' : 'legacy',
           guide: vfx.enabled && vfx.guide,
           audio: sound.status,
           soundVersion: soundV2 ? 2 : 1,
+          music: music.enabled ? 'bwv847' : 'off',
+          musicStatus: music.status,
+          musicStartTick: music.startTick,
+          musicSession: music.report(),
+          baseline: baseline?.result,
           airEnabled: soundV2 && air,
           viewport: [innerWidth, innerHeight],
           dpr: devicePixelRatio,
@@ -376,6 +373,7 @@ on('continue', () => {
 on('home', () => {
   launch()
   show('title')
+  prefetchMusic()
 })
 on('depth', () => {
   layered = !layered
@@ -384,6 +382,25 @@ on('depth', () => {
 on('save', download)
 on('listen', () => setSound(true))
 on('sound', () => setSound(!sound.enabled))
+on('music', () => {
+  music.enabled = !music.enabled || music.status === 'unavailable'
+  music.retry()
+  prefetchMusic()
+  if (music.enabled && sound.enabled && screen === 'playing' && sound.status !== 'ready') sound.unlock()
+  updateSound()
+  soundTip(
+    !music.enabled
+      ? '背景音乐已关闭'
+      : !sound.enabled
+        ? '音乐已开启，当前为总静音'
+        : '战斗音乐 · 巴赫 BWV 847',
+  )
+  try {
+    localStorage.setItem('sf2.music', music.enabled ? 'on' : 'off')
+  } catch {
+    /* Storage is optional. */
+  }
+})
 canvas.addEventListener('pointerdown', () => {
   if (sound.status === 'pending') sound.unlock()
 })
@@ -404,8 +421,12 @@ file.onchange = async () => {
   }
 }
 window.addEventListener('blur', pause)
+window.addEventListener('pagehide', pause)
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause()
+  if (document.hidden) {
+    if (sampling) baseline?.interrupt()
+    pause()
+  }
 })
 // ResizeObserver runs after layout. Redraw even while paused when the canvas backing store resets.
 new ResizeObserver(() => {
@@ -439,6 +460,14 @@ window.addEventListener('keydown', (e) => {
 label('hint', hint)
 changeDepth()
 show('title')
+prefetchMusic()
+if (baseline) {
+  void range.ready.then(() => {
+    if (screen !== 'title') return
+    sampling = true
+    element('baseline').hidden = false
+  })
+}
 if (params.get('level') === 'stub-gunship-01') launch('stub-gunship-01')
 const sample = params.get('replay')
 if (sample && /^[a-z0-9_-]+$/i.test(sample)) {
@@ -447,8 +476,18 @@ if (sample && /^[a-z0-9_-]+$/i.test(sample)) {
     .then(async (data) => {
       // On a cold visit the tiny replay can beat the GLB. Give the model a bounded
       // head start without blocking manual launch or replacing a hull mid-flight.
-      await Promise.race([range.ready, new Promise((resolve) => setTimeout(resolve, 1500))])
-      if (screen === 'title') playData(data, Number(params.get('at')))
+      if (baseline) await range.ready
+      else await Promise.race([range.ready, new Promise((resolve) => setTimeout(resolve, 1500))])
+      if (screen !== 'title') return
+      const start = () => {
+        try {
+          playData(data, Number(params.get('at')))
+        } catch {
+          error('无法校验示例回放')
+        }
+      }
+      if (sampling) startAfterSample = start
+      else start()
     })
     .catch(() => {
       if (screen === 'title') error('未找到可用的示例回放')
@@ -474,6 +513,7 @@ if (import.meta.env.DEV) {
         range.clear()
         overlay.reset()
         sound.resetTiming()
+        music.reset()
         show(flight.finished ? 'result' : 'paused')
       },
     },

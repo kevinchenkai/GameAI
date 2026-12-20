@@ -23,16 +23,28 @@ function deckSection() {
     function box(x: number, y: number, z: number, w: number, d: number, h: number, c: number, lamp = false) {
       return solid(pair, new BoxGeometry(w, d, h), c, side * x, y, z, !lamp)
     }
+    // Recessed service trench behind the main rail, seen through the flying braces.
     box(363, 0, -77, 130, 220, 84, 0x101c32)
+    box(269, 0, -106, 42, 220, 26, 0x0e192d)
+    box(254, 0, -89, 3, 220, 5, 0x426c95, true)
+    for (const d of [-1, 1]) {
+      box(268, d * 54, -50, 8, 110, 9, 0x486583).rotation.x = d * 0.78
+      box(263, d * 55, -50, 2, 80, 3, 0x567296, true).rotation.x = d * 0.78
+      box(296, d * 60, -22, 46, 24, 24, 0x273c58)
+      box(272, d * 60, -18, 3, 15, 5, 0x7495c4, true)
+    }
     box(331, 0, -28, 89, 217, 38, 0x17293e)
     box(306, 0, 0, 68, 213, 20, 0x243854)
     box(288, 0, 11, 7, 220, 6, 0x4a647b)
-    box(282, 0, 11, 2, 216, 2, 0x6592bc, true)
+    box(282, 0, 11, 2, 216, 2, 0x466994, true)
     box(339, 0, 6, 25, 220, 22, 0x101d30)
     box(338, 0, 18, 5, 220, 1, 0x39729c, true)
     for (const d of [-1, 1]) {
       box(309, d * 56, 11, 27, 95, 5, 0x3a4e68)
-      box(309, d * 56, 14, 18, 79, 3, 0x1a304b)
+      box(309, d * 56, 14, 18, 79, 3, 0x132238)
+      box(306, d * 56, 16, 2, 71, 1, 0x4c7599, true)
+      box(321, d * 56, 15, 4, 82, 3, 0x6684a4)
+      for (let j = 0; j < 4; j++) box(310, d * (29 + j * 9), 17, 8, 3, 2, 0x557394)
       box(270, d * 86, -3, 16, 23, 34, 0x384960)
       box(268, d * 86, 15, 6, 12, 3, 0x839fcc, true)
       box(288, d * 43, -39, 32, 6, 12, 0x315174).rotation.y = -side * 0.44
@@ -41,7 +53,7 @@ function deckSection() {
     }
     box(315, 0, 12, 95, 14, 22, 0x51627b)
     box(305, 0, 24, 59, 8, 3, 0x243752)
-    for (let j = -2; j <= 2; j++) box(308 + j * 8, 0, 26, 4, 7, 1, 0x91b5c6, true)
+    for (let j = -2; j <= 2; j++) box(308 + j * 8, 0, 26, 4, 7, 1, 0x789ab6, true)
     box(273, 0, -53, 9, 220, 8, 0x1b4055)
     box(269, 0, -49, 2, 220, 3, 0x2c7a9d, true)
     box(376, 0, 16, 42, 172, 46, 0x293e5b)
@@ -57,6 +69,11 @@ function bridge() {
   const box = (x: number, y: number, z: number, w: number, d: number, h: number, c: number, lamp = false) =>
     solid(g, new BoxGeometry(w, d, h), c, x, y, z, !lamp)
   for (const side of [-1, 1]) {
+    box(0, side * 35, -23, 525, 4, 4, 0x253650)
+    for (let j = -2; j <= 2; j++) {
+      box(j * 70, side * 47, 9, 15, 15, 10, 0x3b546e)
+      box(j * 70, side * 47, 15, 9, 4, 1, 0x6a8eaf, true)
+    }
     box(0, side * 48, -3, 670, 12, 22, 0x243955)
     box(0, side * 48, 10, 670, 4, 4, 0x485f7a)
     box(0, side * 41, 5, 630, 1.6, 2, 0x337e93, true)
@@ -80,6 +97,13 @@ function tower() {
   const g = new Group()
   for (const side of [-1, 1]) {
     const x = side * 359
+    for (const h of [36, 105, 132]) {
+      solid(g, new BoxGeometry(72, 76, 9), 0x364c6b, x, 0, h)
+      solid(g, new BoxGeometry(68, 73, 2), 0x526fa1, x, 0, h - 6, false)
+    }
+    solid(g, new BoxGeometry(45, 46, 40), 0x20324f, x - side * 32, 0, 90)
+    solid(g, new BoxGeometry(8, 43, 52), 0x486689, x - side * 53, 0, 90)
+    solid(g, new BoxGeometry(3, 35, 3), 0x92aece, x - side * 58, 0, 107, false)
     solid(g, new BoxGeometry(65, 70, 128), 0x1a2940, x, 0, 60)
     solid(g, new BoxGeometry(52, 57, 145), 0x2b425a, x, 0, 80)
     solid(g, new BoxGeometry(66, 65, 18), 0x415875, x, 0, 152)
@@ -94,31 +118,13 @@ function tower() {
   return bake(g)
 }
 
-export function createChannel(scene: Scene, projection: FieldProjection) {
-  // A single cold reflection on structural metal. No new lights, geometry or post passes.
-  const flash = { value: new Vector4(0, 0, 0, 0) }
+export function createChannel(
+  scene: Scene,
+  projection: FieldProjection,
+  illuminate: (material: MeshStandardMaterial) => void,
+  flash: { value: Vector4 },
+) {
   const center = new Vector3()
-  function illuminate(material: MeshStandardMaterial) {
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.deckFlash = flash
-      shader.vertexShader =
-        'uniform vec4 deckFlash; varying float bounce;\n' +
-        shader.vertexShader.replace(
-          '#include <project_vertex>',
-          `#include <project_vertex>
-        vec3 df = (mvPosition.xyz-deckFlash.xyz)/475.;
-        float weight = max(0.,1.-dot(df,df));
-        bounce=deckFlash.w*weight*weight;`,
-        )
-      shader.fragmentShader =
-        'varying float bounce;\n' +
-        shader.fragmentShader.replace(
-          '#include <emissivemap_fragment>',
-          `#include <emissivemap_fragment>
-        totalEmissiveRadiance+=vec3(.11,.105,.34)*bounce*(.24+diffuseColor.rgb*2.);`,
-        )
-    }
-  }
   const carrier = new Group()
   const dust = createDust(scene, projection)
   const sections = deckSection().children.map((child) => {
@@ -127,7 +133,7 @@ export function createChannel(scene: Scene, projection: FieldProjection) {
     line.frustumCulled = false
     line.receiveShadow = src.material instanceof MeshStandardMaterial
     if (src.material instanceof MeshStandardMaterial) {
-      src.material.color.multiplyScalar(0.65)
+      src.material.color.multiplyScalar(0.51)
       illuminate(src.material)
     }
     scene.add(line)
