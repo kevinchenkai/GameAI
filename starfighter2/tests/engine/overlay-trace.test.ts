@@ -170,3 +170,24 @@ it('holds a single two-line panel across the fan, updates departing rounds, clea
   overlay.advance(later, [])
   expect(overlay.teaching).toBe(true)
 })
+
+it('omits live lock marks on the result screen without changing the held locks', () => {
+  const replay = load('tests/fixtures/replays/sf2-m0-3600-11.json')
+  const { sim } = jumpTo(replay, 3462)
+  for (const input of decodeInputs(replay.inputs).slice(3462)) {
+    sim.step({ ...input, pointerDown: true, fire: null })
+  }
+  const marks: string[] = []
+  const overlay = createOverlay(headless(), (signal) => marks.push(signal))
+  const s = sim.snapshot
+  overlay.draw(s, sim.tuning, 1, false, true)
+  expect(marks).toContain('mult')
+  expect(marks).toContain('ready')
+  for (const tail of [0, 12]) {
+    marks.length = 0
+    overlay.draw(s, sim.tuning, 1, false, true, tail)
+    expect(marks).not.toContain('mult')
+    expect(marks).not.toContain('ready')
+    expect(s.player.lockTotal).toBe(2)
+  }
+})

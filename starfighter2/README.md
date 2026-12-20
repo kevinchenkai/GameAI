@@ -40,6 +40,7 @@ npm run dev
 CHECK_ONLY=1 ./deploy.sh
 npm run sim:replay -- public/replays/pressure.json --analyze
 npm run sim:read -- tests/fixtures/replays/sf2-m0-3600-11.json --detail
+npx tsx tools/sim/fourlock.ts tests/fixtures/replays/sf2-m0-3600*.json
 npm run sim:bot -- --reach --out .checks/bots
 ```
 

@@ -35,6 +35,7 @@ export class Flight {
   sim
   recorder
   private playback?: InputIntent[]
+  private jumped = false
   readonly events: SimEvent[] = []
 
   constructor(init: SimInit, meta: ReplayMeta = {}, playback?: InputIntent[]) {
@@ -45,6 +46,9 @@ export class Flight {
 
   get watching() {
     return !!this.playback
+  }
+  get eligibleForRecord() {
+    return !this.watching && !this.jumped
   }
   get finished() {
     return (
@@ -69,6 +73,7 @@ export class Flight {
   seek(replay: Replay, tick: number, takeOver = false) {
     if (!Number.isSafeInteger(tick) || tick < 0 || tick > replay.ticks) throw Error('无效的回放位置')
     const next = jumpTo(replay, tick)
+    this.jumped = true
     this.sim = next.sim
     this.recorder = next.recorder
     if (takeOver) this.playback = undefined

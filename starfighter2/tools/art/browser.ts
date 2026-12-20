@@ -104,6 +104,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await page.locator('#home').click()
     await page.goto(base + '?replay=pressure&at=56&perf=1&baseline=1')
     await page.locator('main[data-screen=result]').waitFor()
+    assert.equal(await page.locator('#locks').textContent(), '—')
     assert.equal(await page.locator('#peak-locks').textContent(), '3')
     assert.equal(await page.locator('#multi').textContent(), '1')
     assert.equal(await page.locator('#record').isVisible(), false)

@@ -490,7 +490,14 @@ export function createOverlay(
         }
     }
   }
-  function draw(s: SimSnapshot, t: Readonly<Tuning>, a: number, debug: boolean, layered: boolean, tail = 0) {
+  function draw(
+    s: SimSnapshot,
+    t: Readonly<Tuning>,
+    a: number,
+    debug: boolean,
+    layered: boolean,
+    resultTail?: number,
+  ) {
     ctx.clearRect(0, 0, W, H)
     const p = s.player,
       px = lerp(p.px, p.x, a),
@@ -498,6 +505,11 @@ export function createOverlay(
     const x = p.reticle.x + px - p.x,
       y = p.reticle.y + py - p.y,
       r = p.reticle.r
+    // Behind the results, finish existing effects without redrawing live targeting.
+    if (resultTail !== undefined) {
+      particles(s.tick + resultTail, px, py, x, y, r)
+      return
+    }
     if (enhanced)
       for (const e of s.entities) {
         if (e.kind !== 'gunship') continue
@@ -515,7 +527,7 @@ export function createOverlay(
           lights.exhaust(ex, ey, e.x - e.px, s.tick)
         }
       }
-    particles(s.tick + tail, px, py, x, y, r)
+    particles(s.tick, px, py, x, y, r)
     const breath = 0.5 + 0.5 * Math.sin((tau * s.tick) / 48)
     let hasCandidate = false
     if (enhanced) {

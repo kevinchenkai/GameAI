@@ -126,7 +126,7 @@ function updateHud() {
     element('hull').setAttribute('aria-label', String(p.hull))
   }
   label('score', formatScore(s.score))
-  label('locks', p.lockTotal + '/' + p.lockCap)
+  label('locks', screen === 'result' ? '—' : p.lockTotal + '/' + p.lockCap)
   label('shards', String(s.shards))
   progress.value = s.tick / s.levelLength
   const level = flight.sim.init.levelId
@@ -212,7 +212,8 @@ function launch(levelId: LevelId = defaultInit.levelId, playback?: ReturnType<ty
 
 function finish() {
   const s = flight.sim.snapshot
-  const newRecord = !flight.watching && flight.sim.init.levelId === defaultInit.levelId && s.score > best
+  const newRecord =
+    flight.eligibleForRecord && flight.sim.init.levelId === defaultInit.levelId && s.score > best
   if (newRecord) {
     best = s.score
     try {
@@ -267,9 +268,9 @@ function frame(now: number) {
     const { snapshot, tuning } = flight.sim
     range.draw(snapshot, tuning, a, layered, screen === 'title' ? showcase(now / 48) : null)
     if (screen !== 'title') {
-      const tail =
-        screen === 'result' && vfx.enabled ? Math.max(0, Math.floor(((now - endAt) * TICK_HZ) / 1000)) : 0
-      overlay.draw(snapshot, tuning, a, debug, layered, tail)
+      const resultTail =
+        screen === 'result' ? Math.max(0, Math.floor(((now - endAt) * TICK_HZ) / 1000)) : undefined
+      overlay.draw(snapshot, tuning, a, debug, layered, resultTail)
       updateHud()
     }
     const hidden = !debug || screen !== 'playing'
