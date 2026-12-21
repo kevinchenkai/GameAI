@@ -1,0 +1,47 @@
+CLAUDE.md
+  s_2ae2e8c6425112::t_0d30eda4dc1c55 38
+  s_2ae2e8c6425112::t_cfa74eb8f03958 14
+garden/CLAUDE.md
+  s_2ae2e8c6425112::t_cfa74eb8f03958 192
+soulmate/AGENTS.md
+  s_2ae2e8c6425112::t_cfa74eb8f03958 34
+h3/deploy.sh
+  s_2ae2e8c6425112::t_cfa74eb8f03958 6
+garden/deploy.sh
+  s_2ae2e8c6425112::t_cfa74eb8f03958 6
+starfighter/deploy.sh
+  s_2ae2e8c6425112::t_6b44525c1a3578 5,85-87
+soulmate/CLAUDE.md
+  s_2ae2e8c6425112::t_cfa74eb8f03958 33
+README.md
+  s_2ae2e8c6425112::t_cfa74eb8f03958 39,41,84
+starfighter/CLAUDE.md
+  s_2ae2e8c6425112::t_cfa74eb8f03958 3,35,56,58
+Tavern/CLAUDE.md
+  s_2ae2e8c6425112::t_cfa74eb8f03958 67,78
+index.html
+  s_2ae2e8c6425112::t_cfa74eb8f03958 355,362,377,469
+stack/docs/H5_StackPop_游戏策划和执行方案_V0.3.md
+  s_2ae2e8c6425112::t_29b501ae507111 2296,3036
+  s_2ae2e8c6425112::t_0d30eda4dc1c55 2305
+journey/deploy.sh
+  s_2ae2e8c6425112::t_cfa74eb8f03958 14
+images/promo/home-v2/README.md
+  s_2ae2e8c6425112::t_cfa74eb8f03958 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "9bf8774e398ad9e272fd7d59ddf66f3d95fcce74",
+  "prompts": {},
+  "sessions": {
+    "s_2ae2e8c6425112": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2e2fb502-42e7-49ed-8bb6-1fb9defd9947",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
