@@ -31,7 +31,7 @@ SoulMate is a subproject under `/soulmate/`. The parent directory is the GameAI 
   - `/www/wwwroot/g.ismayday.mobi/index.html`
   - `/www/wwwroot/g.ismayday.mobi/.htaccess`
   - `/www/wwwroot/g.ismayday.mobi/404.html`
-  - `/www/wwwroot/g.ismayday.mobi/star_fighter/`
+  - `/www/wwwroot/g.ismayday.mobi/starfighter/`
   - `/www/wwwroot/g.ismayday.mobi/tavern/`
   - `/www/wwwroot/g.ismayday.mobi/version/`
 

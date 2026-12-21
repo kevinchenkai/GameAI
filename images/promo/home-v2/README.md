@@ -40,7 +40,7 @@ Reference assets supply identities and the game's existing visual language.
 
 ### Star Fighter
 
-Reference: `star_fighter/images/player-level-5.png`.
+Reference: `starfighter/images/player-level-5.png`.
 
 Preserve the distinctive silver-white angular blue spaceship, central cyan
 reactor, glowing cyan exhausts and side wings. Create polished sci-fi game key

@@ -2293,7 +2293,7 @@ Viewport：`375×812  390×844  430×932  360×800`
 https://g.ismayday.mobi/stack/
 ```
 
-与仓库其它项目（garden / journey / tavern / soulmate / star_fighter）同域名、同站点根，
+与仓库其它项目（garden / journey / tavern / soulmate / starfighter）同域名、同站点根，
 各占一个子目录。
 
 ## 54.5.2 部署边界 —— 全局红线
@@ -2302,7 +2302,7 @@ https://g.ismayday.mobi/stack/
 
 ```text
 /www/wwwroot/g.ismayday.mobi/     ← 站点根（Codex Games 首页）
-├── star_fighter/   ├── soulmate/   ├── tavern/
+├── starfighter/    ├── soulmate/   ├── tavern/
 ├── journey/        ├── garden/     ├── h3/
 ├── stack/          ← StackPop，首次发布时创建
 ├── images/  version/  404.html
@@ -3033,7 +3033,7 @@ DRY_RUN=1 ./deploy.sh     # 先看影响范围
 ```bash
 # 发布后确认站点根未被破坏
 ssh ubuntu@211.159.177.55 "ls /www/wwwroot/g.ismayday.mobi/"
-# 期望仍有：garden h3 journey mimo mystock soulmate star_fighter tavern stack index.html
+# 期望仍有：garden h3 journey mimo mystock soulmate starfighter tavern stack index.html
 ```
 
 ## 66.9 验收结论模板

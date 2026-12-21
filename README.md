@@ -36,9 +36,9 @@ Players enter a private room, talk with a companion, tap photos, ask for a hug, 
 
 Players pilot a fighter through deep space, dodge incoming fire, collect upgrades, survive escalating enemy waves, and use Omega Blast when the battlefield becomes overwhelming. The project emphasizes immediate action, readable combat, and replayable arcade flow.
 
-- Live: [Star Fighter](https://g.ismayday.mobi/star_fighter)
+- Live: [Star Fighter](https://g.ismayday.mobi/starfighter)
 - Focus: Arcade action, boss pressure, power-up progression
-- Source: [`star_fighter/`](./star_fighter/)
+- Source: [`starfighter/`](./starfighter/)
 
 ### Journey Ludo
 
@@ -81,7 +81,7 @@ Twenty levels are all verified solvable by an exhaustive solver, and the shuffle
 |---|---|
 | [`Tavern/`](./Tavern/) | Wulin Tavern (HTML5) |
 | [`soulmate/`](./soulmate/) | Soulmate (HTML5) |
-| [`star_fighter/`](./star_fighter/) | Star Fighter (HTML5) |
+| [`starfighter/`](./starfighter/) | Star Fighter (HTML5) |
 | [`journey/`](./journey/) | Journey Ludo (Godot 4) |
 | [`garden/`](./garden/) | Garden Match (Phaser 3 + TS) |
 | [`stack/`](./stack/) | StackPop (Phaser 3 + TS) |

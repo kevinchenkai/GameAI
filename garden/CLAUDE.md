@@ -189,7 +189,7 @@ garden/
 
 - 目标：`/www/wwwroot/g.ismayday.mobi/garden/` —— **本项目唯一可写目录**
 - `deploy.sh` 沿用其它项目模式，`rsync --delete` **只对 `$REMOTE_APP_DIR`**，绝不碰站点根
-- 站点根还有首页与 tavern / soulmate / star_fighter / journey，以及非本仓库的 mimo / mystock，详见[根 CLAUDE.md](../CLAUDE.md) §1.1
+- 站点根还有首页与 tavern / soulmate / starfighter / journey，以及非本仓库的 mimo / mystock，详见[根 CLAUDE.md](../CLAUDE.md) §1.1
 
 ---
 

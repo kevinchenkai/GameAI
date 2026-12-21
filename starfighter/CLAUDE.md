@@ -1,6 +1,6 @@
 # CLAUDE.md — 《Star Fighter》Claude Code 约束规范
 
-> 本文件是 Claude Code 在 star_fighter 子项目工作的约束规范。
+> 本文件是 Claude Code 在 starfighter 子项目工作的约束规范。
 > 仓库级约定（远端、同步、提交）见根目录 [`../CLAUDE.md`](../CLAUDE.md)。
 
 ---
@@ -32,7 +32,7 @@
 2. **敌机 / 素材表驱动**：敌机类型在 `ENEMY_TYPES`，素材路径在 `ASSET_PATHS`（约 L253）。新增敌机或素材 = 加表项 + 放 PNG，不改渲染主循环。
 3. **配色走 `CONFIG.colors`**：霓虹色板已定义（cyan / violet / pink / gold 等）。**不要在绘制代码里写死十六进制颜色**，否则整体风格会逐渐走样。
 4. **固定逻辑分辨率**：逻辑画布固定 480×720，高分屏通过 `maxPixelRatio` 适配。**不要改逻辑分辨率**——所有坐标、碰撞半径、速度都基于它。
-5. **素材路径相对**：`ASSET_PATHS` 用 `images/...` 相对路径。游戏部署在 `/star_fighter/` 子目录，改成 `/images/...` 会指向站点首页根目录而 404。
+5. **素材路径相对**：`ASSET_PATHS` 用 `images/...` 相对路径。游戏部署在 `/starfighter/` 子目录，改成 `/images/...` 会指向站点首页根目录而 404。
 6. **移动端可玩**：触屏操作（`touchShootDelay` 等）是既有能力，改输入逻辑时不要只顾键盘而破坏触屏。
 
 ---
@@ -53,9 +53,9 @@ CHECK_ONLY=1 ./deploy.sh
 
 ## 5. 部署
 
-- 线上：`https://g.ismayday.mobi/star_fighter/`
+- 线上：`https://g.ismayday.mobi/starfighter/`
 - 部署：`./deploy.sh`（可用 `DRY_RUN=1 ./deploy.sh` 预览改动）
-- 目标固定为 `$REMOTE_APP_DIR`（默认 `/www/wwwroot/g.ismayday.mobi/star_fighter`）。脚本带 `--delete`，**务必确认目标目录正确**——同级还有首页与 tavern / soulmate / journey，误指站点根会造成破坏性删除。
+- 目标固定为 `$REMOTE_APP_DIR`（默认 `/www/wwwroot/g.ismayday.mobi/starfighter`）。脚本带 `--delete`，**务必确认目标目录正确**——同级还有首页与 tavern / soulmate / journey，误指站点根会造成破坏性删除。
 - `images/*source.png`（源文件）已被部署排除，属预期行为。
 
 ---

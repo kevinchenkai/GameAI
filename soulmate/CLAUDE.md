@@ -30,7 +30,7 @@
 
 | 主题 | 要点 |
 |---|---|
-| **部署范围** | 只同步到 `/www/wwwroot/g.ismayday.mobi/soulmate/`。**绝不** rsync 到站点根，**绝不**对站点根跑 `rsync --delete`——同级还有首页与 tavern / star_fighter / journey |
+| **部署范围** | 只同步到 `/www/wwwroot/g.ismayday.mobi/soulmate/`。**绝不** rsync 到站点根，**绝不**对站点根跑 `rsync --delete`——同级还有首页与 tavern / starfighter / journey |
 | **生产数据** | 部署必须排除 `.env`、`api/data/`、`*.sqlite*`。服务器上的 DeepSeek 配置与 SQLite 数据**不可被本地文件覆盖或删除** |
 | **UID 隔离** | `uid` 是玩家数据边界。一个 UID **不得**读到另一个 UID 的私有记忆；`uid = NULL` 表示全局规则 |
 | **资源路径** | 页面由 `/soulmate/` 提供，前端资源保持**相对路径**（`app.js?v=...`、`images/...`），改成 `/app.js` 这类根路径会指向站点首页 |

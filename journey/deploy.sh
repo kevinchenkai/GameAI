@@ -11,7 +11,7 @@
 #   ./deploy.sh --skip-export  # 跳过导出，直接部署已有 build/web/
 #
 # 约束：只写部署路径 /www/wwwroot/g.ismayday.mobi/journey/，--delete 仅限该子目录，
-#       绝不波及同级站点（soulmate / tavern / star_fighter）。
+#       绝不波及同级站点（soulmate / tavern / starfighter）。
 set -Eeuo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"

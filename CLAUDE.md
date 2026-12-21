@@ -11,7 +11,7 @@
 |---|---|---|---|
 | [`Tavern/`](./Tavern/) | 武林小馆 Wulin Tavern | Phaser 3 + TS + Node API | [CLAUDE.md](./Tavern/CLAUDE.md) |
 | [`soulmate/`](./soulmate/) | Soulmate | 原生 HTML/JS + Node + SQLite | [CLAUDE.md](./soulmate/CLAUDE.md) ⚠️ 另有 [AGENTS.md](./soulmate/AGENTS.md) |
-| [`star_fighter/`](./star_fighter/) | Star Fighter | 单文件 HTML5 Canvas | [CLAUDE.md](./star_fighter/CLAUDE.md) |
+| [`starfighter/`](./starfighter/) | Star Fighter | 单文件 HTML5 Canvas | [CLAUDE.md](./starfighter/CLAUDE.md) |
 | [`journey/`](./journey/) | 西游记飞行棋 Journey Ludo | Godot 4.x | [CLAUDE.md](./journey/CLAUDE.md) |
 | [`garden/`](./garden/) | Garden Match 三消 🚧 开发中 | Phaser 3 + TS + Vite | [CLAUDE.md](./garden/CLAUDE.md) |
 | `index.html` | Codex Games 站点首页 | HTML | — |
@@ -35,7 +35,7 @@
 
 ```
 /www/wwwroot/g.ismayday.mobi/     ← 站点根（Codex Games 首页 index.html）
-├── star_fighter/    ├── soulmate/
+├── starfighter/     ├── soulmate/
 ├── tavern/          ├── journey/
 ├── garden/          ← Garden Match，开发中，首次发布时创建
 ├── images/promo/    ← 首页自用素材（如 journey-ludo-cover.jpg）

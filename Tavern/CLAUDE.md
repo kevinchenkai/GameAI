@@ -64,7 +64,7 @@ cd web && npm run build    # tsc 类型检查 + vite 构建，必须零报错
 
 - 线上：`https://g.ismayday.mobi/tavern/`，API 在 `https://g.ismayday.mobi/tavern-api/`
 - 部署：项目根 `./deploy.sh`（rsync 增量 + 远端重启 API + 健康检查）
-- 部署目标固定为 `$REMOTE_APP_DIR`（默认 `/www/wwwroot/g.ismayday.mobi/tavern`），**绝不 rsync 到站点根 `$REMOTE_ROOT`**——同级还有 soulmate / star_fighter / journey。
+- 部署目标固定为 `$REMOTE_APP_DIR`（默认 `/www/wwwroot/g.ismayday.mobi/tavern`），**绝不 rsync 到站点根 `$REMOTE_ROOT`**——同级还有 soulmate / starfighter / journey。
 
 ---
 
@@ -75,4 +75,4 @@ cd web && npm run build    # tsc 类型检查 + vite 构建，必须零报错
 - ❌ 提交 `api/.env` 或在任何输出中打印密钥
 - ❌ 部署时波及站点根目录或其它子项目
 - ❌ 未经用户要求 push
-- ❌ 改动仓库内其它项目（journey / soulmate / star_fighter 互不干涉）
+- ❌ 改动仓库内其它项目（journey / soulmate / starfighter 互不干涉）

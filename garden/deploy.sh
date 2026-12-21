@@ -3,7 +3,7 @@
 # Garden Match 部署脚本
 #
 # ★ 红线（根 CLAUDE.md §1.1）：站点根 /www/wwwroot/g.ismayday.mobi/ 是
-#   首页 + tavern / soulmate / star_fighter / journey **以及非本仓库的
+#   首页 + tavern / soulmate / starfighter / journey **以及非本仓库的
 #   mimo / mystock** 共用的目录。本脚本带 --delete，因此：
 #     - 只同步到 $REMOTE_APP_DIR（garden/ 子目录）
 #     - 绝不对站点根执行任何写操作

@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 LOCAL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_NAME="${PROJECT_NAME:-star_fighter}"
+PROJECT_NAME="${PROJECT_NAME:-starfighter}"
 REMOTE_HOST="${REMOTE_HOST:-ubuntu@211.159.177.55}"
 REMOTE_ROOT="${REMOTE_ROOT:-/www/wwwroot/g.ismayday.mobi}"
 REMOTE_APP_DIR="${REMOTE_APP_DIR:-$REMOTE_ROOT/$PROJECT_NAME}"
@@ -82,6 +82,9 @@ rsync_args=(
   --exclude "v2-screenshot*.png"
   --exclude "playwright-report/"
   --exclude "test-results/"
+  --exclude "scripts/"
+  --exclude "CLAUDE.md"
+  --exclude "AGENTS.md"
   --exclude "images/*source.png"
 )
 
