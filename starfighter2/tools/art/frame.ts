@@ -1,3 +1,4 @@
+import type { Capture } from './artifacts'
 import { crossingVisibility, flashMeter, isolate, markerSamples } from './vfx'
 import { previewSettings } from '../../src/engine/vfx'
 import { createRange } from '../../src/render/range'
@@ -41,7 +42,9 @@ export async function renderSeries({
   ticks,
   depth,
   images = ticks,
+  output,
 }: {
+  output?: { name: string; mode: Capture; strict?: boolean; lethal?: number }
   images?: number[]
   replay: Replay
   ticks: number[]
@@ -60,7 +63,14 @@ export async function renderSeries({
   overlay.reset()
   image.width = hud.width
   image.height = hud.height
+  // Stream selected images individually so full DPR runs never buffer a whole series of PNGs.
+  const save = (tick: number) => {
+    const target = window as Window & { saveArtFrame?: (id: string, png: string) => Promise<void> }
+    if (!output || !target.saveArtFrame) throw Error('Missing frame output')
+    return target.saveArtFrame(output.name + '-' + tick + '-d' + Number(depth), image.toDataURL())
+  }
   const rows = []
+  let savedLast = false
   const flashesPerSecond = flashMeter()
   let hit = -20
   const flashes = new Map<number, number>()
@@ -295,6 +305,15 @@ export async function renderSeries({
             units.gunship += Math.min(g.drawRange.count, g.index?.count ?? g.attributes.position.count) / 3
           }
         })
+    if (s.tick === output?.lethal && (!crossings.length || !markers.some((m) => m.lethal)))
+      errors.push('phase missing lethal target or solid')
+    if (output?.name === 'hold8' && s.tick < 2326 && !hint) errors.push('missing hold panel')
+    const selected =
+      images.includes(s.tick) ||
+      errors.length > 0 ||
+      (output?.strict && stats.rawRatios.some((ratio) => ratio < 3))
+    savedLast = !!(output && output.mode !== 'none' && selected)
+    if (savedLast) await save(s.tick)
     rows.push({
       lane,
       units,
@@ -313,12 +332,16 @@ export async function renderSeries({
       errors,
       ...stats,
       signals: [...marks],
-      png: images.includes(s.tick) || errors.length ? image.toDataURL() : '',
+      ...(!output && { png: selected ? image.toDataURL() : '' }),
     })
   }
   if (rows.length !== ticks.length || image.width < 1 || Math.abs(image.width / image.height - W / H) > 0.01)
     throw Error('Missing or mis-sized frame')
-  if (pending.length) rows.at(-1)!.errors.push(...pending)
+  if (pending.length) {
+    const last = rows.at(-1)!
+    last.errors.push(...pending)
+    if (output && output.mode !== 'none' && !savedLast) await save(last.tick)
+  }
   return rows.map((row) => ({ ...row, maxCover, minMark, minReady }))
 }
 Object.assign(window, { renderSeries, checkHearts })

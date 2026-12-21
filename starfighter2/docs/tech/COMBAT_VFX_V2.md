@@ -50,7 +50,7 @@ ART_WIDTH=360 ART_HEIGHT=800 ART_DPR=2 npm run art:check -- --vfx
 npm run art:flight -- --vfx
 ```
 
-检查集包含六份真人回放、四锁模拟、pressure、纯主炮和 idle。先校验每份回放，再分别开启和关闭纵深。完整模式展开 GF 和 VF 的连续区间。报告写入 `.checks/vfx/full-art/swift-390x844/report.json` 和 `.checks/vfx/art/swift-360x800/report.json`。原始回放没有复制到 public。
+检查集包含六份真人回放、四锁模拟、pressure、纯主炮和 idle。先校验每份回放，再分别开启和关闭纵深。完整模式展开 GF 和 VF 的连续区间。每个视口的报告写入命令打印的独立目录下的 `report.json`。见 [美术检查缓存](../../README.md#美术检查缓存)。原始回放没有复制到 public。
 
 | Chrome 画面检查 | 390 × 844，DPR 1，连续区间 | 360 × 800，DPR 2，固定点 |
 | --- | ---: | ---: |

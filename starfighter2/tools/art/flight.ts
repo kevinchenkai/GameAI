@@ -1,7 +1,7 @@
 // Browser smoke check. Frame intervals here only describe this machine.
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
-import { chromium } from 'playwright-core'
-import { createServer } from 'vite'
+import { readFileSync } from 'node:fs'
+import { captureMode } from './artifacts'
+import { startSession } from './session'
 import type { FrameMeter } from '../../src/engine/frames'
 import type { SimSnapshot } from '../../src/contract'
 declare global {
@@ -15,25 +15,19 @@ declare global {
 }
 
 const preview = process.argv.includes('--vfx')
-const dir = preview ? '.checks/vfx/art/flight' : '.checks/art/flight'
-mkdirSync(dir, { recursive: true })
-const server = await createServer({
-  logLevel: 'error',
-  server: { host: '127.0.0.1', port: 0, hmr: false, open: false },
-})
-await server.listen()
-const browser = await chromium.launch({ channel: 'chrome' }).catch(async (e) => {
-  await server.close()
-  throw e
-})
+const mode = captureMode(process.argv.slice(2))
+const { run, browser, base, close } = await startSession(preview ? 'flight-vfx' : 'flight', mode)
+let passed = false
 try {
-  const base = server.resolvedUrls!.local[0]
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
   })
+  const shot = async (name: string) => {
+    if (mode !== 'none') run.write(name + '.png', await page.screenshot())
+  }
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(base)
@@ -41,7 +35,7 @@ try {
   for (const variant of ['B', 'A']) {
     await page.locator('#previous').tap()
     await page.waitForFunction((id) => document.querySelector('#craft')?.textContent?.endsWith(id), variant)
-    await page.screenshot({ path: dir + '/hangar-' + variant + '.png' })
+    await shot('hangar-' + variant)
   }
   const metrics: Record<string, unknown> = {}
   for (const version of preview ? ['off', '1'] : ['gunship-v2', 'legacy', 'fallback']) {
@@ -57,7 +51,7 @@ try {
         window.__sf2.snapshot().tick > 2480 &&
         window.__sf2.snapshot().entities.some((e) => e.kind === 'gunship'),
     )
-    await page.screenshot({ path: dir + '/' + version + '.png' })
+    await shot(version)
     if (version !== 'fallback') {
       await page.waitForFunction(() => window.__sf2.snapshot().tick >= 3121, null, { timeout: 60000 })
       metrics[version] = await page.evaluate(() => window.__sf2.frames())
@@ -80,7 +74,7 @@ try {
       metrics[key] = await page.evaluate(() => window.__sf2.frames())
     }
     await page.waitForSelector('main[data-screen="result"]')
-    await page.screenshot({ path: dir + '/result.png' })
+    await shot('result')
     // Lose just the fragment asset. The original hull should still load, die and retire.
     await page.route('**/gunship-debris.glb', (route) => route.abort())
     await page.goto(base + '?vfx=1')
@@ -88,7 +82,7 @@ try {
     const seventh = JSON.parse(readFileSync('tests/fixtures/replays/sf2-m0-3600-7.json', 'utf8'))
     await page.evaluate((data) => window.__sf2.loadReplay(data, 37), seventh)
     await page.waitForFunction(() => window.__sf2.snapshot().tick >= 2275)
-    await page.screenshot({ path: dir + '/debris-fallback.png' })
+    await shot('debris-fallback')
     await page.waitForFunction(() => window.__sf2.snapshot().tick >= 2351)
     await page.unroute('**/gunship-debris.glb')
     for (const units of ['legacy', 'fallback']) {
@@ -103,13 +97,13 @@ try {
       await page.locator('#start').tap()
       await page.evaluate((data) => window.__sf2.loadReplay(data, 37), seventh)
       await page.waitForFunction(() => window.__sf2.snapshot().tick >= 2240)
-      await page.screenshot({ path: dir + '/units-' + units + '.png' })
+      await shot('units-' + units)
       console.log('units', units, 'played')
     }
   }
   if (errors.length) throw Error(errors.join('\n'))
-  writeFileSync(dir + '/metrics.json', JSON.stringify(metrics, null, 2))
+  run.write('metrics.json', JSON.stringify(metrics, null, 2))
+  passed = true
 } finally {
-  await browser.close()
-  await server.close()
+  await close(passed)
 }

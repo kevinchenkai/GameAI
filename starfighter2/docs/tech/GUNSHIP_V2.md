@@ -71,4 +71,4 @@ CHECK_ONLY=1 ./deploy.sh
 /Applications/Blender.app/Contents/MacOS/Blender -b art/blender/gunship-v2.blend --python-exit-code 1 -P tools/art/gunship.py -- --export
 ```
 
-直接运行建模脚本且未传 `--export` 会重新生成源文件。检查结果位于 `.checks/full-art` 和 `.checks/art`，私人回放不进入发布目录。
+直接运行建模脚本且未传 `--export` 会重新生成源文件。检查结果位于[美术检查缓存](../../README.md#美术检查缓存)，私人回放不进入发布目录。

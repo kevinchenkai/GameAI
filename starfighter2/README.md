@@ -49,7 +49,7 @@ CHECK_ONLY=1 ./deploy.sh
 npm run sim:replay -- public/replays/pressure.json --analyze
 npm run sim:read -- tests/fixtures/replays/sf2-m0-3600-11.json --detail
 npx tsx tools/sim/fourlock.ts tests/fixtures/replays/sf2-m0-3600*.json
-npm run sim:bot -- --reach --out .checks/bots
+npm run sim:bot -- --reach
 ```
 
 第一条只在本地运行 lint、单测、类型检查、构建和发布清单检查。开发者如需解析结果，使用 `npm run --silent sim:replay -- <文件> --json`。手机原始回放保存在本地 `docs/replay/`，Git 只跟踪去除 UA 和录制时间的固定测试副本。仅 `public/replays/` 下的四个示例随网页构建。
@@ -67,7 +67,26 @@ ART_WIDTH=393 ART_HEIGHT=844 ART_DPR=2 npm run art:check -- --vfx
 ART_WIDTH=402 ART_HEIGHT=714 ART_DPR=3 npm run art:check -- --vfx --low
 ```
 
-截图与临时报告放在 `.checks/`。生产构建仅使用 `dist/`。网站发布与 Git 推送分开，`./deploy.sh` 默认远端预演，只有显式设置 `DRY_RUN=0` 才会更新网站。
+生产构建仅使用 `dist/`。网站发布与 Git 推送分开，`./deploy.sh` 默认远端预演，只有显式设置 `DRY_RUN=0` 才会更新网站。
+
+## 美术检查缓存
+
+`art:check`、`art:flight`、`art:clip` 在仓库外为每次运行建独立目录，终端打印完整路径。Mac 默认在 `~/Library/Caches/GameAI/starfighter2/art-v1/`，其他平台使用系统缓存目录。可通过 `SF2_ARTIFACT_DIR` 指定缓存父目录，检查和清理都在它的 `art-v1/` 子目录生效。更换位置后，旧缓存需要用原来的配置清理。
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm run art:check -- --vfx --full` | 全量检测，默认只保存关键帧和告警帧。每次最多 64 张或 64 MiB，所有帧的检测数据仍进 `report.json` |
+| `npm run art:check -- --vfx --capture=none` | 只保存报告。飞行检查也支持此参数，保留 `metrics.json` |
+| `npm run art:check -- --vfx --capture=all` | 显式保存本次检测的全部主画面。可叠加 `--full` 扩展检查范围。单次 PNG 上限 2944 MiB，超限继续检测，提示缺图并以非零状态退出 |
+| `npm run art:clip -- breakup` | 直接把渲染帧送入 FFmpeg，输出无声 `preview.mp4` 和 `clip.json`。另有 `charge`、`sound` 两组，后者是混音用画面。需要带 libx264 的 FFmpeg |
+| `npm run checks:usage` | 查看各次运行的状态、受管文件大小和可释放量 |
+| `npm run checks:clean -- --dry-run` | 预览自动清理计划。只运行 `npm run checks:clean` 也只预览 |
+| `npm run checks:clean -- --expired` | 立即执行同一套过期和容量规则 |
+| `npm run checks:clean -- --all-generated --dry-run` | 预览清空所有已结束任务的受管文件，去掉 `--dry-run` 才执行 |
+
+每次美术检查开始和结束时自动清理，不安装后台任务。按启动时间保留最近 10 次任务的报告，失败截图最多 3 组，全量截图只留最近 1 组，满 48 小时后在下次清理时移除。普通缓存预算 1 GiB，含全量截图的总预算 3 GiB。按文件长度计算，优先移除旧图，必要时淘汰旧报告。运行中的任务不清理，执行期间可能暂时超过预算。进程意外退出后，下次清理会回收已登记的中间产物。
+
+清理只处理独立目录里 `manifest.jsonl` 登记且文件身份、大小、修改时间仍匹配的普通文件。跳过符号链接、手工添加或替换的文件、无法解析的清单。旧 `.checks/`、历史本机脚本、原始录屏和 `sim:bot --out` 手动输出都不纳入清理。历史脚本里写死的旧截图路径需要手工改为新运行目录。新脚本请复用 [缓存工具](tools/art/artifacts.ts)，需要长期保存的验收证据请另存到 `docs/tech/`，不要把唯一副本留在缓存。
 
 ## 工程与文档
 

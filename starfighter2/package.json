@@ -13,6 +13,9 @@
     "sim:replay": "tsx tools/sim/run-replay.ts",
     "sim:read": "tsx tools/sim/readability.ts",
     "sim:bot": "tsx tools/sim/run-bot.ts",
+    "checks:usage": "tsx tools/art/clean.ts usage",
+    "checks:clean": "tsx tools/art/clean.ts clean",
+    "art:clip": "tsx tools/art/clip.ts",
     "art:flight": "tsx tools/art/flight.ts",
     "test:browser": "tsx tools/art/browser.ts",
     "art:check": "tsx tools/art/check.ts"

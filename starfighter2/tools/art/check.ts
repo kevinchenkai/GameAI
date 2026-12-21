@@ -1,8 +1,7 @@
 // npm run art:check [-- --legacy] — local only. Nothing in tests/fixtures/replays is published.
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { chromium } from 'playwright-core'
-import { createServer } from 'vite'
+import { readFileSync } from 'node:fs'
+import { startSession } from './session'
 import { runBot } from '../sim/common'
 import { shooterBot, idleBot } from '../sim/bots'
 import type { Replay } from '../../src/contract'
@@ -10,6 +9,7 @@ import { phaseReplay, phases, solidTick } from './phaseReplay'
 import { runReplay } from '../../src/sim'
 import type { checkHearts } from './hearts'
 import type { renderSeries } from './frame'
+import { captureMode } from './artifacts'
 import { summarize } from './contrast'
 
 const low = process.argv.includes('--low')
@@ -18,17 +18,18 @@ const preview = compare || process.argv.includes('--vfx')
 const legacy = process.argv.includes('--legacy')
 const width = Number(process.env.ART_WIDTH || (compare ? 360 : 390))
 const height = Number(process.env.ART_HEIGHT || (compare ? 800 : 844))
-const output = low ? '.checks/low/' : '.checks/'
-const dir = compare
-  ? output + 'units/' + width + 'x' + height
-  : output +
-    (preview ? 'vfx/' : '') +
-    (process.argv.includes('--full') ? 'full-art/' : 'art/') +
-    (legacy ? 'legacy' : 'swift') +
-    '-' +
-    width +
-    'x' +
-    height
+const mode = captureMode(process.argv.slice(2))
+const strict = process.argv.includes('--strict')
+const sample: Record<string, number[]> = {
+  r1: [170, 2547],
+  r7: [748],
+  r8: [180, 1374, 2860],
+  hold8: [2231, 2275],
+  r9: [3423],
+  pressure: [294, 396],
+  i1: [600],
+  shooter: [3515, 3518],
+}
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => i + a)
 const cases: Record<string, number[]> = {
   r1: [2460, 2520, 2536, 2547, 2560, 1047],
@@ -181,15 +182,15 @@ const files: Record<string, string> = {
   hold: 'tests/fixtures/replays/round-06/simulated-hold.json',
   pressure: 'public/replays/pressure.json',
 }
-const server = await createServer({
-  logLevel: 'error',
-  server: { host: '127.0.0.1', port: 0, hmr: false, open: false },
-})
-await server.listen()
-const browser = await chromium.launch({ channel: 'chrome', headless: true }).catch(async (error) => {
-  await server.close()
-  throw error
-})
+const label = [
+  compare ? 'units' : preview ? 'vfx' : 'art',
+  legacy ? 'legacy' : 'swift',
+  width + 'x' + height,
+  ...(low ? ['low'] : []),
+  ...(full ? ['full'] : []),
+].join('-')
+const { run, browser, base, close } = await startSession(label, mode)
+let passed = false
 try {
   const context = await browser.newContext({
     viewport: { width, height },
@@ -202,7 +203,7 @@ try {
     if (msg.type() === 'error') browserErrors.push(msg.text())
   })
   const checkUrl =
-    server.resolvedUrls!.local[0] +
+    base +
     'tools/art/check.html' +
     '?vfx=' +
     Number(preview) +
@@ -226,8 +227,10 @@ try {
     )
     console.log('H1–H5 overlay pixels', layers)
   }
-  mkdirSync(dir, { recursive: true })
-  const results: (Omit<Awaited<ReturnType<typeof renderSeries>>[number], 'png'> & { id: string })[] = []
+  await page.exposeFunction('saveArtFrame', (id: string, png: string) => {
+    run.write(id + '.png', Buffer.from(png.split(',')[1], 'base64'))
+  })
+  const results: (Awaited<ReturnType<typeof renderSeries>>[number] & { id: string })[] = []
   const baseline: Pick<(typeof results)[number], 'id' | 'samples'>[] = []
   for (const [name, ticks] of Object.entries(cases)) {
     const phase = phases.find((n) => name === 'phase' + n)
@@ -239,7 +242,7 @@ try {
           : JSON.parse(readFileSync(files[name], 'utf8'))
     if (!runReplay(replay).ok) throw Error(name + ' replay mismatch')
     for (const depth of [true, false]) {
-      const capture = (target: typeof page, images: number[]) =>
+      const capture = (target: typeof page) =>
         target.evaluate(
           async (args) =>
             (window as Window & typeof globalThis & { renderSeries: typeof renderSeries }).renderSeries(args),
@@ -247,31 +250,22 @@ try {
             replay,
             ticks,
             depth,
-            images,
+            images: mode === 'all' ? ticks : (sample[name] ?? []),
+            output: {
+              name,
+              strict,
+              mode: target === page ? mode : 'none',
+              lethal: phase === undefined ? undefined : solidTick + phase,
+            },
           },
         )
-      const rows = await capture(
-        page,
-        compare
-          ? []
-          : name === 'hold8'
-            ? holdImages
-            : name === 'pressure' && full
-              ? ticks.filter((t) => t < 3190 || t % 30 === 0)
-              : ticks,
-      )
+      const rows = await capture(page)
       if (reference) {
-        for (const { tick, samples } of await capture(reference, []))
+        for (const { tick, samples } of await capture(reference))
           baseline.push({ id: name + '-' + tick + '-d' + Number(depth), samples })
       }
-      for (const { png, ...row } of rows) {
+      for (const row of rows) {
         const id = name + '-' + row.tick + '-d' + Number(depth)
-        if (phase !== undefined && row.tick === solidTick + phase) {
-          if (!row.crossings.length || !row.markers.some((m) => m.lethal))
-            row.errors.push('phase missing lethal target or solid')
-        }
-        if (name === 'hold8' && row.tick < 2326 && !row.hint) row.errors.push('missing hold panel')
-        if (png) writeFileSync(dir + '/' + id + '.png', Buffer.from(png.split(',')[1], 'base64'))
         results.push({ id, ...row })
       }
       console.log(
@@ -285,7 +279,7 @@ try {
     }
   }
   if (browserErrors.length) throw Error(browserErrors.slice(0, 2).join('\n'))
-  writeFileSync(dir + '/report.json', JSON.stringify(results, null, 2))
+  run.write('report.json', JSON.stringify(results, null, 2))
   if (preview && !compare) {
     for (const depth of [0, 1]) {
       const at = (name: string, tick: number) =>
@@ -321,8 +315,8 @@ try {
     assert.deepEqual(keys(results), keys(baseline))
     const previous = summarize(baseline)
     const summary = summarize(results).map((r, i) => ({ ...r, legacy: previous[i].p10 }))
-    writeFileSync(dir + '/legacy.json', JSON.stringify(baseline))
-    writeFileSync(dir + '/contrast.json', JSON.stringify(summary, null, 2))
+    run.write('legacy.json', JSON.stringify(baseline))
+    run.write('contrast.json', JSON.stringify(summary, null, 2))
     console.table(summary.map(({ worst, ...m }) => ({ ...m, min: worst.ratio, frame: worst.frame })))
     if (summary.some((r) => r.p10 < r.legacy || r.p10 < (r.kind === 'turret' ? 2.5 : 3)))
       throw Error('B0 P10 regression')
@@ -352,10 +346,10 @@ try {
     'rounds. Minimum:',
     Math.min(...close.map((b) => b.ratio)).toFixed(3),
   )
-  if (process.argv.includes('--strict') && crowded.length) process.exitCode = 1
+  if (strict && crowded.length) process.exitCode = 1
   const failures = results.filter((x) => x.errors.length)
   console.log(
-    dir,
+    run.dir,
     results.length,
     'frames;',
     failures.length,
@@ -363,7 +357,7 @@ try {
     failures.slice(0, 4).map((r) => [r.id, r.errors]),
   )
   if (failures.length) process.exitCode = 1
+  passed = !process.exitCode
 } finally {
-  await browser.close()
-  await server.close()
+  await close(passed)
 }
