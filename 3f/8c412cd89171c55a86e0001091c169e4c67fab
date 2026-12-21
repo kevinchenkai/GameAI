@@ -1,0 +1,57 @@
+starfighter2/tools/art/artifacts.ts
+  s_ca316eacaa078e::t_37133b48e56287 3-11,19-22,42-50,63-68,76-96,105-112,143-147,151-163,165,167-168,179-193,220-222
+  s_ca316eacaa078e::t_12bceda2ec11a0 14,28-32,217
+  s_ca316eacaa078e::t_428b9b3b19ef2c 1-2,12-13,15-18,23-27,33-41,51-62,69-75,97-104,113-142,148-150,164,166,169-178,194-216,218-219,223-254
+starfighter2/docs/tech/COMBAT_VFX_V2.md
+  s_ca316eacaa078e::t_3ef04ccd51ac8b 53
+starfighter2/tests/engine/artifacts.test.ts
+  s_ca316eacaa078e::t_fd4527d0f28a73 1,13-128
+  s_ca316eacaa078e::t_37133b48e56287 2-12
+starfighter2/tools/art/session.ts
+  s_ca316eacaa078e::t_12bceda2ec11a0 1-15,19-32
+  s_ca316eacaa078e::t_37133b48e56287 16-18
+starfighter2/README.md
+  s_ca316eacaa078e::t_3ef04ccd51ac8b 52,70-89
+starfighter2/tools/art/flight.ts
+  s_ca316eacaa078e::t_12bceda2ec11a0 3-4,19,108
+  s_ca316eacaa078e::t_3fa7c232d8093e 2,18,20,28-30,38,54,77,85,100,105-106
+starfighter2/docs/tech/GUNSHIP_V2.md
+  s_ca316eacaa078e::t_3ef04ccd51ac8b 74
+starfighter2/docs/tech/SWIFT_V2.md
+  s_ca316eacaa078e::t_3ef04ccd51ac8b 75
+starfighter2/package.json
+  s_ca316eacaa078e::t_3fa7c232d8093e 16-17
+  s_ca316eacaa078e::t_dfd8e2a41ca179 18
+starfighter2/tools/art/check.ts
+  s_ca316eacaa078e::t_37133b48e56287 24-31,186-190,253,255-257
+  s_ca316eacaa078e::t_3fa7c232d8093e 3,21-23,32,185,191,193,230-233,245,254,258-259,262,264,267,282,318-319,349,352,360
+  s_ca316eacaa078e::t_12bceda2ec11a0 4,12,192,206,362
+starfighter2/tools/art/clean.ts
+  s_ca316eacaa078e::t_37133b48e56287 8-13,20-24,26-29
+  s_ca316eacaa078e::t_134623e0dab061 1-7,14-19,25,30-40
+starfighter2/tools/art/frame.ts
+  s_ca316eacaa078e::t_37133b48e56287 67-71,311-313
+  s_ca316eacaa078e::t_3fa7c232d8093e 1,45,47,66,73,308-310,314-316,335,340-344
+starfighter2/tools/art/clip.ts
+  s_ca316eacaa078e::t_12bceda2ec11a0 4,38,92,122
+  s_ca316eacaa078e::t_37133b48e56287 12-36,39-88,91,96-104
+  s_ca316eacaa078e::t_c749b6c025b9c1 1-3,5-11,37,89-90,93-95,105-121,123
+starfighter2/docs/M0_5.md
+  s_ca316eacaa078e::t_3ef04ccd51ac8b 165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "3f8c412cd89171c55a86e0001091c169e4c67fab",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
