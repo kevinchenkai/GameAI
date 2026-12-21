@@ -138,3 +138,29 @@ it('recovers from speculative download failure and reuses decoded audio across t
   expect(ctx.decodeAudioData).toHaveBeenCalledOnce()
   expect(fetch).toHaveBeenCalledTimes(2)
 })
+
+it('retires only the current natural ending and never retriggers its last few ticks', async () => {
+  const { ctx, music, start } = rig()
+  const sources: AudioBufferSourceNode[] = []
+  const create = ctx.createBufferSource.bind(ctx)
+  ctx.createBufferSource = () => {
+    const source = create()
+    sources.push(source)
+    return source
+  }
+  music.step(ctx, 3590, [])
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  music.step(ctx, 3591, [])
+  music.stop(true)
+  music.step(ctx, 3592, [])
+  sources[0].onended!.call(sources[0], new Event('ended'))
+  expect(music.status).toBe('playing')
+  sources[1].onended!.call(sources[1], new Event('ended'))
+  expect(music.status).toBe('idle')
+  for (let tick = 3593; tick <= 3600; tick++) music.step(ctx, tick, [])
+  expect(start).toHaveBeenCalledTimes(2)
+  music.reset()
+  music.step(ctx, 1, [])
+  expect(music.status).toBe('playing')
+  expect(start).toHaveBeenCalledTimes(3)
+})

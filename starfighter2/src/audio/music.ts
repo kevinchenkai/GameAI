@@ -17,6 +17,7 @@ export class BattleMusic {
 
   private loading = false
   private failed = false
+  private ended = false
   private voice?: Voice
   private fading?: Voice
 
@@ -73,6 +74,7 @@ export class BattleMusic {
   }
 
   stop(fade = false) {
+    this.ended = false
     if (this.fading) {
       this.fading.source.stop()
       this.fading.fader.disconnect()
@@ -104,7 +106,7 @@ export class BattleMusic {
     }
     const now = ctx.currentTime,
       position = tick / TICK_HZ
-    if (position >= 60) return
+    if (this.ended || position >= Math.min(60, this.buffer.duration)) return
     // A background interruption or a long dropped-frame interval can separate
     // the wall clock from the fixed-step simulation. Ignore normal frame jitter.
     if (
@@ -129,6 +131,11 @@ export class BattleMusic {
         source.disconnect()
         duck.disconnect()
         fader.disconnect()
+        // Ignore a late callback from an old voice after resume or resync.
+        if (this.voice?.source === source) {
+          this.voice = undefined
+          this.ended = true
+        }
         if (this.fading?.source === source) this.fading = undefined
       }
       source.start(now, Math.min(position, this.buffer.duration))

@@ -11,6 +11,31 @@ const aqua = '#4bffda',
   tau = Math.PI * 2
 const lerp = MathUtils.lerp
 
+// Keep the first frame and the beam-arrival boundary exact even between simulation ticks.
+function animatedAge(ticks: number, lag: number, beam = false) {
+  return beam && ticks === BEAM_TICKS ? ticks : Math.max(0, ticks - lag)
+}
+
+export function timerFraction(
+  remaining: number,
+  tuning: Readonly<Tuning>,
+  full: boolean,
+  auto: boolean,
+  enhanced: boolean,
+  observedDuration?: number,
+) {
+  // K3 intentionally reserves visible motion for the final 20 ticks.
+  const duration = enhanced
+    ? 20
+    : (observedDuration ??
+      Math.min(
+        tuning.holdTimeoutTicks,
+        full ? tuning.fullAutoTicks : Infinity,
+        auto ? tuning.autoVolleyTicks : Infinity,
+      ))
+  return Math.min(1, remaining / Math.max(1, duration))
+}
+
 // Screen-space markers and projectiles remain visible even behind a banking ship.
 export function createOverlay(
   canvas: HTMLCanvasElement,
@@ -28,6 +53,7 @@ export function createOverlay(
       | 'gain'
       | 'clearCount'
       | 'solid'
+      | 'discs'
       | 'ready'
       | 'cancel'
       | 'burst'
@@ -42,6 +68,7 @@ export function createOverlay(
       | 'crystal'
       | 'markers',
     id: number,
+    volleyTick?: number,
   ) => void,
   settings = previewSettings(''),
 ) {
@@ -60,6 +87,10 @@ export function createOverlay(
   const effects: SimEvent[] = []
   const history = chargeHistory(),
     lights = weaponLights(ctx)
+  // A legacy ring follows the actual timer window. A replay seek can begin
+  // mid-window, so keep tuning as the fallback until a new deadline is observed.
+  let lastDeadline: number | undefined
+  let observedDuration: number | undefined
   let fullAt = -100,
     prior = 0
   const gained = new Map<number, number>()
@@ -70,6 +101,12 @@ export function createOverlay(
     }
     for (const event of events) emit(event)
     const p = s.player
+    if (!enhanced) {
+      const deadline = s.tick + p.autoFireIn
+      if (p.autoFireIn < 0) observedDuration = undefined
+      else if (lastDeadline !== undefined && deadline !== lastDeadline) observedDuration = p.autoFireIn
+      lastDeadline = p.autoFireIn < 0 ? -1 : deadline
+    }
     if (p.lockTotal === p.lockCap && prior !== p.lockCap) fullAt = s.tick
     prior = p.lockTotal
   }
@@ -158,7 +195,15 @@ export function createOverlay(
     ctx.fillText(value, x, y)
   }
   const reserved: number[] = []
-  function particles(now: number, px: number, py: number, rx: number, ry: number, aimRadius: number) {
+  function particles(
+    now: number,
+    px: number,
+    py: number,
+    rx: number,
+    ry: number,
+    aimRadius: number,
+    lag = 0,
+  ) {
     let scoreCount = 0
     reserved.length = 0
     function tag(label: string, x: number, y: number, color: string) {
@@ -195,7 +240,7 @@ export function createOverlay(
     ctx.font = 'bold 14px monospace'
     if (enhanced)
       for (const cut of history.cuts.values()) {
-        const age = now - cut.tick
+        const age = animatedAge(now - cut.tick, lag, true)
         if (age >= 20) continue
         trace?.('cut', cut.id)
         if (age >= BEAM_TICKS && age < 10) lights.collapse(cut, age - BEAM_TICKS)
@@ -207,7 +252,7 @@ export function createOverlay(
       }
     for (let i = effects.length - 1; i >= 0; i--) {
       const e = effects[i],
-        age =
+        ticks =
           now -
           e.tick -
           (enhanced && e.t === 'kill'
@@ -215,7 +260,8 @@ export function createOverlay(
             : enhanced && e.t === 'coreBreak'
               ? BEAM_TICKS
               : effectDelay(e))
-      if (age < 0) continue
+      if (ticks < 0) continue
+      const age = animatedAge(ticks, lag, e.t === 'volley')
       const u =
         age / (enhanced && e.t === 'cancel' ? 48 : enhanced && e.t === 'lockLost' ? 8 : effectLifetime(e))
       if (u >= 1) {
@@ -254,7 +300,7 @@ export function createOverlay(
             }
             for (const hit of e.hits) {
               if (f === 1) {
-                trace?.('arrived', hit.id)
+                trace?.('arrived', hit.id, e.tick)
                 if (hit.kind !== 'turret') glow(charge, hit.x, hit.y, 32)
               } else if (
                 effects.some(
@@ -264,7 +310,7 @@ export function createOverlay(
                 )
               ) {
                 // The target is gone from simulation, but the beam is still travelling.
-                trace?.('held', hit.id)
+                trace?.('held', hit.id, e.tick)
                 if (hit.kind === 'core') gem(hit.x, hit.y)
                 const r = hit.kind === 'core' ? 24 : hit.kind === 'mine' ? 15 : 21
                 ring(hit.x, hit.y, r, '#0b142d', 5)
@@ -497,6 +543,7 @@ export function createOverlay(
     debug: boolean,
     layered: boolean,
     resultTail?: number,
+    autoVolley = false,
   ) {
     ctx.clearRect(0, 0, W, H)
     const p = s.player,
@@ -527,7 +574,7 @@ export function createOverlay(
           lights.exhaust(ex, ey, e.x - e.px, s.tick)
         }
       }
-    particles(s.tick, px, py, x, y, r)
+    particles(s.tick, px, py, x, y, r, 1 - a)
     const breath = 0.5 + 0.5 * Math.sin((tau * s.tick) / 48)
     let hasCandidate = false
     if (enhanced) {
@@ -736,7 +783,6 @@ export function createOverlay(
       }
     }
     if (p.autoFireIn >= 0) {
-      const duration = p.lockTotal === p.lockCap ? t.fullAutoTicks : t.holdTimeoutTicks
       ring(
         x,
         y,
@@ -744,7 +790,8 @@ export function createOverlay(
         enhanced && p.autoFireIn > 20 ? '#85ede45a' : '#85ede4',
         2,
         -Math.PI / 2,
-        Math.min(1, p.autoFireIn / (enhanced ? 20 : duration)) * tau,
+        timerFraction(p.autoFireIn, t, p.lockTotal === p.lockCap, autoVolley, enhanced, observedDuration) *
+          tau,
       )
     }
     if (enhanced) drawTargets()
@@ -790,10 +837,6 @@ export function createOverlay(
     }
     if (p.invuln) ring(px, py, 30, '#75daff', 2)
     ring(px, py, p.coreR + 1, '#001a31', 3)
-    ctx.fillStyle = 'white'
-    ctx.beginPath()
-    ctx.arc(px, py, p.coreR, 0, tau)
-    ctx.fill()
     if (debug) text('T ' + s.tick + '  X ' + Math.round(px) + ' Y ' + Math.round(py), 12, 704, aqua)
     // Paint every hostile trail before any filled disc, even for overlapping volleys.
     for (const e of s.entities) {
@@ -851,6 +894,13 @@ export function createOverlay(
       ctx.fillStyle = (ex - px) ** 2 + (ey - py) ** 2 < 60 ** 2 ? '#ffdf76' : '#ffcf6a'
       ctx.fill()
     }
+    trace?.('discs', s.tick)
+    // During invulnerability the heart stays visible through the hostile disc.
+    // Its rim stays below the disc and the projectile glint is still the last mark.
+    ctx.fillStyle = 'white'
+    ctx.beginPath()
+    ctx.arc(px, py, p.coreR, 0, tau)
+    ctx.fill()
     // Raster-align only the glints, so a small highlight survives even on a 1x display.
     // All outlines go underneath all glints, including those from another emitter.
     const sx = canvas.width / W,
@@ -885,6 +935,7 @@ export function createOverlay(
       hints.reset()
       history.reset()
       prior = 0
+      lastDeadline = observedDuration = undefined
       fullAt = -100
       gained.clear()
       effects.length = 0

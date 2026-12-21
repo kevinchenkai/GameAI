@@ -4,6 +4,25 @@ import { FIELD_W as WIDTH, FIELD_H as HEIGHT } from '../contract'
 export { WIDTH, HEIGHT }
 export const DEPTH = { plane: 1000, below: 1250, far: 1600 } as const
 
+// Advance once per simulation tick. Drawing twice or skipping a display frame must not change the pan.
+export class CameraPan {
+  private current = 0
+  private previous = 0
+
+  reset() {
+    this.current = this.previous = 0
+  }
+
+  advance(x: number) {
+    this.previous = this.current
+    this.current += ((WIDTH / 2 - x) * 0.32 - this.current) * 0.093
+  }
+
+  sample(alpha: number) {
+    return (1 - alpha) * this.previous + alpha * this.current
+  }
+}
+
 // +Y is the flight direction and +Z is up. The deck has a fixed world scale.
 // Gameplay anchors instead intersect the camera ray at their intended altitude.
 export class FieldProjection {

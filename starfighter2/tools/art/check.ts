@@ -8,6 +8,7 @@ import { shooterBot, idleBot } from '../sim/bots'
 import type { Replay } from '../../src/contract'
 import { phaseReplay, phases, solidTick } from './phaseReplay'
 import { runReplay } from '../../src/sim'
+import type { checkHearts } from './hearts'
 import type { renderSeries } from './frame'
 import { summarize } from './contrast'
 
@@ -119,6 +120,8 @@ if (compare) {
     if (!/^(r[1-8]|pressure|hold[78]?|lift749|lift750)$/.test(name)) delete cases[name]
   cases.hold8 = holdImages
 } else if (preview) {
+  cases.r3.push(3261, 3270, 3282)
+  cases.r2.push(381, 416, 458)
   cases.i1 = [600]
   cases.r10 = [800, 808, 1968, 2252, 2260, 3535]
   cases.r11 = [
@@ -214,6 +217,15 @@ try {
   }
   await page.goto(checkUrl)
   await page.waitForFunction(() => 'renderSeries' in window)
+  if (preview && !compare) {
+    const flights: Replay[] = range(1, 11).map((n) => JSON.parse(readFileSync(files['r' + n], 'utf8')))
+    const layers = await page.evaluate(
+      (input) =>
+        (window as Window & typeof globalThis & { checkHearts: typeof checkHearts }).checkHearts(input),
+      flights,
+    )
+    console.log('H1–H5 overlay pixels', layers)
+  }
   mkdirSync(dir, { recursive: true })
   const results: (Omit<Awaited<ReturnType<typeof renderSeries>>[number], 'png'> & { id: string })[] = []
   const baseline: Pick<(typeof results)[number], 'id' | 'samples'>[] = []

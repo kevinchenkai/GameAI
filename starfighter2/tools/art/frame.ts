@@ -6,6 +6,7 @@ import { createSim, decodeInputs } from '../../src/sim'
 import { FIELD_W as W, FIELD_H as H, type Replay, type SimEvent } from '../../src/contract'
 import { Color, Mesh } from 'three'
 import { inspectHull } from './hull'
+import { checkHearts } from './hearts'
 import { inspect } from './pixels'
 import { laneMedian, sampleUnits } from './contrast'
 
@@ -109,7 +110,6 @@ export async function renderSeries({
     // Preserve the complete camera and effect history, including the ticks between fixtures.
     const capture = ticks.includes(s.tick)
     if (capture || lastPoses.has(s.tick)) range.draw(s, sim.tuning, 1, depth, null)
-    else range.steer(s.player.x)
     if (!capture && !transition && !flashes.size) continue
     marks.clear()
     probe = flashes.size
@@ -132,7 +132,7 @@ export async function renderSeries({
             samples = markerSamples(hud, s)
           }
         : undefined
-    overlay.draw(s, sim.tuning, 1, false, depth)
+    overlay.draw(s, sim.tuning, 1, false, depth, undefined, sim.init.mode?.volley === 'auto')
     inspectEffects = sampleMarkers = undefined
     const markers = samples.map((read) => read())
     if (flashes.size) {
@@ -321,4 +321,4 @@ export async function renderSeries({
   if (pending.length) rows.at(-1)!.errors.push(...pending)
   return rows.map((row) => ({ ...row, maxCover, minMark, minReady }))
 }
-Object.assign(window, { renderSeries })
+Object.assign(window, { renderSeries, checkHearts })

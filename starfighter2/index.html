@@ -85,6 +85,7 @@
         </article>
         <output id="baseline" hidden>空场采样中 · 开始游戏可跳过</output>
         <output id="audio-tip" role="status" hidden></output>
+        <output id="graphics-status" role="status" hidden>正在恢复画面，若长时间未恢复请刷新页面</output>
         <output id="fps" hidden></output>
       </section>
       <footer>
@@ -105,6 +106,16 @@
         </div>
         <p role="alert" id="error" hidden></p>
       </footer>
+      <aside id="desktop-controls" aria-label="键鼠操作" hidden>
+        <small>FLIGHT &nbsp; / &nbsp; 操作</small>
+        <div><span>移动</span><span><kbd>WASD</kbd> / <kbd>方向键</kbd></span></div>
+        <div><span>半速微调</span><kbd id="fine-key">按住 Shift</kbd></div>
+        <div><span>锁定齐射</span><kbd id="salvo-key">空格</kbd></div>
+        <div><span>暂停</span><kbd>P</kbd></div>
+        <p>也可按住左键拖动，松开齐射</p>
+        <div class="weapon"><span>主炮</span><b>自动开火</b></div>
+        <strong id="target-state">准星扫过目标锁定</strong>
+      </aside>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

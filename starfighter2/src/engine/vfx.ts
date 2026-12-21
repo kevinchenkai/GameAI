@@ -50,6 +50,7 @@ export function previewSettings(search: string) {
   const hints = q.get('lockHints') ?? 'both'
   const tier = ['low', 'medium', 'high'].indexOf(q.get('quality') ?? '')
   return {
+    shadows: !(q.get('perf') === '1' && q.get('shadows') === '0'),
     enabled: mode !== '0' && mode !== 'off',
     bare: mode === 'off',
     guide: q.get('guide') !== '0',

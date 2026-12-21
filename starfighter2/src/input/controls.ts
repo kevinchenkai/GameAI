@@ -1,10 +1,11 @@
-import { FIELD_H as HEIGHT, FIELD_W as WIDTH, DRAG_UNIT, type InputIntent } from '../contract'
+import { FIELD_H as HEIGHT, FIELD_W as WIDTH, DRAG_UNIT, type InputIntent, type Tuning } from '../contract'
 
 const directions = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS']
 
 export class Controls {
   private held = new Set<string>()
   private active: number | null = null
+  private firedDuringDrag = false
   private x = 0
   private y = 0
   private dx = 0
@@ -17,7 +18,16 @@ export class Controls {
     this.dx = this.dy = 0
   }
 
-  read(): InputIntent {
+  get precise() {
+    return this.held.has('ShiftLeft') || this.held.has('ShiftRight')
+  }
+
+  // Space takes over firing for this mouse drag only after a salvo actually launched.
+  confirmKeyVolley() {
+    if (this.active !== null) this.firedDuringDrag = true
+  }
+
+  read(tuning?: Pick<Tuning, 'keySpeed' | 'dragSensitivity'>): InputIntent {
     const isDown = (a: string, b: string) => Number(this.held.has(a) || this.held.has(b))
     const input = {
       dragDx: Math.round(this.dx * DRAG_UNIT),
@@ -26,6 +36,14 @@ export class Controls {
       axisY: (isDown('ArrowDown', 'KeyS') - isDown('ArrowUp', 'KeyW')) as -1 | 0 | 1,
       pointerDown: this.active !== null,
       fire: this.release,
+    }
+    // The replay axes are ternary. Encode half-speed steps in the existing fixed-point
+    // displacement fields, keeping actual pointer state and normal keyboard input intact.
+    if (this.precise && tuning && tuning.dragSensitivity > 0) {
+      const step = (tuning.keySpeed * DRAG_UNIT) / (2 * tuning.dragSensitivity)
+      input.dragDx += input.axisX * Math.round(step)
+      input.dragDy += input.axisY * Math.round(step)
+      input.axisX = input.axisY = 0
     }
     this.dx = this.dy = 0
     this.release = null
@@ -40,6 +58,7 @@ export class Controls {
       (e) => {
         if (!enabled() || this.active !== null || !e.isPrimary || e.button !== 0) return
         field.setPointerCapture(e.pointerId)
+        this.firedDuringDrag = false
         this.active = e.pointerId
         this.x = e.clientX
         this.y = e.clientY
@@ -61,7 +80,8 @@ export class Controls {
         if (e.pointerId !== this.active) return
         move(e)
         this.active = null
-        this.release = e.pointerType === 'mouse' ? 'mouse' : 'lift'
+        if (e.pointerType !== 'mouse') this.release = 'lift'
+        else if (!this.firedDuringDrag && this.release !== 'key') this.release = 'mouse'
       },
       options,
     )
@@ -76,7 +96,9 @@ export class Controls {
         if (!enabled() || e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLButtonElement) return
         if (e.code === 'Space' || directions.includes(e.code)) e.preventDefault()
         if (e.code === 'Space' && !e.repeat) this.release = 'key'
-        if (directions.includes(e.code)) this.held.add(e.code)
+        if (directions.includes(e.code) || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          this.held.add(e.code)
+        }
       },
       options,
     )

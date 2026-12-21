@@ -22,7 +22,11 @@ const presets = {
 } as const
 
 type Cue = keyof typeof presets
-export function cueFor(event: SimEvent, entities: readonly EntityView[] = []): Cue | undefined {
+export function cueFor(
+  event: SimEvent,
+  entities: readonly EntityView[] = [],
+  events: readonly SimEvent[] = [],
+): Cue | undefined {
   switch (event.t) {
     case 'spawn':
       return event.kind === 'shot' ? 'cannon' : undefined
@@ -31,6 +35,11 @@ export function cueFor(event: SimEvent, entities: readonly EntityView[] = []): C
     case 'kill':
       return event.kind === 'gunship' && event.by === 'lock' ? undefined : 'kill'
     case 'lockGained': {
+      // The snapshot is post-volley. A spent lock may no longer have a live target.
+      for (const e of events) {
+        if (e.t === 'damage' && e.by === 'lock' && e.tick === event.tick && e.id === event.target)
+          return e.hp <= 0 ? 'lockReady' : 'lockGained'
+      }
       const target = entities.find((e) => e.id === event.target)
       return target && canDestroy(target) ? 'lockReady' : 'lockGained'
     }
@@ -124,9 +133,11 @@ export class Effects {
   private duckUntil = 0
   private lastImpact = -3
   private lastSolid = -10
+  private tickEvents: readonly SimEvent[] = []
   private wash?: AudioBufferSourceNode
   private charging?: { id: number; source?: AudioBufferSourceNode }
   stop() {
+    this.tickEvents = []
     this.wash?.stop()
     this.wash = undefined
     this.charging = undefined
@@ -141,6 +152,7 @@ export class Effects {
     this.lastImpact = -3
   }
   beginTick(events: readonly SimEvent[], entities: readonly EntityView[] = [], air = true) {
+    this.tickEvents = events
     // Lock events can precede the warning transition within the same tick.
     for (const e of events) if (e.t === 'flakSolid') this.lastSolid = e.tick
     if (!this.v2 || this.status !== 'ready') return
@@ -190,10 +202,10 @@ export class Effects {
     this.changed()
   }
 
-  unlock(preview = false) {
+  unlock(intent: 'resume' | 'preview' | 'launch' = 'resume') {
     if (!this.enabled) return
     this.failed = false
-    if (preview) this.requestedMedia = true
+    if (intent === 'preview') this.requestedMedia = true
     if (this.requestedMedia) mediaRoute(true)
     try {
       if (!this.ctx || this.ctx.state === 'closed') {
@@ -213,7 +225,7 @@ export class Effects {
       this.master!.gain.value = 0.83
       if (ctx.state !== 'running') void ctx.resume().catch(() => this.changed())
       // Start inside the same gesture, even when resume() is still pending.
-      this.trigger(preview ? 'volley' : 'launch')
+      if (intent !== 'resume') this.trigger(intent === 'preview' ? 'volley' : 'launch')
     } catch {
       this.failed = true
       if (this.requestedMedia) mediaRoute(false)
@@ -227,7 +239,7 @@ export class Effects {
       this.trigger('shipBurst', 1, 1, burstDelay(event))
       return
     }
-    const cue = cueFor(event, entities)
+    const cue = cueFor(event, entities, this.tickEvents)
     if (!cue) return
     if (!this.enhanced) return this.trigger(cue)
     if (cue === 'cannon' && playerX !== undefined)
@@ -240,10 +252,13 @@ export class Effects {
     }
     if (event.t === 'lockGained') {
       const elapsed = event.tick - this.lastSolid
-      const wait = cue === 'lockReady' && elapsed >= 0 && elapsed <= 3 ? 2 : 0
-      const extend = this.v2 && cue === 'lockReady' && event.total < cap && entities.some(isCandidate)
+      // Spent locks have no remaining latch or extension to announce.
+      const spent = this.tickEvents.some((e) => e.t === 'volley' && e.tick === event.tick)
+      const wait = !spent && cue === 'lockReady' && elapsed >= 0 && elapsed <= 3 ? 2 : 0
+      const extend =
+        this.v2 && cue === 'lockReady' && event.total < cap && !spent && entities.some(isCandidate)
       this.trigger(extend ? 'extend' : cue, lockRate(event.total), 1, wait)
-      if (event.total === cap) this.trigger('latch')
+      if (!spent && event.total === cap) this.trigger('latch')
     } else if (event.t === 'volley') this.trigger(cue, 1, volleyGain(event.locks))
     else if (event.t === 'coreBreak') this.trigger(cue, 1, 1, BEAM_TICKS)
     else if (event.t === 'kill')

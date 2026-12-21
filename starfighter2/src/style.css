@@ -351,6 +351,22 @@ progress::-webkit-progress-value {
   width: 100%;
   text-align: center;
 }
+section button:disabled,
+#tools button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+#graphics-status {
+  position: absolute;
+  inset: 4px 4px auto;
+  padding: 8px;
+  border-radius: 6px;
+  text-align: center;
+  color: var(--mint);
+  background: #09172c;
+  font-size: 12px;
+  pointer-events: none;
+}
 #fps {
   position: absolute;
   top: 6px;
@@ -670,4 +686,74 @@ header:has(#sound[aria-pressed='false']) #music {
     font-size: 4.5cqw;
     min-height: 16cqw;
   }
+}
+
+/* Desktop controls live in the gutter. Never resize the playfield to make room. */
+#desktop-controls {
+  display: none;
+}
+@media (min-width: 960px) and (min-height: 520px) and (min-aspect-ratio: 5/4) {
+  main {
+    position: relative;
+  }
+  #desktop-controls {
+    display: block;
+    position: absolute;
+    left: calc(100% + clamp(24px, 4vw, 72px));
+    top: 50%;
+    transform: translateY(-50%);
+    width: 208px;
+    color: #aac4d9;
+    font-size: 13px;
+    pointer-events: none;
+  }
+  #desktop-controls small {
+    display: block;
+    color: var(--mint);
+    font-size: 11px;
+    border-bottom: 1px solid #355265;
+    padding-bottom: 13px;
+    margin-bottom: 10px;
+  }
+  #desktop-controls div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 37px;
+  }
+  #desktop-controls kbd {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid #355265;
+    border-bottom-width: 2px;
+    background: #102336;
+    color: #d8edff;
+    font: 600 12px/16px ui-monospace, monospace;
+    min-width: 30px;
+    text-align: center;
+  }
+  #desktop-controls p {
+    margin: 12px 0 21px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  #desktop-controls .weapon {
+    padding-top: 8px;
+    border-top: 1px solid #355265;
+  }
+  #target-state {
+    display: block;
+    margin-top: 4px;
+    color: #d8edff;
+  }
+  #desktop-controls[data-precise] #fine-key,
+  #desktop-controls:is([data-state='ready'], [data-state='full']) #salvo-key {
+    background: var(--mint);
+    border-color: var(--mint);
+    color: #042229;
+  }
+}
+main:has(#desktop-controls:not([hidden]):is([data-state='ready'], [data-state='full'])) #prompt {
+  color: var(--mint);
 }

@@ -2,11 +2,18 @@
 
 60 秒竖屏太空射击 Demo。拖动战机，主炮自动攻击飞行层敌机。用机头前方的准星扫过下层目标，移开后仍能保锁，抬指齐射。锁住炮舰供能器可以同时清掉它的弹幕。空心弹在上浮，转为实心后才会造成伤害。
 
-**M0 工程收尾**。面向 iPhone Safari、Android Chrome，也支持桌面鼠标、方向键或 WASD 移动，空格齐射，P 暂停，R 重开。当前构建包含 M0.5 模型与环境、战斗音乐、成绩面板和手机性能诊断。m0 保留模拟 0.2.0、接口 0.3.0。真机性能和五人首玩单独验收。
+**M0.6 稳定性与体验优化**。面向 iPhone Safari、Android Chrome，支持 Mac 和 PC 键鼠操作。当前构建包含 M0.5 模型与环境、战斗音乐、成绩面板和手机性能诊断。m0 保留模拟 0.2.0、接口 0.3.0。真机性能和五人首玩单独验收。
 
+- [M0.6 改动、同帧对照与阴影性能测试](docs/M0_6.md) · [联合复核分工](docs/M0_GEMINI_FOLLOWUP.md)
 - [收尾说明、真机复测和验证记录](docs/M0_FINAL.md) · [第十一轮复盘](docs/replay/ROUND_11.md) · [首玩记录表](docs/design/m0-playtest.md)
 - [结算界面](docs/tech/m0-result.png) · [五类模型](docs/tech/units-v1/lineup.png) · [环境对照](docs/tech/orbit/compare.png) · [解体对照](docs/tech/orbit/breakup.png)
 - [实战混音](docs/tech/audio/SF2-BWV847.mp4) · [60 秒音乐](src/assets/bwv847.mp3) · [公版乐谱与制作方法](docs/tech/BGM.md)
+
+## Mac 与 PC 操作
+
+主炮自动开火。用 **WASD 或方向键** 移动，按住 **Shift** 半速微调。瞄准炮台或供能器，看到“可击毁”或“可拆核清弹”后按一次 **空格** 齐射。提前发射也有效，但可能只打掉部分装甲。按住空格不会连发。
+
+鼠标可按住左键拖动，松开齐射。如果在这次拖动中已用空格打出齐射，松开左键不再补发。**P / Esc** 暂停或继续，**R** 重开。
 
 ## 本地启动
 
@@ -23,6 +30,7 @@ npm run dev
 | 参数 | 用途 |
 | --- | --- |
 | `?perf=1&baseline=1` | 机库资源就绪后停绘约 2.3 秒，测空场帧率。手动开局可跳过 |
+| `?perf=1&shadows=0` | 仅在性能诊断时关闭实时阴影。导出 `diagnostics.shadows` 和 `contextLosses` |
 | `?perf=1` | 暂停和结算显示性能，下载的回放包含本机性能摘要与关键帧窗口 |
 | `?guide=0&perf=1` | 首玩两局均关闭额外的保锁教学 |
 | `?replay=pressure&at=41` | 从 41 秒开始看压力回放。可换成 i1、i2、locker |

@@ -17,6 +17,8 @@ async function download(page: Page) {
       worldDpr: number
       hudDpr: number
       playback: boolean
+      shadows: boolean
+      contextLosses: number
       baseline?: { fps: number; count: number }
       musicSession: { starts: number; failures: number; resyncs: number }
       frames: ReturnType<FrameMeter['report']>
@@ -25,6 +27,49 @@ async function download(page: Page) {
   assert.equal(runReplay(data).ok, true, 'browser and Node disagree')
   return data
 }
+async function interruptGraphics(page: Page) {
+  const extension = await page.evaluateHandle(() => {
+    const gl = document.querySelector<HTMLCanvasElement>('#space')!.getContext('webgl2')!
+    const ext = gl.getExtension('WEBGL_lose_context')
+    if (!ext) throw Error('Cannot exercise context loss')
+    ext.loseContext()
+    return ext
+  })
+  await page.waitForSelector('main[data-screen=paused] #graphics-status')
+  const before = await download(page)
+  assert.equal(before.diagnostics?.contextLosses, 1)
+  assert(await page.locator('#continue').isDisabled())
+  await page.keyboard.press('p')
+  await page.keyboard.press('r')
+  assert.equal(await page.locator('#music').getAttribute('data-status'), 'idle')
+  await extension.evaluate((ext) => ext.restoreContext())
+  await extension.dispose()
+  await page.waitForSelector('main[data-screen=paused] #continue:enabled')
+  assert(await page.locator('#graphics-status').isHidden())
+  assert.deepEqual((await download(page)).final, before.final)
+  await page.locator('#continue').tap()
+  await page.waitForFunction(
+    (tick) => document.querySelector('progress')!.value * 3600 > tick + 5,
+    before.ticks,
+  )
+  await page.waitForSelector('#music[data-status=playing]')
+  // Check pixels in a frame callback while the live WebGL drawing buffer is available.
+  await page.waitForFunction(() => {
+    const gl = document.querySelector<HTMLCanvasElement>('#space')!.getContext('webgl2')!
+    const pixel = new Uint8Array(4)
+    gl.readPixels(
+      gl.drawingBufferWidth >> 1,
+      gl.drawingBufferHeight >> 1,
+      1,
+      1,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      pixel,
+    )
+    return pixel[3] > 0
+  })
+}
+
 async function check(base: string, engine: 'chrome' | 'webkit') {
   const browser =
     engine === 'chrome'
@@ -71,6 +116,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     assert(inputs.some((i) => i.axisX === -1))
     assert.equal(inputs.filter((i) => i.fire === 'mouse').length, 1)
     assert(first.diagnostics?.frames.all?.count)
+    assert.equal(first.diagnostics.shadows, true)
     assert(first.diagnostics.baseline && first.diagnostics.baseline.count > 10)
     assert(first.diagnostics.musicSession.starts >= 2)
     assert.equal(first.diagnostics.musicSession.failures, 0)
@@ -98,9 +144,28 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
       (ticks) => Number(document.querySelector('progress')?.value) * 3600 > ticks + 6,
       first.ticks,
     )
+    await page.setViewportSize({ width: 1280, height: 800 })
     await page.keyboard.press('r')
     await page.waitForFunction(() => Number(document.querySelector('progress')?.value) < 0.022)
-    await page.locator('#pause').click()
+    await page.locator('#desktop-controls').waitFor()
+    await page.keyboard.press('Space')
+    await page.waitForFunction(() => document.querySelector('#prompt')?.textContent?.includes('尚未锁定'))
+    await page.keyboard.down('d')
+    await page.keyboard.down('Shift')
+    await page.locator('#desktop-controls[data-precise]').waitFor()
+    // A high-refresh render may light Shift before the next simulation tick.
+    const fineStart = await page.locator('progress').evaluate((el: HTMLProgressElement) => el.value)
+    await page.waitForFunction(
+      (start) => document.querySelector('progress')!.value >= start + 6 / 3600,
+      fineStart,
+    )
+    await page.keyboard.up('d')
+    await page.keyboard.up('Shift')
+    await page.keyboard.press('p')
+    await page.locator('main[data-screen=paused]').waitFor()
+    const fine = runReplay(await download(page)).inputs
+    assert(fine.some((i) => i.dragDx > 0 && !i.pointerDown && i.axisX === 0))
+    assert.equal(fine.filter((i) => i.fire === 'key').length, 1)
     await page.locator('#home').click()
     await page.goto(base + '?replay=pressure&at=56&perf=1&baseline=1')
     await page.locator('main[data-screen=result]').waitFor()
@@ -156,8 +221,9 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     phone.on('request', (req) => {
       if (req.url().includes('.mp3')) phoneTracks.push(req.url())
     })
-    await phone.goto(base + '?quality=low&perf=1')
+    await phone.goto(base + '?quality=low&perf=1&shadows=0')
     await phone.waitForSelector('#space[data-units="blender"][data-world-dpr="2"]')
+    assert.equal(await phone.locator('#desktop-controls').getAttribute('hidden'), '')
     await phone.locator('#start').tap()
     await phone.waitForSelector('#music[data-status=playing]')
     await phone.locator('#sound').tap()
@@ -170,6 +236,8 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     const compact = await download(phone)
     assert.equal(compact.diagnostics?.worldDpr, 1.5)
     assert.equal(compact.diagnostics.hudDpr, 2)
+    assert.equal(compact.diagnostics.shadows, false)
+    assert.equal(compact.diagnostics.contextLosses, 0)
     assert.equal(
       Object.values(compact.diagnostics.frames.cadence).reduce((n, x) => n + x, 0),
       compact.diagnostics.frames.all?.count,
@@ -199,6 +267,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await phone.unroute('**/*.mp3')
     await phone.locator('#music').tap()
     await phone.waitForSelector('#music[data-status=playing]')
+    await interruptGraphics(phone)
     await phone.close()
     assert.deepEqual(errors, [])
     console.log(engine, 'production play, pause/resize, resume, restart, music and downloads OK')

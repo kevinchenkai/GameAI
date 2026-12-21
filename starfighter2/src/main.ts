@@ -2,6 +2,7 @@ import { previewSettings } from './engine/vfx'
 import './style.css'
 import { button, element, label } from './ui/dom'
 import { formatScore, showPanel } from './ui/panel'
+import { DesktopFeedback } from './ui/desktop'
 import { bindShowcase } from './ui/showcase'
 import { TICK_HZ, type LevelId, type Replay, type SimInit } from './contract'
 import { PROMPTS } from './sim'
@@ -36,8 +37,12 @@ const soundV2 = vfx.enabled && params.get('audio') !== '1'
 const air = params.get('air') !== '0'
 const sound = new Effects(updateSound, vfx.enabled, soundV2)
 const music = new BattleMusic()
-const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0
-const hint = touch ? '拖动准星锁住舰腹，抬指齐射' : '拖动或方向键瞄准，松开左键或按空格齐射'
+const touch =
+  matchMedia('(pointer: coarse)').matches ||
+  (navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches)
+const desktop = new DesktopFeedback()
+const deck = element('desktop-controls')
+const hint = touch ? '拖动准星锁住舰腹，抬指齐射' : 'WASD / 方向键移动 · 主炮自动开火 · 空格齐射'
 const progress = document.querySelector('progress')!
 const defaultInit: SimInit = { seed: 1, levelId: params.get('level') === 'gunship-01' ? 'gunship-01' : 'm0' }
 const scoreKey = 'sf2.best.' + defaultInit.levelId
@@ -56,6 +61,8 @@ let replayStart = 0
 let frameCount = 0,
   lastSample = 0
 let dirty = true
+let graphicsLost = false
+let contextLosses = 0
 let best = 0
 try {
   best = Number(localStorage.getItem(scoreKey)) || 0
@@ -98,7 +105,7 @@ function soundTip(message: string) {
 function setSound(on: boolean) {
   if (on) {
     sound.enabled = true
-    sound.unlock(true)
+    sound.unlock('preview')
     prefetchMusic()
     soundTip(sound.status === 'unavailable' ? '声音启动失败，点按重试' : '正在试听齐射音效')
   } else {
@@ -135,10 +142,18 @@ function updateHud() {
   if (screen === 'result') prompt = '本次飞行结束'
   else if (flight.watching) prompt = '回放中'
   else if (level === 'stub-gunship-01') prompt = '自动演示 · 舰腹锁定'
-  else if (overlay.teaching) prompt = '移开准星，锁定会保留'
-  else if (level === 'm0' && seconds >= 35) prompt = '剩余时间'
+  else if (overlay.teaching && (touch || p.lockTotal)) prompt = '移开准星，锁定会保留'
+  else if (level === 'm0' && seconds >= 35) prompt = touch ? '剩余时间' : '主炮自动开火 · 锁定后空格齐射'
   else if (s.prompt) prompt = PROMPTS[s.prompt][touch ? 'touch' : 'desktop']
   else if (level === 'm0' && seconds >= 20 && seconds < 25) prompt = '空心弹正在上浮，变实后躲避'
+  if (!deck.hidden) {
+    const cue = desktop.describe(s)
+    if (cue.prompt && (!overlay.teaching || cue.state !== 'ready')) prompt = cue.prompt
+    label('target-state', cue.status)
+    if (deck.dataset.state !== cue.state) deck.dataset.state = cue.state
+    if (deck.hasAttribute('data-precise') !== controls.precise)
+      deck.toggleAttribute('data-precise', controls.precise)
+  }
   label('prompt', prompt)
   label('time', ((s.levelLength - s.tick) / TICK_HZ).toFixed(1) + 's')
 }
@@ -169,6 +184,12 @@ function show(next: typeof screen, newRecord = false) {
   button('pause').disabled = next !== 'playing'
   element('error').hidden = true
   const demo = flight.sim.init.levelId === 'stub-gunship-01'
+  deck.hidden = touch || flight.watching || demo || next === 'result'
+  if (next === 'title') {
+    label('target-state', '瞄准叠锁，锁数越多倍率越高')
+    deck.dataset.state = 'idle'
+    deck.removeAttribute('data-precise')
+  }
   label(
     'level',
     flight.watching
@@ -193,11 +214,13 @@ function show(next: typeof screen, newRecord = false) {
 }
 
 function launch(levelId: LevelId = defaultInit.levelId, playback?: ReturnType<typeof verifyReplay>) {
+  desktop.reset()
   range.clear()
   overlay.reset()
   sound.resetTiming()
   music.reset()
   meter = new FrameMeter()
+  contextLosses = 0
   lastHull = -1
   lastReplay = playback?.replay
   replayStart = 0
@@ -227,7 +250,12 @@ function finish() {
 }
 function step() {
   if (screen !== 'playing') return
-  flight.step(controls.read())
+  const input = controls.read(flight.sim.tuning)
+  flight.step(input)
+  if (!deck.hidden) desktop.advance(flight.sim.snapshot, flight.events, input)
+  if (input.fire === 'key' && flight.events.some((e) => e.t === 'volley' && e.cause === 'key')) {
+    controls.confirmKeyVolley()
+  }
   if (measure) meter.observe(flight.events)
   range.advance(flight.sim.snapshot, flight.events)
   overlay.advance(flight.sim.snapshot, flight.events)
@@ -247,6 +275,10 @@ function step() {
 }
 
 function frame(now: number) {
+  if (graphicsLost) {
+    requestAnimationFrame(frame)
+    return
+  }
   if (sampling && baseline) {
     if (!document.hidden) baseline.sample(now)
     if (baseline.result) {
@@ -270,7 +302,7 @@ function frame(now: number) {
     if (screen !== 'title') {
       const resultTail =
         screen === 'result' ? Math.max(0, Math.floor(((now - endAt) * TICK_HZ) / 1000)) : undefined
-      overlay.draw(snapshot, tuning, a, debug, layered, resultTail)
+      overlay.draw(snapshot, tuning, a, debug, layered, resultTail, flight.sim.init.mode?.volley === 'auto')
       updateHud()
     }
     const hidden = !debug || screen !== 'playing'
@@ -299,6 +331,7 @@ function error(message: string) {
   element('error').hidden = false
 }
 function playData(data: unknown, startSeconds = 0) {
+  if (graphicsLost) return
   const checked = verifyReplay(data)
   launch(checked.replay.init.levelId, checked)
   if (Number.isFinite(startSeconds) && startSeconds > 0) {
@@ -321,6 +354,8 @@ function download() {
           worldDpr: Number(canvas.dataset.worldDpr),
           hudDpr: Math.min(2, devicePixelRatio),
           depth: layered,
+          shadows: vfx.shadows,
+          contextLosses,
           vfx: vfx.bare ? 'off' : vfx.enabled ? 'v3' : 'legacy',
           guide: vfx.enabled && vfx.guide,
           audio: sound.status,
@@ -358,18 +393,19 @@ controls.bind(
 )
 on('start', () => {
   launch()
-  sound.unlock()
+  sound.unlock('launch')
 })
 on('demo', () => {
   launch('stub-gunship-01')
-  sound.unlock()
+  sound.unlock('launch')
 })
 on('pause', pause)
 on('continue', () => {
+  const restart = screen === 'result' && !lastReplay
   if (screen === 'paused') show('playing')
   else if (lastReplay) playData(lastReplay, replayStart)
   else launch()
-  sound.unlock()
+  sound.unlock(restart ? 'launch' : 'resume')
 })
 on('home', () => {
   launch()
@@ -421,6 +457,23 @@ file.onchange = async () => {
     error('无法校验回放，请选择完整的 SF2 JSON 文件')
   }
 }
+// Three.js restores its GPU objects. Keep the clock stopped until the player resumes.
+function setGraphicsLost(lost: boolean) {
+  graphicsLost = lost
+  if (lost) {
+    contextLosses++
+    pause()
+    if (sampling) baseline?.interrupt()
+  }
+  for (const id of ['start', 'continue', 'demo', 'load']) button(id).disabled = lost
+  element('graphics-status').hidden = !lost
+  dirty = true
+}
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault()
+  setGraphicsLost(true)
+})
+canvas.addEventListener('webglcontextrestored', () => setGraphicsLost(false))
 window.addEventListener('blur', pause)
 window.addEventListener('pagehide', pause)
 document.addEventListener('visibilitychange', () => {
@@ -437,7 +490,7 @@ window.addEventListener('resize', () => {
   dirty = true
 })
 window.addEventListener('keydown', (e) => {
-  if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
+  if (graphicsLost || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (screen === 'paused') {
       sound.unlock()
@@ -445,7 +498,7 @@ window.addEventListener('keydown', (e) => {
     } else pause()
   } else if (e.code === 'KeyR') {
     launch()
-    sound.unlock()
+    sound.unlock('launch')
   } else if (e.code === 'KeyV') {
     layered = !layered
     changeDepth()
@@ -511,6 +564,7 @@ if (import.meta.env.DEV) {
         flight.seek(lastReplay ?? flight.export(), tick, true)
         meter = new FrameMeter()
         lastReplay = undefined
+        desktop.reset()
         range.clear()
         overlay.reset()
         sound.resetTiming()

@@ -90,7 +90,7 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
     scratch = new Object3D(),
     tint = new Color(),
     forward = new Vector3()
-  const batches = {} as Record<UnitKind, InstancedMesh>
+  const batches = {} as Record<UnitKind, InstancedMesh<BufferGeometry, MeshStandardMaterial>>
   for (const kind of unitKinds) {
     const surface =
       kind === 'mine'
@@ -100,7 +100,10 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
           : kind === 'core'
             ? alloy(0.25, 0.13)
             : material
-    const mesh = new InstancedMesh(kind === 'turret' ? turret : library[kind], surface, 16)
+    batches[kind] = makeBatch(kind, surface, 16)
+  }
+  function makeBatch(kind: UnitKind, surface: MeshStandardMaterial, capacity: number) {
+    const mesh = new InstancedMesh(kind === 'turret' ? turret : library[kind], surface, capacity)
     mesh.name = kind
     mesh.frustumCulled = false
     mesh.instanceMatrix.setUsage(DynamicDrawUsage)
@@ -108,7 +111,7 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
     mesh.instanceColor!.setUsage(DynamicDrawUsage)
     mesh.count = 0
     root.add(mesh)
-    batches[kind] = mesh
+    return mesh
   }
   function preview(kind: UnitKind) {
     const group = new Group()
@@ -118,9 +121,18 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
   function begin() {
     for (const kind of unitKinds) batches[kind].count = 0
   }
-  function append(mesh: InstancedMesh, level: number) {
-    if (import.meta.env.DEV && mesh.count >= mesh.instanceMatrix.count)
-      throw new RangeError('Unit batch capacity exceeded: ' + mesh.name)
+  function append(kind: UnitKind, level: number) {
+    let mesh = batches[kind]
+    if (mesh.count >= mesh.instanceMatrix.count) {
+      // WebGL buffers cannot be resized in place. Preserve the slots already filled this frame.
+      const old = mesh
+      mesh = batches[kind] = makeBatch(kind, old.material, old.count * 2)
+      mesh.instanceMatrix.array.set(old.instanceMatrix.array)
+      mesh.instanceColor!.array.set(old.instanceColor!.array)
+      mesh.count = old.count
+      root.remove(old)
+      old.dispose()
+    }
     const i = mesh.count++
     scratch.updateMatrix()
     mesh.setMatrixAt(i, scratch.matrix)
@@ -155,7 +167,7 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
     }
     const damage = 0.72 + (0.28 * e.hp) / e.hpMax
     const active = kind === 'core' && !e.targetable ? 0.22 : 1
-    append(batches[kind], active * (damage + Math.min(e.hitFlash, 4) * 0.33))
+    append(kind, active * (damage + Math.min(e.hitFlash, 4) * 0.33))
   }
   function finish() {
     for (const kind of unitKinds) {

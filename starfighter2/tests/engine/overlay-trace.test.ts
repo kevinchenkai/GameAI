@@ -51,7 +51,10 @@ const fixtures = [
 it.each(fixtures)('V1/V8 checks every tick of $name', ({ name, replay }) => {
   const r = replay()
   const marks = new Set<string>()
-  const overlay = createOverlay(headless(), (signal, id) => marks.add(signal + id))
+  // Mac 01 t3547 still has the fading beam from t3530 on the same turret.
+  const overlay = createOverlay(headless(), (signal, id, volleyTick) =>
+    marks.add(signal + id + (volleyTick === undefined ? '' : '@' + volleyTick)),
+  )
   const sim = createSim(r.init)
   const events: SimEvent[] = []
   const pending = new Map<number, { start: number; core: boolean }>()
@@ -87,8 +90,9 @@ it.each(fixtures)('V1/V8 checks every tick of $name', ({ name, replay }) => {
     }
     for (const [id, p] of pending) {
       const arrived = s.tick === p.start + 2
-      check(marks.has('held' + id) === !arrived, 'held ' + id)
-      check(marks.has('arrived' + id) === arrived, 'arrival ' + id)
+      const beam = id + '@' + p.start
+      check(marks.has('held' + beam) === !arrived, 'held ' + beam)
+      check(marks.has('arrived' + beam) === arrived, 'arrival ' + beam)
       check(marks.has((p.core ? 'fracture' : 'burst') + id) === arrived, 'break ' + id)
       if (arrived) pending.delete(id)
     }
@@ -190,4 +194,74 @@ it('omits live lock marks on the result screen without changing the held locks',
     expect(marks).not.toContain('ready')
     expect(s.player.lockTotal).toBe(2)
   }
+})
+
+it('keeps the cancel, arrival and danger ticks exact at fractional display samples', () => {
+  const replay = load(seventh)
+  const inputs = decodeInputs(replay.inputs)
+  const marks = new Set<string>()
+  const overlay = createOverlay(headless(), (signal, id) => marks.add(signal + id))
+  const events: SimEvent[] = []
+  for (const [start, end] of [
+    [748, 751],
+    [2251, 2254],
+    [2842, 2845],
+  ]) {
+    const { sim } = jumpTo(replay, start - 1)
+    sim.drainEvents(events)
+    overlay.reset()
+    let core = -1
+    for (let tick = start; tick <= end; tick++) {
+      sim.step(inputs[tick - 1])
+      events.length = 0
+      sim.drainEvents(events)
+      for (const e of events) if (e.t === 'coreBreak') core = e.core
+      overlay.advance(sim.snapshot, events)
+      for (const alpha of [0, 0.5, 0.99]) {
+        marks.clear()
+        overlay.draw(sim.snapshot, sim.tuning, alpha, false, true)
+        if (tick === 748 || tick === 2251) expect(core).toBeGreaterThan(0)
+        if (tick === 2251) expect(marks.has('crystal0')).toBe(true)
+        if (core >= 0 && tick <= start + 2) {
+          expect(marks.has('held' + core)).toBe(tick < start + 2)
+          expect(marks.has('arrived' + core)).toBe(tick === start + 2)
+          expect(marks.has('fracture' + core)).toBe(tick === start + 2)
+        }
+        for (const e of sim.snapshot.entities) {
+          if (e.kind !== 'flak') continue
+          expect(marks.has('solid' + e.id)).toBe(e.harmful)
+          expect(marks.has('warning' + e.id)).toBe(!e.harmful)
+        }
+      }
+    }
+  }
+})
+
+it('keeps the observed legacy ring duration across new locks unless the deadline changes', () => {
+  const canvas = headless()
+  const ctx = canvas.getContext('2d')!
+  let fraction = -1
+  const sim = createSim({ levelId: 'm0', seed: 1 })
+  const s = sim.snapshot
+  const overlay = createOverlay(canvas, undefined, previewSettings('?vfx=0'))
+  ctx.arc = (_x, _y, radius, start, end) => {
+    if (radius === s.player.reticle.r - 5) fraction = (end - start) / (2 * Math.PI)
+  }
+  function sample(tick: number, remaining: number, locks: number) {
+    const snapshot = { ...s, tick, player: { ...s.player, autoFireIn: remaining, lockTotal: locks } }
+    overlay.advance(snapshot, [])
+    fraction = -1
+    overlay.draw(snapshot, sim.tuning, 1, false, true)
+    return fraction
+  }
+  sample(100, -1, 0)
+  expect(sample(101, 150, 1)).toBeCloseTo(1)
+  expect(sample(176, 75, 1)).toBeCloseTo(0.5)
+  expect(sample(177, 48, 4)).toBeCloseTo(1)
+  expect(sample(201, 24, 4)).toBeCloseTo(0.5)
+  sample(225, -1, 0)
+  expect(sample(226, 36, 1)).toBeCloseTo(1)
+  expect(sample(244, 18, 2)).toBeCloseTo(0.5)
+  overlay.reset()
+  expect(sample(300, 75, 1)).toBeCloseTo(0.5)
 })

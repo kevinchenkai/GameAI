@@ -14,12 +14,14 @@ export type HintBox = {
 }
 export function lockHints(settings: VfxSettings) {
   let box: HintBox | undefined
+  let offsetY = 0
   let side = 0,
     changed = -12,
     taught = -1,
     teaching = false,
     guide = -1
   function advance(s: SimSnapshot) {
+    const previous = box
     box = undefined
     guide = -1
     const p = s.player,
@@ -58,37 +60,76 @@ export function lockHints(settings: VfxSettings) {
     // The salvo only fills the reserved second line. Keep the same side for at least 12 ticks.
     const width = 96,
       height = settings.clearHint && (p.lockTotal >= 3 || count) ? 40 : 21
+    const ship = s.entities.find((e) => e.kind === 'gunship')
+    const traffic = s.entities.some((e) => (e.kind === 'drone' || e.kind === 'dart') && e.harmful)
     const preferred = side || (x < W / 2 ? 1 : -1)
+    // The hull is a soft exclusion. Keep a safe fallback if both sides are crowded.
+    let fallback: HintBox | undefined
+    let fallbackSide = 0,
+      fallbackCost = Infinity
     for (const sign of [preferred, -preferred]) {
       if (side && sign !== side && s.tick - changed < 12) continue
       const left = sign > 0 ? x + 78 : x - 78 - width
       if (left < 3 || left + width > W - 3) continue
-      for (const offset of [-82, -128, -36, 12, 58, -174, 104]) {
+      const nearHull = ship && Math.abs(ship.x - left - width / 2) < width / 2 + 75
+      const offsets =
+        nearHull && Math.abs(ship.y - y) < 155
+          ? [Math.min(104, ship.y + 120 - y), 104, 58, 12, -82, -128, -36, -174]
+          : traffic
+            ? [58, 104, 12, -36, -82, -128, -174]
+            : [-82, -128, -36, 12, 58, -174, 104]
+      // Retain a safe position even after the hull has moved away.
+      if (previous && sign === side) offsets.unshift(offsetY, offsetY + 6, offsetY - 6)
+      for (const offset of offsets) {
         const top = Math.round(y + offset)
         if (top < 4 || top + height > H - 4) continue
+        let contact = false
         const blocked = s.entities.some((e) => {
           const pad =
-            e.kind === 'core'
-              ? 37
-              : e.targetable
-                ? 31
-                : e.kind === 'flak' || (e.kind === 'bullet' && e.harmful)
-                  ? e.radius + 9
-                  : 0
+            (e.kind === 'drone' || e.kind === 'dart') && e.harmful
+              ? CATALOG.kinds[e.kind].visualSize / 2 + 1
+              : e.kind === 'core'
+                ? 37
+                : e.targetable
+                  ? 31
+                  : e.kind === 'flak' || (e.kind === 'bullet' && e.harmful)
+                    ? e.radius + 9
+                    : 0
           if (!pad) return false
           // Include interpolated positions between the previous and current snapshot.
           const dx = Math.max(left - Math.max(e.x, e.px), Math.min(e.x, e.px) - left - width, 0)
           const dy = Math.max(top - Math.max(e.y, e.py), Math.min(e.y, e.py) - top - height, 0)
-          return dx * dx + dy * dy < pad * pad
+          if (dx * dx + dy * dy >= pad * pad) return false
+          if (e.kind !== 'drone' && e.kind !== 'dart') return true
+          contact = true
+          return false
         })
         if (blocked) continue
+        // Prefer clipping the decorative hull edge to covering a contact enemy.
+        const clipsHull = nearHull && Math.abs(ship.y - top - height / 2) < height / 2 + 56
+        const cost = (clipsHull ? 1 : 0) + (contact ? 2 : 0)
+        if (cost) {
+          if (cost < fallbackCost) {
+            fallbackCost = cost
+            fallback = { x: Math.round(left), y: top, width, height, gain, count, full }
+            fallbackSide = sign
+          }
+          continue
+        }
         if (side !== sign) {
           changed = s.tick
           side = sign
         }
+        offsetY = top - Math.round(y)
         box = { x: Math.round(left), y: top, width, height, gain, count, full }
         return
       }
+    }
+    if (fallback) {
+      if (side !== fallbackSide) changed = s.tick
+      side = fallbackSide
+      offsetY = fallback.y - Math.round(y)
+      box = fallback
     }
   }
   return {

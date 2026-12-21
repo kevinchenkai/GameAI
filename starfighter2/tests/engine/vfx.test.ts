@@ -52,6 +52,7 @@ function mixer(v2 = false) {
     when: number
     offset: number
     loop?: boolean
+    buffer?: { length: number }
     playbackRate: { value: number }
     stop: ReturnType<typeof vi.fn>
     gain: ReturnType<typeof channel>
@@ -74,7 +75,7 @@ function mixer(v2 = false) {
         return { gain: channel(), connect: vi.fn(), disconnect: vi.fn() }
       }
       createBuffer(_: number, n: number) {
-        return { getChannelData: () => new Float32Array(n) }
+        return { length: n, getChannelData: () => new Float32Array(n) }
       }
       createBufferSource() {
         const source = {
@@ -97,7 +98,7 @@ function mixer(v2 = false) {
     },
   )
   const audio = new Effects(() => {}, true, v2)
-  audio.unlock()
+  audio.unlock('launch')
   return { audio, voices }
 }
 it('raises the pitch of successive lock transients and adds the latch only at the configured cap', () => {
@@ -212,4 +213,23 @@ it('keeps the extra noise buffers bounded at phone sample rates', () => {
       expect(samples.some((x) => Math.abs(x) > 0.01)).toBe(true)
       if (name === 'shipBurst') expect(samples.length).toBeCloseTo(1.15 * rate)
     }
+})
+
+it('immediately uses the ready tone for a consumed lock even when another candidate is nearby', () => {
+  const { audio, voices } = mixer(true)
+  const gain = { ...at, t: 'lockGained' as const, target: 5, targetLocks: 1, total: 1 }
+  const another = { id: 6, x: 2, y: 23, targetable: true, hp: 1, locks: 0 } as EntityView
+  audio.beginTick(
+    [
+      gain,
+      { ...at, t: 'volley', locks: 1, cause: 'lift', hits: [] },
+      { ...at, t: 'damage', by: 'lock', amount: 1, hp: 0 },
+      { ...at, t: 'flakSolid' },
+    ],
+    [another],
+    false,
+  )
+  audio.play(gain, [another])
+  expect(voices[1].when).toBe(0) // Web Audio start(0) plays immediately.
+  expect(voices[1].buffer?.length).toBe(3000)
 })

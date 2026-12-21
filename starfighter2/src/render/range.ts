@@ -28,7 +28,7 @@ import type { ModelView } from '../ui/showcase'
 import type { EntityKind, EntityView, SimSnapshot, Tuning } from '../contract'
 import { CATALOG } from '../sim'
 import { createOrbit } from './orbit'
-import { DEPTH, FieldProjection, WIDTH, HEIGHT } from './projection'
+import { CameraPan, DEPTH, FieldProjection, WIDTH, HEIGHT } from './projection'
 
 function model(kind: EntityKind) {
   if (kind === 'gunship') return gunship()
@@ -74,7 +74,7 @@ export function entityDepth(e: Pick<EntityView, 'band' | 'trans' | 'transKind'>,
 
 export function createRange(canvas: HTMLCanvasElement, settings = previewSettings(location.search)) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = settings.shadows
   renderer.shadowMap.type = PCFShadowMap
   const projection = new FieldProjection()
   const scene = new Scene()
@@ -194,7 +194,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   const axis = new Vector3(0, 1, 0)
   const delta = new Vector3()
   const point = new Vector3()
-  let pan = 0
+  const steering = new CameraPan()
   const templates = new Map<EntityKind, Group>()
   function make(kind: EntityKind) {
     if (fleet && isUnit(kind)) return fleet.preview(kind)
@@ -220,16 +220,13 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   function clear() {
     adoptModel()
     fx?.clear()
-    pan = 0
+    steering.reset()
     if (exhibit) scene.remove(exhibit)
     exhibit = undefined
     for (const obj of active.values()) scene.remove(obj)
     for (const obj of struts.values()) scene.remove(obj)
     struts.clear()
     active.clear()
-  }
-  function steer(playerX: number) {
-    pan += ((240 - playerX) * 0.32 - pan) * 0.093
   }
   function projectedCore() {
     const anchor = player.getObjectByName('Core') ?? player
@@ -249,8 +246,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
       compact = low
       resize()
     }
-    if (showcase) pan += (40 * Math.sin(preview * 0.012) - pan) * 0.093
-    else steer(lerp(p.px, p.x, a))
+    const pan = showcase ? 40 * Math.sin(preview * 0.012) : steering.sample(a)
     projection.setView(layered, pan)
     const unit = projection.unit
     orbit(offset, pan, layered, showcase)
@@ -414,10 +410,10 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   return {
     draw,
     clear,
-    steer,
     projectedCore,
     ready,
     advance(s: SimSnapshot, events: readonly import('../contract').SimEvent[]) {
+      steering.advance(s.player.x)
       fx?.step(s, events, active)
     },
     inspection: {

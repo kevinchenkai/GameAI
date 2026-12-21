@@ -123,15 +123,38 @@ test('the combat turret including the actual support fits the 800 triangle budge
   expect(merged).toBe(library.turret.index!.count / 3 + fleet.supportTriangles)
 })
 
-test('an overfull development batch fails before silently skipping a unit', () => {
+test('grows on the 17th and 33rd drone without losing poses, tints or sharing new buffers', () => {
   const fleet = unitFleet(library),
     view = new FieldProjection()
-  const e = entity('drone', 200, 400)
-  const point = view.place(new Vector3(), e.x, e.y, DEPTH.plane)
-  const append = () => fleet.place(e, 'drone', point, view, 10, true)
-  for (let i = 0; i < fleet.batches.drone.instanceMatrix.count; i++) append()
-  expect(append).toThrow(/capacity exceeded: drone/)
-  expect(fleet.batches.drone.count).toBe(fleet.batches.drone.instanceMatrix.count)
+  const original = fleet.batches.drone
+  const other = fleet.batches.dart
+  const expected = []
+  for (let i = 0; i < 33; i++) {
+    const e = entity('drone', 100 + i * 5, 400)
+    if (i === 15) e.hitFlash = 4
+    const point = view.place(new Vector3(), e.x, e.y, DEPTH.plane)
+    expected.push(point)
+    fleet.place(e, 'drone', point, view, 10, true)
+    expect(fleet.batches.drone.instanceMatrix.count).toBe(i < 16 ? 16 : i < 32 ? 32 : 64)
+  }
+  fleet.finish()
+  const mesh = fleet.batches.drone
+  expect(mesh.count).toBe(33)
+  expect(fleet.root.children).toHaveLength(unitKinds.length)
+  expect(original.parent).toBeNull()
+  expect(mesh.material).toBe(original.material)
+  expect(fleet.batches.dart).toBe(other)
+  for (const [i, position] of expected.entries()) {
+    const matrix = new Matrix4(),
+      color = new Color()
+    mesh.getMatrixAt(i, matrix)
+    mesh.getColorAt(i, color)
+    expect(new Vector3().setFromMatrixPosition(matrix).distanceTo(position)).toBeLessThan(0.001)
+    expect(color.r).toBeCloseTo(i === 15 ? 2.32 : 1)
+  }
+  fleet.begin()
+  fleet.finish()
+  expect(mesh.visible).toBe(false)
 })
 
 test('checkpoint reports preserve a nearby slow frame when rendering skips a tick and exclude pauses', () => {
