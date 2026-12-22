@@ -1,0 +1,770 @@
+references/eat-everything/receiver/catalog.js
+  s_31bd207138cf92::t_9d32306246008a 1-43
+references/mengto-game-skills/character-rig/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-37
+references/nightglass-afterstrike/source/iii/fx/glsl/jet.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-29
+references/nightglass-afterstrike/source/iii/fx/glsl/lake.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-77
+references/eat-everything/tests/bites.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-91
+references/threejs-game-skills/skills/threejs-debug-profiler/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/nightglass-afterstrike/source/collection.css
+  s_31bd207138cf92::t_d7a31a3decd95e 1-76
+references/eat-everything/docs/prompts.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-35
+references/nightglass-afterstrike/source/fx/glsl/whorl.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-7
+references/nightglass-afterstrike/source/iii/fx/grain.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-46
+references/nightglass-afterstrike/source/fx/glsl/thread.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-17
+references/threejs-game-skills/skills/threejs-3d-generator/references/threejs-integration.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-125
+references/threejs-game-skills/skills/threejs-image-generator/scripts/generate_image.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-405
+references/eat-everything/tests/sound.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-85
+references/mengto-game-skills/optimize-threejs-games/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-26
+references/nightglass-afterstrike/source/fx/glsl/stream.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-17
+references/nightglass-afterstrike/source/fx/glsl/lobes.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-13
+references/threejs-game-skills/skills/threejs-game-director/references/evidence-manifest.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-55
+references/eat-everything/src/mesh.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-157
+references/nightglass-afterstrike/source/fx/emitter.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-108
+references/threejs-game-skills/README.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-290
+references/nightglass-afterstrike/source/fx/glsl/whorl.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-14
+references/nightglass-afterstrike/source/fx/player.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-169
+references/nightglass-afterstrike/source/stage/glsl/masonry.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-33
+references/nightglass-afterstrike/source/stage/glsl/grade.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-26
+references/mengto-game-skills/build-mobile-threejs-games/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-20
+references/mengto-game-skills/game-bosses/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-40
+references/nightglass-afterstrike/source/fx/glsl/needle.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-5
+references/threejs-game-skills/skills/threejs-game-director/references/workflow-evaluations.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-24
+references/nightglass-afterstrike/source/fx/thorn.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-210
+references/nightglass-afterstrike/source/fx/glsl/gate.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-18
+references/mengto-game-skills/build-game-camera-controls/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/.gitignore
+  s_31bd207138cf92::t_d7a31a3decd95e 1-6
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/assets/vfx-kit/VfxGeometry.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-554
+references/eat-everything/tests/share.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-28
+references/nightglass-afterstrike/source/stage/glsl/floor.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-7
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/entities/Player.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-88
+references/threejs-game-skills/skills/threejs-gameplay-systems/references/game-feel.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-323
+references/threejs-game-skills/skills/threejs-gameplay-systems/references/genre-design.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-48
+references/eat-everything/src/terrain.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-296
+references/nightglass-afterstrike/source/fx/glsl/crane.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-32
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/eat-everything/src/building-bite.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-60
+references/nightglass-afterstrike/source/iii/fx/glsl/pond.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-31
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/systems/CollisionSystem.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-23
+references/nightglass-afterstrike/source/iii/fx/glsl/scar.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-25
+references/nightglass-afterstrike/source/iii/fx/razor.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-369
+references/nightglass-afterstrike/source/viewer.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-508
+references/mengto-game-skills/game-vfx/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/nightglass-afterstrike/source/fx/glsl/lobes.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-10
+references/nightglass-afterstrike/source/fx/glsl/conduit.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-69
+references/nightglass-afterstrike/source/iii/fx/glsl/lake.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-10
+references/mengto-game-skills/video-to-animations/scripts/hook.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-52
+references/README.md
+  s_31bd207138cf92::t_9d32306246008a 1-9,11,13-33,36-44,47,49,56-64
+  s_31bd207138cf92::t_ae2d0c2ee516c7 10,12,34-35,45-46,48,50-55,65
+references/eat-everything/src/expansion-terrain.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-192
+references/nightglass-afterstrike/source/iii/fx/particles.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-235
+references/threejs-game-skills/skills/threejs-3d-generator/scripts/threejs_3d_asset.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-1698
+references/mengto-game-skills/aaa-realism-persistence/references/review.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-59
+references/nightglass-afterstrike/source/iii/stage/blocks.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-164
+references/threejs-game-skills/skills/threejs-game-ui-designer/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-36
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/judge-set.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-18
+references/nightglass-afterstrike/README.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-99
+references/nightglass-afterstrike/source/iii/stage/glsl/bloom.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-12
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/references/vfx-geometry-and-motion.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-85
+references/eat-everything/src/christmas-models.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-149
+references/nightglass-afterstrike/source/fx/glsl/vine.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-29
+references/threejs-game-skills/skills/threejs-qa-release/references/visual-test-harness.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-63
+references/nightglass-afterstrike/source/fx/glsl/wind.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-18
+references/nightglass-afterstrike/source/fx/glsl/basalt.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-31
+references/nightglass-afterstrike/source/iii/fx/audio.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-194
+references/nightglass-afterstrike/source/iii/fx/glsl/thread.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-20
+references/nightglass-afterstrike/source/iii/fx/sickle.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-343
+references/eat-everything/tests/west.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-84
+references/eat-everything/src/title.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-63
+references/eat-everything/src/hazard-models.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-171
+references/threejs-game-skills/skills/threejs-image-generator/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-130
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/tests/visual.spec.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-94
+references/mengto-game-skills/game-vfx/references/video.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-52
+references/nightglass-afterstrike/source/iii/viewer.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-493
+references/nightglass-afterstrike/source/iii/fx/afterbell.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-319
+references/nightglass-afterstrike/source/fx/glsl/splash.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-19
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/utils/dispose.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-29
+references/eat-everything/src/west-models.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-197
+references/eat-everything/tests/progress.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-173
+references/nightglass-afterstrike/source/iii/stage/glsl/resolve.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-5
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/scripts/inspect-threejs-canvas.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-601
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/assets/vfx-kit/ImpactPostPass.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-298
+references/threejs-game-skills/skills/threejs-debug-profiler/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-28
+references/nightglass-afterstrike/source/fx/synth.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-438
+references/nightglass-afterstrike/source/iii/fx/math.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-66
+references/threejs-game-skills/skills/threejs-image-generator/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/nightglass-afterstrike/source/fx/glsl/gate.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-37
+references/mengto-game-skills/game-bosses/scripts/encounter.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-132
+references/nightglass-afterstrike/source/iii/fx/glsl/fin.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-33
+references/nightglass-afterstrike/source/iii/stage/glsl/island.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-14
+references/nightglass-afterstrike/source/fx/glsl/plume.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-7
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/game/Game.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-349
+references/nightglass-afterstrike/source/fx/glsl/thorn.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-20
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/merge.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-16
+references/eat-everything/LICENSE
+  s_31bd207138cf92::t_d7a31a3decd95e 1-21
+references/nightglass-afterstrike/source/fx/glsl/breaker.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-19
+references/nightglass-afterstrike/source/fx/glsl/forge.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-19
+references/mengto-game-skills/game-vfx/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-46
+references/nightglass-afterstrike/source/iii/fx/seam.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-36
+references/mengto-game-skills/game-dev-combat-skill-polish/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-78
+references/threejs-game-skills/skills/threejs-3d-generator/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/nightglass-afterstrike/source/iii/fx/slip.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-333
+references/eat-everything/package.json
+  s_31bd207138cf92::t_d7a31a3decd95e 1-22
+references/nightglass-afterstrike/source/iii/fx/glsl/dust.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-29
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/utils/random.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-15
+references/mengto-game-skills/video-to-animations/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/eat-everything/src/game.css
+  s_31bd207138cf92::t_d7a31a3decd95e 1-1740
+references/nightglass-afterstrike/source/iii/stage/glsl/horizon.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-58
+references/nightglass-afterstrike/source/iii/fx/glsl/jet.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-32
+references/mengto-game-skills/game-vfx/references/surfaces.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-49
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/vite-env.d.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-44
+references/threejs-game-skills/skills/threejs-aaa-graphics-builder/references/visual-scorecard.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-64
+references/mengto-game-skills/build-game-audio-feedback/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-20
+references/eat-everything/tests/timer.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-91
+references/nightglass-afterstrike/source/fx/glsl/crater.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-24
+references/threejs-game-skills/skills/threejs-game-director/scripts/probe_asset_credentials.sh
+  s_31bd207138cf92::t_d7a31a3decd95e 1-30
+references/nightglass-afterstrike/source/fx/glsl/sparkle.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-11
+references/eat-everything/src/creature.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-345
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/index.html
+  s_31bd207138cf92::t_d7a31a3decd95e 1-33
+references/nightglass-afterstrike/source/fx/index.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-27
+.gitmodules
+  s_31bd207138cf92::t_ae2d0c2ee516c7 1-8
+references/eat-everything/src/coast.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-194
+references/threejs-game-skills/skills/threejs-gameplay-systems/references/physics-engine-selection.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-106
+references/mengto-game-skills/build-mobile-threejs-games/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/eat-everything/src/west-terrain.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-114
+references/eat-everything/src/adventure.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-371
+references/nightglass-afterstrike/source/iii/fx/synth.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-643
+references/mengto-game-skills/aaa-realism-persistence/references/world.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-43
+references/nightglass-afterstrike/source/fx/glsl/mantle.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-10
+references/eat-everything/build.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-88
+references/nightglass-afterstrike/source/iii/fx/glsl/mesh.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-23
+references/eat-everything/src/progress.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-143
+references/mengto-game-skills/video-to-animations/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-45
+references/nightglass-afterstrike/source/fx/glsl/crane.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-15
+references/threejs-game-skills/skills/threejs-game-director/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/threejs-game-skills/skills/threejs-aaa-graphics-builder/references/authoring-recipes.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-172
+references/nightglass-afterstrike/source/stage/glsl/bloom.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-18
+references/nightglass-afterstrike/package.json
+  s_31bd207138cf92::t_d7a31a3decd95e 1-45
+references/nightglass-afterstrike/source/fx/catalog.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-70
+references/nightglass-afterstrike/source/fx/core.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-141
+references/nightglass-afterstrike/source/iii/fx/glsl/flare.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-14
+references/mengto-game-skills/aaa-realism-persistence/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/mengto-game-skills/game-vfx/scripts/audit.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-74
+references/threejs-game-skills/skills/threejs-3d-generator/references/image-generator-workflows.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-38
+references/eat-everything/docs/playing.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-62
+references/nightglass-afterstrike/source/fx/glsl/rift.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-23
+references/nightglass-afterstrike/source/fx/rail.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-186
+references/nightglass-afterstrike/source/iii/fx/player.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-184
+references/nightglass-afterstrike/source/fx/glsl/pressure.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-25
+references/nightglass-afterstrike/source/style.css
+  s_31bd207138cf92::t_d7a31a3decd95e 1-942
+references/mengto-game-skills/character-rig/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/nightglass-afterstrike/source/iii/stage/glsl/salt.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-70
+references/nightglass-afterstrike/source/iii/stage/crossing.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-224
+references/nightglass-afterstrike/source/fx/kit.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-3
+references/nightglass-afterstrike/source/iii/stage/rig.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-133
+references/mengto-game-skills/aaa-realism-persistence/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-31
+references/mengto-game-skills/video-to-animations/scripts/check-rig.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-45
+references/mengto-game-skills/video-to-animations/scripts/retime.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-61
+references/nightglass-afterstrike/source/iii/fx/glsl/shared.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-32
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/tests/visual-regression.template.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-58
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/styles.css
+  s_31bd207138cf92::t_d7a31a3decd95e 1-156
+references/eat-everything/tests/adventure.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-118
+references/nightglass-afterstrike/source/fx/glsl/veil.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-9
+references/nightglass-afterstrike/source/iii/fx/glsl/metal.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-113
+references/threejs-game-skills/skills/threejs-game-director/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-89
+references/nightglass-afterstrike/source/iii/stage/glsl/grade.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-36
+references/nightglass-afterstrike/source/fx/glsl/brush.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-31
+references/nightglass-afterstrike/source/stage/world.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-180
+references/nightglass-afterstrike/source/iii/fx/glsl/brine.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-26
+references/nightglass-afterstrike/source/fx/glsl/plasma.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-8
+references/nightglass-afterstrike/source/index.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-12
+references/nightglass-afterstrike/source/iii/stage/glsl/cloud.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-23
+references/eat-everything/tests/run.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-183
+references/threejs-game-skills/skills/threejs-aaa-graphics-builder/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/systems/DebugTools.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-36
+references/threejs-game-skills/skills/threejs-3d-generator/references/api-notes.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-119
+references/nightglass-afterstrike/source/iii/icons.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-26
+references/nightglass-afterstrike/source/iii/fx/glsl/shade.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-70
+references/eat-everything/src/world.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-541
+references/nightglass-afterstrike/source/fx/glsl/geyser.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-15
+references/nightglass-afterstrike/source/iii/fx/glsl/blade.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-41
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/main.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-17
+references/eat-everything/src/harbor.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-123
+references/nightglass-afterstrike/source/iii/stage/salt.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-143
+references/nightglass-afterstrike/source/fx/glsl/flower.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-45
+references/eat-everything/src/expansion-models.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-321
+references/threejs-game-skills/skills/threejs-aaa-graphics-builder/references/technical-art.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-75
+references/nightglass-afterstrike/docs/Three-LICENSE.txt
+  s_31bd207138cf92::t_d7a31a3decd95e 1-21
+references/eat-everything/tests/harbor.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-47
+references/nightglass-afterstrike/source/index.html
+  s_31bd207138cf92::t_d7a31a3decd95e 1-35
+references/nightglass-afterstrike/source/fx/glsl/foldpath.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-38
+references/threejs-game-skills/skills/threejs-qa-release/references/playtest-bot.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-44
+references/nightglass-afterstrike/source/fx/glsl/pool.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-24
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/close.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-19
+references/eat-everything/README.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-92
+references/mengto-game-skills/video-to-animations/references/rain-hollow.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-97
+references/nightglass-afterstrike/source/iii/fx/kit.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/nightglass-afterstrike/source/stage/pipeline.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-75
+references/nightglass-afterstrike/source/iii/stage/vault.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-192
+references/nightglass-afterstrike/source/fx/fault.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-159
+references/nightglass-afterstrike/source/fx/glsl/stem.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-20
+references/nightglass-afterstrike/source/iii/stage/level.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-176
+references/threejs-game-skills/skills/threejs-3d-generator/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-119
+references/eat-everything/src/analytics.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-90
+references/nightglass-afterstrike/source/iii/stage/glsl/pass.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-2
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/film.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-98
+references/threejs-game-skills/skills/threejs-game-director/scripts/check_evidence.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-385
+references/eat-everything/src/choices.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-175
+references/threejs-game-skills/skills/threejs-qa-release/scripts/inspect-threejs-canvas.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-601
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/playwright.config.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-52
+references/nightglass-afterstrike/source/stage/travel.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-39
+references/eat-everything/src/game.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-789
+references/nightglass-afterstrike/source/fx/glsl/flight.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-18
+references/nightglass-afterstrike/source/fx/glsl/splash.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-21
+references/mengto-game-skills/game-vfx/scripts/field.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-77
+references/nightglass-afterstrike/tools/test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-229
+references/mengto-game-skills/optimize-threejs-games/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/nightglass-afterstrike/source/iii/template.html
+  s_31bd207138cf92::t_d7a31a3decd95e 1-142
+references/threejs-game-skills/skills/threejs-gameplay-systems/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-64
+references/nightglass-afterstrike/source/iii/stage/lake.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-58
+references/threejs-game-skills/skills/threejs-gameplay-systems/scripts/create_threejs_game.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-87
+references/nightglass-afterstrike/tools/test-iii.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-187
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/beforeafter.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-21
+references/nightglass-afterstrike/source/iii/fx/glsl/surge.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-35
+references/eat-everything/src/hazards.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-172
+references/nightglass-afterstrike/source/fx/manta.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-221
+references/mengto-game-skills/game-vfx/scripts/water.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-19
+references/nightglass-afterstrike/source/fx/glsl/stem.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-44
+references/threejs-game-skills/skills/threejs-audio-generator/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-79
+references/nightglass-afterstrike/source/fx/glsl/scar.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-12
+references/nightglass-afterstrike/source/fx/glsl/basalt.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-51
+references/threejs-game-skills/skills/threejs-debug-profiler/references/debug-playbook.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-94
+references/nightglass-afterstrike/source/stage/glsl/terrain.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-14
+references/nightglass-afterstrike/source/iii/fx/catalog.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-93
+references/mengto-game-skills/game-vfx/references/spells.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-58
+references/threejs-game-skills/skills/threejs-game-director/references/asset-recovery.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-44
+references/nightglass-afterstrike/source/fx/glsl/slip.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-17
+references/nightglass-afterstrike/source/iii/fx/bronze.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-258
+references/nightglass-afterstrike/source/iii/fx/glsl/surge.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-26
+references/nightglass-afterstrike/source/fx/glsl/swim.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-26
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/systems/CameraRig.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-26
+references/mengto-game-skills/game-bosses/scripts/encounter.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-94
+references/nightglass-afterstrike/source/fx/glsl/plane.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-5
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/tests/bot-playtest.template.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-131
+references/threejs-game-skills/skills/threejs-aaa-graphics-builder/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-49
+references/nightglass-afterstrike/tools/export-markers.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-39
+references/nightglass-afterstrike/source/iii/fx/chain.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-170
+references/nightglass-afterstrike/docs/Integration.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-105
+references/nightglass-afterstrike/source/iii/fx/index.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-16
+references/nightglass-afterstrike/source/iii/stage/glsl/stone.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-155
+references/nightglass-afterstrike/docs/Afterstrike-III.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-105
+references/nightglass-afterstrike/source/fx/glsl/furnace.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-9
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/core/InputController.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-138
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/systems/Hud.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-36
+references/eat-everything/share.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-39
+references/mengto-game-skills/video-to-animations/scripts/inspect.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-48
+references/nightglass-afterstrike/source/fx/glsl/furnace.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-7
+references/nightglass-afterstrike/source/fx/glsl/geyser.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-7
+references/nightglass-afterstrike/source/fx/glsl/flight.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-12
+references/nightglass-afterstrike/source/iii/fx/core.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-249
+references/nightglass-afterstrike/source/stage/glsl/terrain.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-40
+references/mengto-game-skills/test-playable-web-games/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/mengto-game-skills/game-vfx/references/render.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-55
+references/nightglass-afterstrike/source/iii/fx/glsl/ripple.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-9
+references/mengto-game-skills/game-vfx/references/contact.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-51
+references/nightglass-afterstrike/source/fx/glsl/veil.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-14
+references/nightglass-afterstrike/source/iii/fx/split.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-133
+references/eat-everything/src/index.html
+  s_31bd207138cf92::t_d7a31a3decd95e 1-89
+references/nightglass-afterstrike/source/iii/camera.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-69
+references/nightglass-afterstrike/source/fx/glsl/needle.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-14
+references/eat-everything/docs/code-map.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-22
+references/nightglass-afterstrike/source/iii/fx/surge.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-44
+references/nightglass-afterstrike/source/iii/fx/scars.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-41
+references/nightglass-afterstrike/source/fx/glsl/flower.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-15
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/core/Renderer.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-39
+references/nightglass-afterstrike/source/stage/glsl/floor.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-119
+references/threejs-game-skills/skills/threejs-gameplay-systems/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/references/vfx-architecture.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-169
+references/nightglass-afterstrike/tools/export-audio.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-71
+references/nightglass-afterstrike/source/fx/glsl/thread.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-9
+references/eat-everything/web-pages.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-30
+references/threejs-game-skills/skills/threejs-qa-release/references/release-checks.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-43
+references/threejs-game-skills/skills/threejs-audio-generator/references/audio-workflows.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-129
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/vite.config.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-18
+references/nightglass-afterstrike/source/fx/silk.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-196
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/scenarios.example.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-14
+references/mengto-game-skills/game-bosses/scripts/inspect.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-59
+references/mengto-game-skills/game-bosses/references/rain-hollow.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-82
+references/mengto-game-skills/character-rig/references/motion.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-41
+references/mengto-game-skills/game-vfx/scripts/check.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-81
+references/eat-everything/tests/hazards.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-139
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/core/Loop.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-31
+references/threejs-game-skills/skills/threejs-qa-release/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-53
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/perf.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-51
+references/threejs-game-skills/skills/threejs-audio-generator/scripts/threejs_audio_asset.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-410
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/probe.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-50
+references/nightglass-afterstrike/source/fx/glsl/dust.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-5
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/entities/Pickup.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-68
+references/eat-everything/tests/bite-preview.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-103
+references/mengto-game-skills/character-rig/references/assembly.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-64
+references/nightglass-afterstrike/source/iii/stage/glsl/flame.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-12
+references/threejs-game-skills/skills/threejs-audio-generator/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/eat-everything/src/island.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-511
+references/nightglass-afterstrike/source/fx/paper.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-160
+references/nightglass-afterstrike/source/iii/stage/pipeline.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-201
+references/threejs-game-skills/skills/threejs-game-ui-designer/references/ui-patterns.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-61
+references/threejs-game-skills/skills/threejs-qa-release/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/eat-everything/tests/analytics.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-116
+references/mengto-game-skills/game-dev-combat-skill-polish/references/rubric-art.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-32
+references/nightglass-afterstrike/source/iii/stage/studio.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-51
+references/nightglass-afterstrike/source/fx/glsl/shared.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-47
+references/nightglass-afterstrike/source/iii/fx/crown.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-362
+references/nightglass-afterstrike/source/fx/glsl/noise.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-25
+references/nightglass-afterstrike/source/iii/fx/glsl/seam.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-36
+references/nightglass-afterstrike/source/fx/glsl/mantle.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-59
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/assets/vfx-kit/ProceduralVfxTextures.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-266
+references/nightglass-afterstrike/source/iii/fx/glsl/flare.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-10
+references/mengto-game-skills/game-vfx/references/verification.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-64
+references/nightglass-afterstrike/source/iii/fx/needle.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-130
+references/nightglass-afterstrike/source/stage/glsl/pass.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-5
+references/eat-everything/src/legal.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-30
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/assets/vfx-kit/VfxShaders.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-568
+references/nightglass-afterstrike/source/fx/glsl/brush.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-55
+references/mengto-game-skills/video-to-animations/scripts/retime.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-99
+references/mengto-game-skills/video-to-animations/scripts/study.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-56
+references/mengto-game-skills/game-bosses/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/nightglass-afterstrike/source/fx/glsl/facing.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-7
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-66
+references/nightglass-afterstrike/source/fx/glsl/motion.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-41
+references/nightglass-afterstrike/source/iii/fx/geometry.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-194
+references/mengto-game-skills/game-vfx/references/creatures.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-43
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/src/systems/AudioSystem.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-47
+references/eat-everything/tests/christmas.test.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-54
+references/nightglass-afterstrike/tools/pack.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-23
+references/eat-everything/src/effects.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-168
+references/mengto-game-skills/game-dev-combat-skill-polish/scripts/strips.py
+  s_31bd207138cf92::t_d7a31a3decd95e 1-46
+references/mengto-game-skills/LICENSE
+  s_31bd207138cf92::t_d7a31a3decd95e 1-21
+references/mengto-game-skills/build-game-audio-feedback/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/mengto-game-skills/test-playable-web-games/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-24
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/assets/vfx-kit/VfxTimeline.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-108
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/assets/vfx-kit/index.ts
+  s_31bd207138cf92::t_d7a31a3decd95e 1-5
+references/nightglass-afterstrike/source/fx/glsl/breaker.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-11
+references/eat-everything/src/gallery.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-155
+references/mengto-game-skills/game-dev-combat-skill-polish/references/rubric-readability.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-27
+references/eat-everything/src/models.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-398
+references/nightglass-afterstrike/source/fx/glsl/motion.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-77
+references/threejs-game-skills/skills/threejs-aaa-graphics-builder/references/shader-cookbook.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-295
+references/threejs-game-skills/skills/threejs-game-ui-designer/agents/openai.yaml
+  s_31bd207138cf92::t_d7a31a3decd95e 1-4
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/tsconfig.json
+  s_31bd207138cf92::t_d7a31a3decd95e 1-18
+references/nightglass-afterstrike/source/fx/glsl/plume.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-16
+references/nightglass-afterstrike/source/stage/ruin.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-142
+references/nightglass-afterstrike/source/iii/style.css
+  s_31bd207138cf92::t_d7a31a3decd95e 1-1006
+references/eat-everything/src/sound.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-76
+references/threejs-game-skills/LICENSE
+  s_31bd207138cf92::t_d7a31a3decd95e 1-21
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/package.json
+  s_31bd207138cf92::t_d7a31a3decd95e 1-27
+references/nightglass-afterstrike/LICENSE
+  s_31bd207138cf92::t_d7a31a3decd95e 1-21
+references/nightglass-afterstrike/source/iii/fx/glsl/dust.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-52
+references/threejs-game-skills/skills/threejs-aaa-vfx-builder/references/vfx-shaders-and-textures.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-144
+references/eat-everything/src/expansion.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-184
+references/nightglass-afterstrike/source/template.html
+  s_31bd207138cf92::t_d7a31a3decd95e 1-118
+references/mengto-game-skills/game-bosses/assets/answers.svg
+  s_31bd207138cf92::t_d7a31a3decd95e 1-79
+references/mengto-game-skills/video-to-animations/assets/retiming.svg
+  s_31bd207138cf92::t_d7a31a3decd95e 1-66
+references/nightglass-afterstrike/tools/build.mjs
+  s_31bd207138cf92::t_d7a31a3decd95e 1-49
+references/nightglass-afterstrike/source/fx/glsl/wind.frag.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-7
+references/eat-everything/src/wild-models.js
+  s_31bd207138cf92::t_d7a31a3decd95e 1-389
+references/nightglass-afterstrike/source/fx/glsl/stream.vert.glsl
+  s_31bd207138cf92::t_d7a31a3decd95e 1-24
+references/mengto-game-skills/build-game-camera-controls/SKILL.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-20
+references/mengto-game-skills/game-dev-combat-skill-polish/templates/judge-prompt.md
+  s_31bd207138cf92::t_d7a31a3decd95e 1-46
+references/SKYRIFT
+  s_31bd207138cf92::t_5b6f020b0232a5 1
+references/astra-game-dev
+  s_31bd207138cf92::t_59261c8ef690bf 1
+references/threejs-game-skills/skills/threejs-gameplay-systems/assets/threejs-vite-game/package-lock.json
+  s_31bd207138cf92::t_0fd90227c747cd 1-1043
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "90142fbc33a4db16f9e0cebf5fef7df26f0b57d6",
+  "prompts": {},
+  "sessions": {
+    "s_31bd207138cf92": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46e63089-5043-47b6-8dac-87af08712761",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
