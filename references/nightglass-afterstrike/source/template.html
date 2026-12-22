@@ -1,0 +1,118 @@
+<main>
+  <canvas
+    id="scene"
+    aria-label="Angled 3D courtyard. Click to cast, drag to orbit, scroll to zoom."
+  ></canvas>
+  <canvas id="reference" aria-label="Gameplay view. Click to pause or play." hidden></canvas>
+  <div id="shade"></div>
+  <div id="pairTags" aria-hidden="true"><span>Gameplay</span><span>Free camera</span></div>
+  <div id="notice" role="status"></div>
+  <div id="ui">
+    <header>
+      <div class="collection"></div>
+      <nav aria-label="View">
+        <button data-mode="live" aria-pressed="true"><i data-icon="cube"></i>Live GLSL</button>
+        <button data-mode="motion" aria-pressed="false"><i data-icon="film"></i>Motion</button>
+        <button data-mode="solo" aria-pressed="false"><i data-icon="isolate"></i>Isolate</button>
+        <button data-mode="compare" aria-pressed="false"><i data-icon="pair"></i>Compare</button>
+      </nav>
+      <div class="tools">
+        <button id="sound" aria-label="Enable sound" title="Sound · M">
+          <i data-icon="mute"></i><span>Sound off</span>
+        </button>
+        <b></b>
+        <button
+          id="tune"
+          title="Scene controls · C"
+          aria-label="Scene controls"
+          aria-expanded="false"
+          aria-controls="settings"
+        >
+          <i data-icon="tune"></i>
+        </button>
+        <button id="full" title="Full screen · F" aria-label="Full screen">
+          <i data-icon="full"></i>
+        </button>
+      </div>
+    </header>
+    <section id="settings" aria-label="Scene controls" hidden>
+      <div class="panel-head">
+        <h2>Scene controls</h2>
+        <button id="close" aria-label="Close controls"><i data-icon="x"></i></button>
+      </div>
+      <div id="values">
+        <label
+          >Camera angle<output></output
+          ><input type="range" name="elevation" min="20" max="86" value="46" step="1"
+        /></label>
+        <label
+          >Zoom<output></output><input type="range" name="zoom" min="0.7" max="1.8" value="1" step=".01"
+        /></label>
+        <label
+          >Cast size<output></output
+          ><input type="range" name="size" min=".25" max="1.65" value="1" step=".05"
+        /></label>
+        <label
+          >Intensity<output></output
+          ><input type="range" name="power" min=".2" max="2" value="1" step=".05"
+        /></label>
+        <label
+          >Bloom<output></output
+          ><input type="range" name="bloom" min="0" max=".99" value=".42" step=".005"
+        /></label>
+        <label>Moving camera<input name="moving" type="checkbox" /></label>
+        <label>Courtyard<input name="showFloor" type="checkbox" checked /></label>
+        <label>Hit areas<input name="showZones" type="checkbox" /></label>
+        <label>Camera impulse<input name="shake" type="checkbox" checked /></label>
+      </div>
+      <button id="reset">Restore defaults</button>
+      <p>
+        Drag to orbit · Scroll to zoom · R to recenter<br />1–6 to cast · H to hide controls<br />Comma
+        and period step one frame<br />Use [ and ] to jump between hits
+      </p>
+    </section>
+    <footer>
+      <div class="deck">
+        <section class="identity" aria-label="Current attack">
+          <div class="index"><span id="number">01</span><b></b><span id="element">Blade</span></div>
+          <h1 id="name">Silk Reaver</h1>
+        </section>
+        <div id="picks" role="group" aria-label="Attacks"></div>
+        <div class="castbox">
+          <button id="cast"><i data-icon="spark"></i><span>Cast</span><kbd>Space</kbd></button>
+          <div id="tip">Click to cast · Drag to orbit</div>
+        </div>
+      </div>
+      <div id="transport">
+        <button id="toggle" title="Play or pause · K" aria-label="Pause">
+          <i data-icon="pause"></i>
+        </button>
+        <button id="loop" title="Loop attack · L" aria-label="Loop attack" aria-pressed="true">
+          <i data-icon="loop"></i>
+        </button>
+        <div id="time"><span id="now">0.00</span><span>/</span><span>5.00 s</span></div>
+        <div class="seek">
+          <input
+            id="timebar"
+            type="range"
+            min="0"
+            max="5"
+            value="0"
+            step=".001"
+            aria-label="Attack time in seconds"
+          />
+          <div id="impact" aria-hidden="true"></div>
+        </div>
+        <button id="speed" title="Change playback speed" aria-label="Playback speed">1×</button>
+        <b></b>
+        <button id="hide" title="Hide controls · H" aria-label="Hide controls">
+          <i data-icon="eye"></i>
+        </button>
+      </div>
+    </footer>
+  </div>
+  <button id="restore" title="Show controls · H" aria-label="Show controls" hidden>
+    <i data-icon="eye"></i>
+  </button>
+  <div aria-hidden="true" id="boot"><span>Afterstrike</span></div>
+</main>

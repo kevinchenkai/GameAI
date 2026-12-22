@@ -1,0 +1,41 @@
+#include "shade"
+varying vec3 worldP,worldN;
+varying vec2 tex;
+uniform float phase,alpha,ignite;
+void main(){
+ if(worldP.y<=.0&&uReflecting>.0)discard;
+ vec3 N=normalize(worldN);
+ vec3 V=normalize(cameraPosition-worldP);
+ if(dot(N,V)<0.)N=-N;
+ vec3 R=reflect(-V,N);
+ float x=phase>1.5&&phase<2.5?tex.x:1.-tex.x;
+ float t=tex.y;
+ float aa=clamp(fwidth(x)*.526,.0,.14);
+ vec4 scratch=grain(vec2(x*1.21,t*.295));
+ float f=t*11.54-uTime*2.46+phase*4.14+x*2.172;
+ float spectrum=.5+.5*sin(f+.391*sin(2.7*f));
+ vec3 lime=vec3(.887,1.661,.209),grape=vec3(.481,.139,1.166);
+ vec3 color=mix(grape,lime,smoothstep(.13,.831,spectrum));
+ color+=vec3(.079,.381,.471)*fall(spectrum-.53,.162);
+ float g=pow(sat(.5+.5*R.y),4.);
+ float stripe=smoothstep(.426,.83,scratch.y);
+ vec3 body=mix(vec3(.003,.004,.008),vec3(.036,.041,.068),.597*scratch.y+.297*stripe);
+ body+=vec3(.091,.124,.157)*g;
+ body+=vec3(.234,.283,.348)*fall(R.y-.148,.089)*(.25+.75*scratch.g);
+ body+=vec3(.531,.761,.916)*spot(R,uSun,.311)*2.86;
+ body+=vec3(.267,.336,.373)*p5(1.-sat(dot(N,V)));
+ float outer=fall(x-.093,.041+aa)*(.047/(.041+aa))+.126*fall(x-.102,.131);
+ float steel=(fall(x-.18,.012+aa)+.53*fall(x-.91,.017+aa))*.017/(.014+aa);
+ float hair=fall(x-.367,.012+aa)+.284*fall(x-.64,.013+aa);
+ float streak=pow(sat(.53+.47*cos(51.*x-2.7*t+phase)),13.);
+ float hot=.551+1.291*pow(.5+.5*cos(13.11*t-uTime*6.72+phase),4.);
+ body*=.292+.217*streak+.391*scratch.x;
+ body*=.219+.657*pow(sat(.5+.5*R.x),3.);
+ body*=.611+.372*smoothstep(.5,.869,x);
+ body+=.087*vec3(.27,.31,.33)*smoothstep(.562,.891,x);
+ body+=.031*color*streak*stripe;
+ body+=steel*vec3(.673,.752,.782)*(.26+g+stripe)+hair*.099;
+ body+=color*uGain*outer*hot*(2.037+ignite*2.593);
+ body+=color*ignite*fall(t-.03,.18)*.461;
+ put(body,alpha);
+}

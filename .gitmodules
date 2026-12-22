@@ -1,0 +1,8 @@
+[submodule "references/SKYRIFT"]
+	path = references/SKYRIFT
+	url = https://github.com/ImMike/SKYRIFT.git
+	shallow = true
+[submodule "references/astra-game-dev"]
+	path = references/astra-game-dev
+	url = https://github.com/ed-slopper/astra-game-dev.git
+	shallow = true

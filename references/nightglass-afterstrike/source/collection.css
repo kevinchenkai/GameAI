@@ -1,0 +1,76 @@
+html {
+  background: #080a0e;
+}
+.collection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f8f1e4;
+}
+.collection > svg {
+  color: var(--gold);
+  width: 33px;
+  filter: drop-shadow(0 1px 4px #0006);
+}
+.collection > span {
+  font-size: 13px;
+  font-weight: 620;
+  text-transform: uppercase;
+  letter-spacing: 0.19em;
+  text-shadow: 0 2px 6px #0008;
+}
+.collection > div {
+  display: flex;
+  padding: 3px;
+  border-radius: 8px;
+  background: #0c0e12b8;
+  backdrop-filter: blur(16px);
+  border: 1px solid #ffffff30;
+  pointer-events: auto;
+}
+.collection a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 30px;
+  text-decoration: none;
+  color: #d8d6d3;
+  font:
+    bold 14px Georgia,
+    serif;
+  border-radius: 5px;
+}
+.collection a:hover {
+  color: white;
+  background: #ffffff14;
+}
+.collection a:focus-visible {
+  outline: 2px solid var(--gold);
+}
+.collection a[aria-current] {
+  background: #ebd5ab;
+  color: #251c14;
+}
+@media (max-width: 1150px) {
+  .collection > span {
+    display: none;
+  }
+}
+@media (max-width: 740px), (max-height: 484px) {
+  .collection {
+    gap: 6px;
+  }
+  .collection > svg {
+    width: 24px;
+  }
+  .collection a {
+    width: 31px;
+    height: 27px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 555px) {
+  .collection > svg {
+    display: none;
+  }
+}
