@@ -1,0 +1,25 @@
+starfighter2/docs/replay/MAC_02.md
+  s_ca316eacaa078e::t_cfbe9ee0c1d0eb 1-51
+starfighter2/tests/fixtures/replays/mac-02/simulated-grouped.json
+  s_ca316eacaa078e::t_f477d87a188efd 1
+starfighter2/tests/fixtures/replays/mac-02/keyboard.json
+  s_ca316eacaa078e::t_f477d87a188efd 1
+starfighter2/tests/fixtures/replays/mac-02/simulated-four.json
+  s_ca316eacaa078e::t_f477d87a188efd 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "777f6832290cd1cedc3d7130b62a17e59d6cf7ef",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
