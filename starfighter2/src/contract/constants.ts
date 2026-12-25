@@ -1,5 +1,5 @@
 /** 接口版本。字段语义变化时升版本，并在 docs/CONTRACTS.md 记录。 */
-export const CONTRACT_VERSION = '0.3.0'
+export const CONTRACT_VERSION = '0.6.0'
 
 /** 逻辑战场尺寸（逻辑像素）。所有层共用这套屏幕坐标，原点左上，y 向下。 */
 export const FIELD_W = 480
@@ -16,3 +16,7 @@ export const HASH_INTERVAL = 60
 
 /** 回放最长 tick 数（10 分钟）。解码前先按此校验，防止超长文件展开。 */
 export const MAX_REPLAY_TICKS = 36_000
+
+/** M1 的冲刺预告时长和双砧炮口横向偏移。模型和事件使用同一套逻辑单位。 */
+export const PIKE_WARNING_TICKS = 42
+export const BASTION_GUN_X = 14

@@ -1,5 +1,6 @@
 // 模拟层对外入口。渲染、UI、工具只从这里导入。
 export { createSim } from './create'
+export { UPGRADES } from './systems/upgrade'
 export { SIM_VERSION } from './sim'
 export { CATALOG } from './data/catalog'
 export { DEFAULT_TUNING } from './data/tuning'

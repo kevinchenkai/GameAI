@@ -1,4 +1,4 @@
-import type { SimEvent, SimSnapshot } from '../contract'
+import { BASTION_GUN_X, type SimEvent, type SimSnapshot } from '../contract'
 
 type Damage = Extract<SimEvent, { t: 'damage' }>
 export function cannonFX() {
@@ -14,6 +14,10 @@ export function cannonFX() {
       // An aimed shot leaves the drone before movement. The event itself is at its origin.
       if (e.t === 'enemyFire' && e.pattern === 'aimed')
         muzzles.push({ id: e.id, x: e.x, y: e.y + 10, tick: e.tick })
+      if (e.t === 'enemyFire' && (e.pattern === 'twin' || e.pattern === 'trident')) {
+        for (const dx of e.pattern === 'twin' ? [-BASTION_GUN_X, BASTION_GUN_X] : [0])
+          muzzles.push({ id: e.id, x: e.x + dx, y: e.y, tick: e.tick })
+      }
       if (e.t === 'spawn' && e.kind === 'shot') {
         barrel = e.x < s.player.x ? -1 : 1
         fired = e.tick

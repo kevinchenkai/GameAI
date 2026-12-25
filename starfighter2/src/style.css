@@ -757,3 +757,26 @@ header:has(#sound[aria-pressed='false']) #music {
 main:has(#desktop-controls:not([hidden]):is([data-state='ready'], [data-state='full'])) #prompt {
   color: var(--mint);
 }
+
+#tools #mission {
+  color: var(--mint);
+  border-color: #378a8c;
+  background: #0a2d3a;
+}
+#weapon strong {
+  color: #84ddff;
+}
+#weapon[data-upgraded] strong,
+#weapon[data-upgraded] small {
+  color: var(--mint);
+  text-shadow: 0 0 9px #43ffe3ad;
+}
+#prompt {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#time {
+  flex: none;
+}

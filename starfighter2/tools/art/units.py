@@ -183,12 +183,12 @@ def core():
         fin('Contact',[(-2.2,10.5),(2.2,10.5),(1.5,15),(-1.5,15)],i*pi/2,1.1,2.4,lilac,.3)
 
 
-def build():
+def build(models=(drone,dart,turret,mine,core), budgets=BUDGET, source=SOURCE, spacing=43):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
     kit.body=kit.paint('Ablative alloy',.38,.37)
-    for i,(name,make) in enumerate(zip(BUDGET,(drone,dart,turret,mine,core))):
-        kit.root=kit.locator(name+'Root',(i-2)*43,0)
+    for i,(name,make) in enumerate(zip(budgets,models,strict=True)):
+        kit.root=kit.locator(name+'Root',(i-(len(models)-1)/2)*spacing,0)
         make()
     for screen in bpy.data.screens:
         for area in screen.areas:
@@ -198,11 +198,11 @@ def build():
                 space.region_3d.view_distance=173
                 space.region_3d.view_rotation=(.966,.259,0,0)
                 space.shading.color_type='VERTEX'
-    bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(source),compress=True)
 
 
-def export():
-    for name,budget in BUDGET.items():
+def export(budgets=BUDGET, model=MODEL):
+    for name,budget in budgets.items():
         parent=bpy.data.objects[name+'Root']
         parent.location=(0,0,0)
         bpy.ops.object.select_all(action='DESELECT')
@@ -219,13 +219,14 @@ def export():
         count=len(obj.data.loop_triangles)
         print(name, count,'tris, budget',budget)
         assert count<=budget, name
-    bpy.ops.export_scene.gltf(filepath=str(MODEL),export_format='GLB',export_yup=True,
+    bpy.ops.export_scene.gltf(filepath=str(model),export_format='GLB',export_yup=True,
                               export_vertex_color='ACTIVE',export_animations=False,
                               export_cameras=False,export_lights=False)
-    print('GLB bytes',MODEL.stat().st_size)
-    assert MODEL.stat().st_size<=600000
+    print('GLB bytes',model.stat().st_size)
+    assert model.stat().st_size<=600000
 
 
-if '--export' not in sys.argv:
-    build()
-export()
+if __name__ == '__main__':
+    if '--export' not in sys.argv:
+        build()
+    export()

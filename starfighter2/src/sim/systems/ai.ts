@@ -1,4 +1,4 @@
-import { FIELD_H, FIELD_W } from '../../contract'
+import { BASTION_GUN_X, FIELD_H, FIELD_W, PIKE_WARNING_TICKS } from '../../contract'
 import { DEG, TWO_PI, dcos, dsin } from '../core/math'
 import type { DroneSpec, GunshipSpec, MineSpec, SpawnSpec, TurretSpec } from '../data/levels'
 import type { Entity, World } from '../world'
@@ -31,6 +31,7 @@ function spawnGunship(w: World, s: GunshipSpec) {
   const core = w.spawn('core', 'below', s.x + s.core.dx, s.y + s.core.dy)
   core.hp = core.hpMax = core.lockHp = s.core.hp
   core.parent = ship.id
+  if (s.name === 'flagship') core.flagship = true
   core.behavior = { type: 'attached', dx: s.core.dx, dy: s.core.dy }
   beginEntry(core, s.enterTicks)
   if (s.enterTicks <= 0) { activate(ship); activate(core) }
@@ -39,6 +40,7 @@ function spawnGunship(w: World, s: GunshipSpec) {
 
 function spawnDrone(w: World, s: DroneSpec) {
   const e = w.spawn(s.kind ?? 'drone', 'plane', s.x, s.y)
+  if (s.hp) e.hp = e.hpMax = s.hp
   e.behavior = { type: 'drone', spec: s, x0: s.x }
   e.fireTimer = s.fire ? s.enterTicks + s.fire.first : -1
   beginEntry(e, s.enterTicks)
@@ -66,7 +68,7 @@ function activate(e: Entity) {
   e.trans = 1
   e.transKind = 0
   switch (e.kind) {
-    case 'drone': case 'dart': case 'gunship':
+    case 'drone': case 'dart': case 'manta': case 'pike': case 'bastion': case 'gunship':
       e.shootable = e.contact = e.harmful = true
       break
     case 'core': case 'mine': case 'turret':
@@ -173,15 +175,52 @@ function fireFan(w: World, ship: Entity, b: GunshipBehavior) {
   w.emit({ t: 'enemyFire', tick: w.tick, x: mx, y: my, id: ship.id, pattern: b.volleys >= f.aimFrom ? 'fan-aimed' : 'fan', count: fired })
 }
 
+// Fixed once on arrival. The reticle can move freely during the whole warning.
+function updatePike(w: World, e: Entity, speed: number) {
+  if (!e.dash) {
+    const dx = w.player.x - e.x, dy = Math.max(92, w.player.y - e.y)
+    const scale = speed / Math.sqrt(dx * dx + dy * dy)
+    e.dash = { vx: dx * scale, vy: dy * scale, inTicks: PIKE_WARNING_TICKS }
+    return
+  }
+  if (e.dash.inTicks > 0) e.dash = { ...e.dash, inTicks: e.dash.inTicks - 1 }
+  if (e.dash.inTicks > 0) return
+  e.vx = e.dash.vx
+  e.vy = e.dash.vy
+  e.x += e.vx
+  e.y += e.vy
+}
+
+function fireWing(w: World, e: Entity, speed: number) {
+  const twin = e.kind === 'bastion'
+  const my = e.y + (twin ? 16 : 12)
+  // No surprise rounds from a point-blank or partially offscreen weapon.
+  if (my > w.player.y - 96 || e.x < 16 || e.x > FIELD_W - 16) return
+  for (let i = -1; i <= 1; i++) {
+    if (twin && !i) continue
+    const angle = twin ? 0 : i * 24 * DEG
+    const bullet = w.spawn('bullet', 'plane', e.x + (twin ? i * BASTION_GUN_X : 0), my)
+    bullet.owner = e.id
+    bullet.vx = dsin(angle) * speed
+    bullet.vy = dcos(angle) * speed
+    bullet.behavior = { type: 'linear' }
+    bullet.harmful = true
+  }
+  w.emit({ t: 'enemyFire', tick: w.tick, id: e.id, x: e.x, y: my,
+    pattern: twin ? 'twin' : 'trident', count: twin ? 2 : 3 })
+}
+
 function updateDrone(w: World, e: Entity, s: DroneSpec, x0: number) {
   if (e.trans < 1) return
+  if (e.kind === 'pike') return updatePike(w, e, s.vy)
   const t = e.age - s.enterTicks
   const ox = e.x, oy = e.y
   // 先开火，再运动。
   if (s.fire && t >= s.fire.first && (t - s.fire.first) % s.fire.interval === 0) {
     const p = w.player
     const onField = e.x > 0 && e.x < FIELD_W && e.y > 0 && e.y < p.y - 60
-    if (onField) {
+    if (e.kind === 'manta' || e.kind === 'bastion') fireWing(w, e, s.fire.speed)
+    else if (onField) {
       const dx = p.x - e.x, dy = p.y - e.y
       const len = Math.sqrt(dx * dx + dy * dy)
       const bullet = w.spawn('bullet', 'plane', e.x, e.y + 10)
@@ -263,7 +302,7 @@ export function cleanupOffscreen(w: World) {
     switch (e.kind) {
       case 'shot': out = e.y < -20 || e.x < -20 || e.x > FIELD_W + 20; break
       case 'bullet': case 'flak': out = e.x < -20 || e.x > FIELD_W + 20 || e.y < -20 || e.y > FIELD_H + 20; break
-      case 'drone': case 'dart': out = e.trans >= 1 && (e.x < -60 || e.x > FIELD_W + 60 || e.y > FIELD_H + 60); break
+      case 'drone': case 'dart': case 'manta': case 'pike': case 'bastion': out = e.trans >= 1 && (e.x < -60 || e.x > FIELD_W + 60 || e.y > FIELD_H + 60); break
       case 'gunship': out = e.x < -100 || e.x > FIELD_W + 100 || e.y > FIELD_H + 100; break
       case 'mine': case 'turret': out = e.y > FIELD_H + 40; break
       default: break

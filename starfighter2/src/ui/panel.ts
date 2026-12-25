@@ -18,7 +18,17 @@ export function showPanel(
 ) {
   const s = flight.sim.snapshot
   const demo = flight.sim.init.levelId === 'stub-gunship-01'
-  label('phase', flight.watching ? 'REPLAY' : demo ? 'DEMO' : 'MISSION  /  01')
+  const rank = s.player.weaponLevel
+  label(
+    'phase',
+    rank
+      ? (flight.watching ? 'REPLAY' : '断环突围') + '  /  LV.' + rank
+      : flight.watching
+        ? 'REPLAY'
+        : demo
+          ? 'DEMO'
+          : 'MISSION  /  01',
+  )
   label(
     'headline',
     next === 'paused'
@@ -58,7 +68,7 @@ export function showPanel(
     element('record').hidden = !newRecord
   } else {
     const remaining = '剩余 ' + ((s.levelLength - s.tick) / TICK_HZ).toFixed(1) + ' 秒'
-    const detail = flight.watching || (flight.sim.init.levelId === 'm0' && s.tick >= 35 * TICK_HZ)
+    const detail = rank || flight.watching || (flight.sim.init.levelId === 'm0' && s.tick >= 35 * TICK_HZ)
     label('stats', '得分  ' + formatScore(s.score) + '\n' + (detail ? remaining : hint))
   }
   label(

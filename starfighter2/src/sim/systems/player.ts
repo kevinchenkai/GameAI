@@ -20,11 +20,23 @@ export function updatePlayer(w: World, input: InputIntent) {
   // 自动主炮，双管交替。
   if (--p.shotTimer <= 0) {
     const side = p.barrel === 0 ? -1 : 1
-    const shot = w.spawn('shot', 'plane', p.x + side * t.barrelOffset, p.y - 18)
-    shot.vy = -t.shotSpeed
-    shot.radius = t.shotRadius
-    shot.behavior = { type: 'linear' }
+    const level = p.weaponLevel ?? 1
+    const fire = (offset: number, vx = 0) => {
+      const shot = w.spawn('shot', 'plane', p.x + offset, p.y - 18)
+      shot.vx = vx
+      shot.vy = -t.shotSpeed
+      shot.radius = t.shotRadius
+      shot.behavior = { type: 'linear' }
+    }
+    if (level >= 3) {
+      fire(-t.barrelOffset)
+      fire(t.barrelOffset)
+      if (level === 4 && p.barrel === 0) {
+        fire(-22, -1.65)
+        fire(22, 1.65)
+      }
+    } else fire(side * t.barrelOffset)
     p.barrel ^= 1
-    p.shotTimer = t.shotInterval
+    p.shotTimer = level === 2 ? Math.max(1, t.shotInterval - 1) : t.shotInterval
   }
 }

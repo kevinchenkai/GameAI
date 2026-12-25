@@ -4,7 +4,14 @@ import { BEAM_TICKS, burstDelay, previewSettings } from '../engine/vfx'
 import { canDestroy, effectDelay, effectLifetime, warningRadius } from '../engine/feedback'
 import { armorTier } from './gunship'
 import { MathUtils } from 'three'
-import { FIELD_W as W, FIELD_H as H, type SimEvent, type SimSnapshot, type Tuning } from '../contract'
+import {
+  PIKE_WARNING_TICKS,
+  FIELD_W as W,
+  FIELD_H as H,
+  type SimEvent,
+  type SimSnapshot,
+  type Tuning,
+} from '../contract'
 
 const aqua = '#4bffda',
   red = '#ff643d',
@@ -47,6 +54,8 @@ export function createOverlay(
       | 'sliding'
       | 'arrived'
       | 'fracture'
+      | 'cracked'
+      | 'crackImpact'
       | 'held'
       | 'dim'
       | 'pointer'
@@ -97,7 +106,7 @@ export function createOverlay(
   function advance(s: SimSnapshot, events: readonly SimEvent[]) {
     if (enhanced) {
       history.advance(s, events)
-      hints.advance(s)
+      hints.advance(s, events)
     }
     for (const event of events) emit(event)
     const p = s.player
@@ -484,7 +493,31 @@ export function createOverlay(
       ctx.globalAlpha = 1
     }
   }
-  function targetGauge(e: SimSnapshot['entities'][number], ex: number, ey: number, more: boolean) {
+  function crackedCore(ex: number, ey: number, age: number, half: boolean) {
+    // Leave the centre of the diamond unobstructed, including during a muzzle flash.
+    for (const side of half ? [-1, 1] : [-1]) {
+      line(ex + 7 * side, ey - 3, ex + 3.8 * side, ey - 1, '#351943', 2)
+      line(ex + 3.8 * side, ey - 1, ex + 5 * side, ey + 5, '#351943', 2)
+    }
+    if (age < 0 || age >= 18) return
+    ctx.save()
+    ctx.globalAlpha = 1 - age / 18
+    for (let i = 0; i < 8; i++) {
+      const angle = ((i + 0.5) * tau) / 8
+      const dx = Math.cos(angle),
+        dy = Math.sin(angle)
+      const r = 10 + age * (i % 2 ? 0.7 : 1.1)
+      line(ex + r * dx, ey + r * dy, ex + (r + 6) * dx, ey + (r + 6) * dy, '#e5b4ff', 2)
+    }
+    ctx.restore()
+  }
+  function targetGauge(
+    e: SimSnapshot['entities'][number],
+    ex: number,
+    ey: number,
+    more: boolean,
+    tick: number,
+  ) {
     const size = e.kind === 'mine' ? 15 : enhanced && e.kind === 'core' ? 24 : 21
     const lethal = canDestroy(e),
       ink = lethal ? '#96ffea' : aqua
@@ -496,9 +529,28 @@ export function createOverlay(
       ring(ex, ey, size, '#ac8cca', 1.5)
     }
     const gaugeY = ey + (core || turret ? -1 : 1) * (size + 7)
-    const step = core ? 18 : enhanced && e.kind === 'turret' ? 19 : 11
-    for (let j = 0; j < e.hp; j++) {
-      const left = ex + (j - e.hp / 2) * step + 1
+    const segmented = e.flagship && e.lockHp > 4
+    const slots = segmented ? e.lockHp : e.hp
+    const step = segmented ? 9 : core ? 18 : enhanced && e.kind === 'turret' ? 19 : 11
+    if (segmented && e.coreHit) {
+      const age = tick - e.coreHit.tick - BEAM_TICKS
+      const hp = e.hp + (age < 0 ? e.coreHit.amount : 0)
+      if (hp < slots) {
+        crackedCore(ex, ey, age, hp <= slots / 2)
+        trace?.('cracked', e.id)
+        if (age === 0) trace?.('crackImpact', e.id)
+      }
+    }
+    for (let j = 0; j < slots; j++) {
+      const left = ex + (j - slots / 2) * step + 1
+      if (segmented) {
+        const sx = left + (j < slots / 2 ? -2 : 2)
+        ctx.fillStyle = '#100f26'
+        ctx.fillRect(sx - 1, gaugeY - 4, 9, 9)
+        ctx.fillStyle = j >= e.hp ? '#403659' : j < e.locks ? ink : '#e1aeff'
+        ctx.fillRect(sx, gaugeY - 3, 7, 7)
+        continue
+      }
       line(left, gaugeY, left + step - 4, gaugeY, '#111329', step > 11 ? 8 : 6)
       line(left, gaugeY, left + step - 4, gaugeY, j < e.locks ? ink : '#8376a0', step > 11 ? 5 : 3)
     }
@@ -598,7 +650,7 @@ export function createOverlay(
             line(x + dx * r, y + dy * r, ex - dx * 22, ey - dy * 22, '#06142ee0', 3.3)
             line(x + dx * r, y + dy * r, ex - dx * 22, ey - dy * 22, '#73ffddbd', 1.3)
           }
-          if (e.locks >= e.hp || p.lockTotal >= p.lockCap) continue
+          if (hints.clearNow || hints.danger || e.locks >= e.hp || p.lockTotal >= p.lockCap) continue
           if (ex < 0 || ex > W || ey < 0 || ey > H) continue
           hasCandidate = true
           const guide = e.id === hints.guide
@@ -664,6 +716,31 @@ export function createOverlay(
         const ex = lerp(e.px, e.x, a),
           ey = lerp(e.py, e.y, a)
         if (!enhanced && e.kind === 'shot') friendly(ex, ey)
+        if (e.dash) {
+          // Follow the committed vector, never the player's current position.
+          const { vx, vy, inTicks } = e.dash
+          ctx.save()
+          ctx.translate(ex, ey)
+          ctx.rotate(-Math.atan2(vx, vy))
+          if (inTicks > 0) {
+            const reach = 36 + (PIKE_WARNING_TICKS - inTicks) * 1.2
+            for (const side of [-1, 1]) {
+              line(side * 5, 24, side * 5, reach, '#bb83ed88', 1)
+              line(side * 7, reach - 7, 0, reach, '#150d32', 5)
+              line(side * 7, reach - 7, 0, reach, '#f0a5f6', 2.5)
+            }
+          } else if (!settings.bare) {
+            for (const side of [-1, 1]) line(side * 4, -15, side * 5, -44, '#df85ef93', 2)
+          }
+          ctx.restore()
+        }
+        if (e.kind === 'drone' && e.hpMax > 3 && e.trans === 1) {
+          // Violet armour shoulders, below lock markers and all hostile rounds.
+          for (const side of [-1, 1]) {
+            line(ex + side * 10, ey - 9, ex + side * 17, ey + 2, '#150d32', 5)
+            line(ex + side * 10, ey - 9, ex + side * 17, ey + 2, e.hp > 3 ? '#e2a2ff' : '#81669f', 2.5)
+          }
+        }
         if (e.kind === 'gunship' && e.harmful) {
           if (!settings.bare && !enhanced && armorTier(e.hp, e.hpMax) === 3) {
             for (const side of [-1, 1])
@@ -684,7 +761,7 @@ export function createOverlay(
             gem(ex, ey)
             trace?.('socket', e.id)
           }
-          targetGauge(e, ex, ey, hasCandidate)
+          targetGauge(e, ex, ey, hasCandidate, s.tick)
         }
         if (debug) {
           ring(ex, ey, e.radius, e.harmful ? red : '#e6e8fa')
@@ -775,7 +852,7 @@ export function createOverlay(
       }
       if (gain) {
         trace?.('gain', gain)
-        text('+1 → +' + gain, left + 6, top + 15, aqua)
+        text((s.levelId === 'm1b' ? '合击 +' : '+1 → +') + gain, left + 6, top + 15, aqua)
         const span = tau / p.lockCap
         ctx.globalAlpha = 0.35 + 0.6 * breath
         ring(x, y, r + 4, aqua, 3, -Math.PI / 2 + p.lockTotal * span + 0.09, span - 0.18)
@@ -871,7 +948,7 @@ export function createOverlay(
         )
           continue
         if (Math.hypot(e.x - p.x, e.y - p.y) < 46) continue
-        targetGauge(e, lerp(e.px, e.x, a), lerp(e.py, e.y, a), hasCandidate)
+        targetGauge(e, lerp(e.px, e.x, a), lerp(e.py, e.y, a), hasCandidate, s.tick)
         for (const o of s.entities)
           if (o.kind === 'bullet' && o.owner === e.parent && Math.hypot(o.x - e.x, o.y - e.y) < 44) {
             ring(lerp(o.px, o.x, a), lerp(o.py, o.y, a), o.radius + 1.1, '#070d21', 2)
@@ -925,6 +1002,12 @@ export function createOverlay(
   return {
     draw,
     advance,
+    get danger() {
+      return hints.danger
+    },
+    get clearNow() {
+      return hints.clearNow
+    },
     get hintBox() {
       return hints.box
     },

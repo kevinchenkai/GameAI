@@ -9,9 +9,17 @@ type Voice = { source: AudioBufferSourceNode; fader: GainNode; duck: GainNode; o
 export class BattleMusic {
   enabled = true
   startTick?: number
+  // Absolute page times, shared across restarts while the buffer is reused.
+  readonly timing: {
+    musicRequestMs?: number
+    musicBytesMs?: number
+    musicDecodeMs?: number
+    musicReadyMs?: number
+    musicStartMs?: number
+  } = {}
   private buffer?: AudioBuffer
   private request?: Promise<ArrayBuffer | undefined>
-  private starts = 0
+  private readonly startTicks: number[] = []
   private resyncs = 0
   private failures = 0
 
@@ -22,18 +30,26 @@ export class BattleMusic {
   private fading?: Voice
 
   report() {
-    return { starts: this.starts, resyncs: this.resyncs, failures: this.failures }
+    return {
+      starts: this.startTicks.length,
+      startTicks: this.startTicks.slice(),
+      resyncs: this.resyncs,
+      failures: this.failures,
+    }
   }
 
   // Fetch only compressed bytes in the hangar. No AudioContext or autoplay until a gesture.
   prefetch() {
     if (!this.enabled || this.buffer || this.request || this.loading) return
-    this.request = fetch(score, { priority: 'low' })
+    this.timing.musicRequestMs = Math.round(performance.now())
+    this.timing.musicBytesMs = this.timing.musicDecodeMs = this.timing.musicReadyMs = undefined
+    this.request = fetch(score, { priority: 'auto' })
       .then((r) => (r.ok ? r.arrayBuffer() : undefined))
       .catch(() => undefined)
     // A failed speculative request must not prevent a retry at launch.
     void this.request.then((bytes) => {
-      if (!bytes && !this.loading) this.request = undefined
+      if (bytes) this.timing.musicBytesMs = Math.round(performance.now())
+      else if (!this.loading) this.request = undefined
     })
   }
 
@@ -44,15 +60,21 @@ export class BattleMusic {
     return this.loading ? 'loading' : 'idle'
   }
 
+  warm(ctx: AudioContext) {
+    if (this.enabled && !this.buffer && !this.failed && !this.loading) void this.prepare(ctx)
+  }
+
   private async prepare(ctx: AudioContext) {
     this.prefetch()
     this.loading = true
     try {
       const bytes = await this.request
       if (!bytes) throw Error('Music unavailable')
+      this.timing.musicDecodeMs = Math.round(performance.now())
       const decoded = await ctx.decodeAudioData(bytes)
       if (Math.abs(decoded.duration - 60) > 0.15) throw Error('Incomplete music')
       this.buffer = decoded
+      this.timing.musicReadyMs = Math.round(performance.now())
     } catch {
       this.failures++
       this.failed = true
@@ -69,8 +91,8 @@ export class BattleMusic {
 
   reset() {
     this.retry()
-    this.starts = this.resyncs = this.failures = 0
-    this.startTick = undefined
+    this.startTicks.length = this.resyncs = this.failures = 0
+    this.startTick = this.timing.musicStartMs = undefined
   }
 
   stop(fade = false) {
@@ -95,18 +117,20 @@ export class BattleMusic {
     }
   }
 
-  step(ctx: AudioContext | undefined, tick: number, events: readonly SimEvent[]) {
+  step(ctx: AudioContext | undefined, tick: number, events: readonly SimEvent[], levelLength = 60 * TICK_HZ) {
     if (!ctx || !this.enabled || this.failed) {
       if (this.voice) this.stop()
       return
     }
     if (!this.buffer) {
-      if (!this.loading) void this.prepare(ctx)
+      this.warm(ctx)
       return
     }
     const now = ctx.currentTime,
       position = tick / TICK_HZ
-    if (this.ended || position >= Math.min(60, this.buffer.duration)) return
+    const loop = levelLength > 60 * TICK_HZ
+    const period = Math.min(60, this.buffer.duration)
+    if (this.ended || tick >= levelLength || (!loop && position >= period)) return
     // A background interruption or a long dropped-frame interval can separate
     // the wall clock from the fixed-step simulation. Ignore normal frame jitter.
     if (
@@ -138,9 +162,12 @@ export class BattleMusic {
         }
         if (this.fading?.source === source) this.fading = undefined
       }
-      source.start(now, Math.min(position, this.buffer.duration))
-      this.starts++
+      source.loop = loop
+      if (loop) source.loopEnd = period
+      source.start(now, loop ? position % period : position)
+      this.startTicks.push(tick)
       this.startTick ??= tick
+      this.timing.musicStartMs ??= Math.round(performance.now())
     }
     if (
       events.some(

@@ -3,7 +3,9 @@ import { FIELD_H, FIELD_W, type SimSnapshot } from '../../src/contract'
 import { CATALOG } from '../../src/sim'
 import { linear } from './pixels'
 
-export const kinds = ['drone', 'dart', 'turret', 'mine', 'core'] as const
+export const wingKinds = ['manta', 'pike', 'bastion'] as const
+const original = ['drone', 'dart', 'turret', 'mine', 'core'] as const
+export const kinds = [...original, ...wingKinds] as const
 type Kind = (typeof kinds)[number]
 export type Sample = { kind: Kind; id: number; ratio: number; hit: number }
 
@@ -61,9 +63,9 @@ export function sampleUnits({ data, width, height }: ImageData, s: SimSnapshot) 
   return result
 }
 
-export function summarize(rows: { id: string; samples: Sample[] }[]) {
+export function summarize(rows: { id: string; samples: Sample[] }[], models: readonly Kind[] = original) {
   return [true, false].flatMap((depth) =>
-    kinds.map((kind) => {
+    models.map((kind) => {
       const samples = rows
         .filter((row) => row.id.endsWith('-d' + Number(depth)))
         .flatMap((row) => row.samples.filter((s) => s.kind === kind).map((s) => ({ frame: row.id, ...s })))

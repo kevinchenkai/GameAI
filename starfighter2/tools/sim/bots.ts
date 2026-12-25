@@ -83,7 +83,7 @@ export function shooterBot(): Bot {
     act(s) {
       const p = s.player
       const ship = byKind(s, 'gunship').find(e => e.trans >= 1)
-      const target = ship ?? byKind(s, 'drone').filter(e => e.trans >= 1 && e.y < p.y - 80)
+      const target = ship ?? s.entities.filter(e => (e.kind === 'drone' || e.kind === 'manta' || e.kind === 'bastion' || e.kind === 'pike') && e.trans >= 1 && e.y < p.y - 80)
         .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]
       const [vx, vy] = steer(s, target ? target.x : 240, 600)
       return drag(vx, vy)
@@ -99,7 +99,7 @@ export function lockerBot(greedy = false): Bot {
   let lifted = false
   return {
     name: greedy ? 'locker-greedy' : 'locker',
-    describe: greedy ? '锁定供能器并攒满 4 锁（满锁自动发射）' : '锁定供能器，锁满 3 锁立即抬指',
+    describe: greedy ? '锁定供能器并攒满 4 锁（满锁自动发射）' : '锁定供能器，可拆核或满锁时立即抬指',
     reset() { lifted = false },
     act(s) {
       const p = s.player
@@ -108,15 +108,15 @@ export function lockerBot(greedy = false): Bot {
       const mine = byKind(s, 'mine').filter(e => e.targetable && e.locks < e.lockHp)
         .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]
       let gx = 240, gy = 600
-      if (core && core.locks < core.lockHp) { gx = core.x; gy = core.y + off }
+      if (core && core.locks < core.hp) { gx = core.x; gy = core.y + off }
       else if (greedy && core && p.lockTotal < p.lockCap && mine) { gx = mine.x; gy = mine.y + off }
       else if (!core && mine) { gx = mine.x; gy = mine.y + off }
-      const ready = !greedy && core !== undefined && core.locks >= core.lockHp
+      const ready = !greedy && core !== undefined && (core.locks >= core.hp || p.lockTotal === p.lockCap)
       if (ready && !lifted) {
         lifted = true
         return { ...drag(0, 0, false), fire: 'lift' }
       }
-      if (!core) lifted = false
+      if (!ready) lifted = false
       const [vx, vy] = steer(s, gx, clampY(gy))
       return drag(vx, vy)
     },

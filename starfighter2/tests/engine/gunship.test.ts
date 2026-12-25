@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { test, expect, vi } from 'vitest'
-import { Mesh } from 'three'
+import { Mesh, type MeshBasicMaterial, type MeshStandardMaterial } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { prepareGunships, armorTier, poseGunship } from '../../src/render/gunship'
+import { wreckMaterials } from '../../src/render/wreck'
 import { effectLifetime, warningRadius } from '../../src/engine/feedback'
 import { renderCue } from '../../src/audio/effects'
 
@@ -71,5 +72,36 @@ test('the two mechanical transients have opposite pitch sweeps in separate bands
     }
   } finally {
     noise.mockRestore()
+  }
+})
+
+test('A/B wrecks reuse prewarmed paints, preserve the last charge and never mutate the live hull', async () => {
+  const data = readFileSync('src/assets/gunship-v2.glb')
+  const { A, B } = prepareGunships(
+    (await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer, '')).scene,
+  )
+  const pool = wreckMaterials()
+  const previews = [pool.preview(A), pool.preview(B)]
+  for (const index of [0, 1, 1, 0]) {
+    const ship = (index ? B : A).clone()
+    const armor = (ship.getObjectByName('Armor') as Mesh).material as MeshStandardMaterial
+    const power = (ship.getObjectByName('Power') as Mesh).material as MeshBasicMaterial
+    const warmArmor = (previews[index].getObjectByName('Armor') as Mesh).material as MeshStandardMaterial
+    const warmPower = (previews[index].getObjectByName('Power') as Mesh).material as MeshBasicMaterial
+    armor.emissive.setHex(0x25202e)
+    power.color.setScalar(index ? 0.58 : 0.91)
+    const paints = pool.apply(ship)
+    expect(paints).toHaveLength(index ? 4 : 2)
+    expect((ship.getObjectByName('Armor') as Mesh).material).toBe(warmArmor)
+    expect((ship.getObjectByName('Power') as Mesh).material).toBe(warmPower)
+    expect(warmArmor.emissive.getHex()).toBe(0)
+    expect(warmPower.color.equals(power.color)).toBe(true)
+    for (const paint of paints) {
+      expect(paint).toMatchObject({ opacity: 1, transparent: true, depthWrite: false })
+      paint.opacity = 0
+    }
+    expect(armor.emissive.getHex()).toBe(0x25202e)
+    expect(armor).toMatchObject({ opacity: 1, transparent: false, depthWrite: true })
+    expect(power.opacity).toBe(1)
   }
 })

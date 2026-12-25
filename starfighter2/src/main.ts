@@ -2,10 +2,11 @@ import { previewSettings } from './engine/vfx'
 import './style.css'
 import { button, element, label } from './ui/dom'
 import { formatScore, showPanel } from './ui/panel'
+import { flagshipPrompt } from './ui/flagship'
 import { DesktopFeedback } from './ui/desktop'
 import { bindShowcase } from './ui/showcase'
 import { TICK_HZ, type LevelId, type Replay, type SimInit } from './contract'
-import { PROMPTS } from './sim'
+import { PROMPTS, UPGRADES } from './sim'
 import { Effects } from './audio/effects'
 import { BattleMusic } from './audio/music'
 import { StepClock } from './engine/clock'
@@ -16,19 +17,10 @@ import { createRange } from './render/range'
 import { createOverlay } from './render/overlay'
 
 const vfx = previewSettings(location.search)
+let previousSubmitMs: number | undefined
 let previousFrame = 0,
   endAt = 0
 const canvas = element('space') as HTMLCanvasElement
-const range = (() => {
-  try {
-    return createRange(canvas, vfx)
-  } catch (reason) {
-    element('intro').textContent = '无法启动 3D 画面，请检查浏览器的 WebGL 2 支持。'
-    element('tools').hidden = true
-    throw reason
-  }
-})()
-const overlay = createOverlay(element('marks') as HTMLCanvasElement, undefined, vfx)
 const clock = new StepClock()
 const controls = new Controls()
 const showcase = bindShowcase()
@@ -44,8 +36,15 @@ const desktop = new DesktopFeedback()
 const deck = element('desktop-controls')
 const hint = touch ? '拖动准星锁住舰腹，抬指齐射' : 'WASD / 方向键移动 · 主炮自动开火 · 空格齐射'
 const progress = document.querySelector('progress')!
-const defaultInit: SimInit = { seed: 1, levelId: params.get('level') === 'gunship-01' ? 'gunship-01' : 'm0' }
-const scoreKey = 'sf2.best.' + defaultInit.levelId
+const requested = params.get('level')
+const longLevel = requested === 'm1' ? 'm1' : 'm1b'
+const defaultInit: SimInit = {
+  seed: 1,
+  levelId: requested === 'gunship-01' || requested === 'm0' ? requested : longLevel,
+}
+const scoreKey = () => 'sf2.best.' + defaultInit.levelId
+const weapons = ['', '交替', '速射', '双发', '翼炮']
+const sectors = ['断环入口', '交叉火网', '旗舰突围']
 const measure = params.has('perf')
 const baseline = measure && params.get('baseline') === '1' ? new IdleBaseline() : undefined
 let sampling = false
@@ -65,7 +64,7 @@ let graphicsLost = false
 let contextLosses = 0
 let best = 0
 try {
-  best = Number(localStorage.getItem(scoreKey)) || 0
+  best = Number(localStorage.getItem(scoreKey())) || 0
   sound.enabled = localStorage.getItem('sf2.audio') !== 'off'
   music.enabled = localStorage.getItem('sf2.music') !== 'off'
 } catch {
@@ -78,9 +77,23 @@ function prefetchMusic() {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
   if (screen === 'title' && sound.enabled && !connection?.saveData) music.prefetch()
 }
+// Start the enabled soundtrack before scene construction and secondary model downloads.
+prefetchMusic()
+const range = (() => {
+  try {
+    return createRange(canvas, vfx)
+  } catch (reason) {
+    element('intro').textContent = '无法启动 3D 画面，请检查浏览器的 WebGL 2 支持。'
+    element('tools').hidden = true
+    throw reason
+  }
+})()
+const overlay = createOverlay(element('marks') as HTMLCanvasElement, undefined, vfx)
+let launchMs = 0
 let displayedMusic = music.status
 function updateSound() {
   if (!sound.activeContext) music.stop()
+  else if (screen === 'playing') music.warm(sound.activeContext)
   const status = sound.status
   button('music').setAttribute('aria-pressed', String(music.enabled))
   displayedMusic = music.status
@@ -138,6 +151,26 @@ function updateHud() {
   progress.value = s.tick / s.levelLength
   const level = flight.sim.init.levelId
   const seconds = s.tick / TICK_HZ
+  const rank = p.weaponLevel
+  const upgraded = !!p.upgradedAt && s.tick - p.upgradedAt < 2.5 * TICK_HZ
+  element('weapon').hidden = !rank
+  const core = rank && s.entities.find((e) => e.kind === 'core' && e.flagship)
+  if (rank) {
+    const sector = Math.min(2, Math.floor(seconds / 60))
+    const flagship = core && s.entities.find((e) => e.id === core.parent)
+    label(
+      'level',
+      (flight.watching ? '回放 · ' : '') +
+        (flagship
+          ? level === 'm1b' && core
+            ? '旗舰 · 核心 ' + core.hp + '/' + core.lockHp
+            : '旗舰 ' + Math.ceil((100 * flagship.hp) / flagship.hpMax) + '%'
+          : '0' + (sector + 1) + '  /  ' + sectors[sector]),
+    )
+    label('power', weapons[rank])
+    label('rank', 'Lv.' + rank)
+    element('weapon').toggleAttribute('data-upgraded', upgraded)
+  }
   let prompt = p.lockTotal ? (touch ? '抬指齐射' : '松开左键或按空格齐射') : '准星扫过浮雷、炮台或供能器'
   if (screen === 'result') prompt = '本次飞行结束'
   else if (flight.watching) prompt = '回放中'
@@ -145,7 +178,17 @@ function updateHud() {
   else if (overlay.teaching && (touch || p.lockTotal)) prompt = '移开准星，锁定会保留'
   else if (level === 'm0' && seconds >= 35) prompt = touch ? '剩余时间' : '主炮自动开火 · 锁定后空格齐射'
   else if (s.prompt) prompt = PROMPTS[s.prompt][touch ? 'touch' : 'desktop']
-  else if (level === 'm0' && seconds >= 20 && seconds < 25) prompt = '空心弹正在上浮，变实后躲避'
+  else if (seconds >= 20 && seconds < 25 && (level === 'm0' || rank)) prompt = '空心弹正在上浮，变实后躲避'
+  else if (rank && !p.lockTotal && seconds >= 4) {
+    const next = UPGRADES[rank - 1]
+    const kills = p.defeated ?? 0
+    if (seconds >= 157 && seconds < 160) prompt = '旗舰接近 · 锁住左舷供能器'
+    else if (next && kills >= next.kills)
+      prompt = weapons[next.level] + '就绪 · ' + Math.ceil(next.earliest - seconds) + ' 秒后升级'
+    else if (next)
+      prompt = '击毁 ' + kills + '/' + next.kills + ' · ' + Math.ceil(next.guaranteed - seconds) + ' 秒内升级'
+    else prompt = '翼炮已展开 · 主炮自动开火'
+  }
   if (!deck.hidden) {
     const cue = desktop.describe(s)
     if (cue.prompt && (!overlay.teaching || cue.state !== 'ready')) prompt = cue.prompt
@@ -153,6 +196,19 @@ function updateHud() {
     if (deck.dataset.state !== cue.state) deck.dataset.state = cue.state
     if (deck.hasAttribute('data-precise') !== controls.precise)
       deck.toggleAttribute('data-precise', controls.precise)
+  }
+  if (!flight.watching && rank && upgraded && screen === 'playing' && !p.lockTotal)
+    prompt = '火力升级  /  Lv.' + rank + ' ' + weapons[rank]
+  if (!flight.watching && level === 'm1b' && screen === 'playing') {
+    if (overlay.danger) prompt = '先躲弹'
+    else if (core) prompt = flagshipPrompt(s, core, touch, flight.sim.tuning) || prompt
+    else if (overlay.clearNow) prompt = (touch ? '抬指' : '空格') + '齐射 · 拆核清弹'
+    else if (vfx.guide && overlay.hintBox?.gain) {
+      prompt =
+        p.lockTotal === 1 && s.entities.some((e) => e.kind === 'turret' && e.locks)
+          ? '两座炮台 · 各锁两格合击'
+          : '移开保锁 · 再锁 ' + (p.lockCap - p.lockTotal) + ' 格可合击'
+    } else if (seconds >= 157 && seconds < 159 && !p.lockTotal) prompt = '左舷核心 8 格 · 可分次击破'
   }
   label('prompt', prompt)
   label('time', ((s.levelLength - s.tick) / TICK_HZ).toFixed(1) + 's')
@@ -172,6 +228,7 @@ function show(next: typeof screen, newRecord = false) {
   updateSound()
   element('audio-tip').hidden = true
   previousFrame = 0
+  previousSubmitMs = undefined
   meter.interrupt()
   dirty = true
   controls.reset()
@@ -190,16 +247,18 @@ function show(next: typeof screen, newRecord = false) {
     deck.dataset.state = 'idle'
     deck.removeAttribute('data-precise')
   }
-  label(
-    'level',
-    flight.watching
-      ? '飞行回放'
-      : demo
-        ? '齐射演示'
-        : defaultInit.levelId === 'm0'
-          ? '断环突袭  /  60 s'
-          : '首舰演练  /  24.5 s',
-  )
+  const long = defaultInit.levelId === 'm1' || defaultInit.levelId === 'm1b'
+  const title = long
+    ? defaultInit.levelId === 'm1b'
+      ? '断环突围 B · 180 s'
+      : '断环突围 A · 180 s'
+    : defaultInit.levelId === 'm0'
+      ? '断环突袭 · 60 s'
+      : '首舰演练 · 24.5 s'
+  label('level', flight.watching ? '飞行回放' : demo ? '齐射演示' : long ? '三阶段  /  四级火力' : title)
+  label('mission-name', title)
+  label('mission', long ? '切换 60s' : '切换 180s')
+  label('start', long ? '开始突围' : '开始突袭')
   label('best', formatScore(best))
   if (next === 'paused' || next === 'result') {
     showPanel(
@@ -214,7 +273,10 @@ function show(next: typeof screen, newRecord = false) {
 }
 
 function launch(levelId: LevelId = defaultInit.levelId, playback?: ReturnType<typeof verifyReplay>) {
+  launchMs = Math.round(performance.now())
   desktop.reset()
+  vfx.quality.reset()
+  if (screen !== 'title') range.retryFailed()
   range.clear()
   overlay.reset()
   sound.resetTiming()
@@ -240,7 +302,7 @@ function finish() {
   if (newRecord) {
     best = s.score
     try {
-      localStorage.setItem(scoreKey, String(best))
+      localStorage.setItem(scoreKey(), String(best))
     } catch {
       /* session only */
     }
@@ -259,10 +321,15 @@ function step() {
   if (measure) meter.observe(flight.events)
   range.advance(flight.sim.snapshot, flight.events)
   overlay.advance(flight.sim.snapshot, flight.events)
-  music.step(sound.activeContext, flight.sim.snapshot.tick, flight.events)
+  music.step(sound.activeContext, flight.sim.snapshot.tick, flight.events, flight.sim.snapshot.levelLength)
   if (music.status !== displayedMusic) updateSound()
-  sound.beginTick(flight.events, flight.sim.snapshot.entities, vfx.quality.tier > 0 && air)
+  sound.beginTick(flight.events, flight.sim.snapshot.entities, vfx.quality.tier > 0 && air, overlay.clearNow)
+  let cannonPlayed = false
   for (const e of flight.events) {
+    if (e.t === 'spawn' && e.kind === 'shot') {
+      if (cannonPlayed) continue
+      cannonPlayed = true
+    }
     sound.play(
       e,
       flight.sim.snapshot.entities,
@@ -287,23 +354,43 @@ function frame(now: number) {
       startAfterSample?.()
     }
   } else if (screen === 'playing' || screen === 'title' || dirty) {
+    const previousTier = vfx.quality.tier
+    const previousPlayer = range.playerAdoptedAt
+    const previousUnits = range.unitsAdoptedAt
+    // Attribute the measured interval to the quality used to render it.
+    if (measure && screen === 'playing')
+      meter.record(now, flight.sim.snapshot.tick, vfx.enabled ? vfx.quality.tier : undefined)
     if (vfx.enabled && screen === 'playing') {
-      if (previousFrame) vfx.quality.sample(now - previousFrame)
+      if (previousFrame) vfx.quality.sample(now - previousFrame, flight.sim.snapshot.tick, previousSubmitMs)
       previousFrame = now
       const tier = String(vfx.quality.tier)
       if (canvas.dataset.quality !== tier) canvas.dataset.quality = tier
     }
-    if (measure && screen === 'playing')
-      meter.record(now, flight.sim.snapshot.tick, vfx.enabled ? vfx.quality.tier : undefined)
+    const recording = measure && screen === 'playing'
+    const automatic = screen === 'playing' && vfx.enabled && vfx.quality.fixed === undefined
+    const start = recording || automatic ? performance.now() : 0
     const alpha = screen === 'playing' ? clock.advance(now, step) : 1
     const a = screen === 'playing' ? alpha : 1
     const { snapshot, tuning } = flight.sim
+    const trace = recording && screen === 'playing' && meter.traceFrame(snapshot.tick)
+    const updated = trace ? performance.now() : 0
     range.draw(snapshot, tuning, a, layered, screen === 'title' ? showcase(now / 48) : null)
+    const drawn = trace ? performance.now() : 0
+    if (measure && screen === 'playing') {
+      if (previousTier !== vfx.quality.tier) meter.transition('quality', snapshot.tick, Number(canvas.dataset.worldDpr))
+      if (previousPlayer !== range.playerAdoptedAt) meter.transition('swift', snapshot.tick)
+      if (previousUnits !== range.unitsAdoptedAt) meter.transition('units', snapshot.tick)
+    }
     if (screen !== 'title') {
       const resultTail =
         screen === 'result' ? Math.max(0, Math.floor(((now - endAt) * TICK_HZ) / 1000)) : undefined
       overlay.draw(snapshot, tuning, a, debug, layered, resultTail, flight.sim.init.mode?.volley === 'auto')
       updateHud()
+      if (trace || automatic) {
+        const end = performance.now()
+        previousSubmitMs = end - start
+        if (trace) meter.submitted(snapshot.tick, vfx.quality.tier, start, updated, drawn, end)
+      }
     }
     const hidden = !debug || screen !== 'playing'
     if (element('fps').hidden !== hidden) element('fps').hidden = hidden
@@ -324,7 +411,9 @@ function changeDepth() {
   dirty = true
 }
 function pause() {
-  if (screen === 'playing') show('paused')
+  if (screen !== 'playing') return
+  if (measure) meter.pausedAt(flight.sim.snapshot.tick)
+  show('paused')
 }
 function error(message: string) {
   label('error', message)
@@ -349,8 +438,14 @@ function download() {
         ...recording,
         diagnostics: {
           version: 1,
+          build: new URL(import.meta.url).pathname.split('/').pop(),
           playback: flight.watching,
           units: canvas.dataset.units,
+          unitsAdoptedAt: range.unitsAdoptedAt,
+          playerModel: canvas.dataset.model,
+          playerAdoptedAt: range.playerAdoptedAt,
+          startup: { launchMs, ...range.playerTiming, ...music.timing },
+          gunshipModel: canvas.dataset.gunship,
           worldDpr: Number(canvas.dataset.worldDpr),
           hudDpr: Math.min(2, devicePixelRatio),
           depth: layered,
@@ -368,6 +463,9 @@ function download() {
           airEnabled: soundV2 && air,
           viewport: [innerWidth, innerHeight],
           dpr: devicePixelRatio,
+          qualityChanges: vfx.quality.changes,
+          pacing30: vfx.quality.pacing,
+          qualityMode: params.get('quality') ?? 'auto',
           frames: meter.report(),
         },
       }
@@ -394,6 +492,21 @@ controls.bind(
 on('start', () => {
   launch()
   sound.unlock('launch')
+})
+on('mission', () => {
+  defaultInit.levelId = defaultInit.levelId === 'm1' || defaultInit.levelId === 'm1b' ? 'm0' : longLevel
+  try {
+    best = Number(localStorage.getItem(scoreKey())) || 0
+  } catch {
+    best = 0
+  }
+  const url = new URL(location.href)
+  url.searchParams.set('level', defaultInit.levelId)
+  url.searchParams.delete('replay')
+  url.searchParams.delete('at')
+  history.replaceState(null, '', url)
+  launch()
+  show('title')
 })
 on('demo', () => {
   launch('stub-gunship-01')
@@ -465,7 +578,7 @@ function setGraphicsLost(lost: boolean) {
     pause()
     if (sampling) baseline?.interrupt()
   }
-  for (const id of ['start', 'continue', 'demo', 'load']) button(id).disabled = lost
+  for (const id of ['start', 'continue', 'demo', 'load', 'mission', 'home']) button(id).disabled = lost
   element('graphics-status').hidden = !lost
   dirty = true
 }
@@ -514,7 +627,6 @@ window.addEventListener('keydown', (e) => {
 label('hint', hint)
 changeDepth()
 show('title')
-prefetchMusic()
 if (baseline) {
   void range.ready.then(() => {
     if (screen !== 'title') return
@@ -529,7 +641,7 @@ if (sample && /^[a-z0-9_-]+$/i.test(sample)) {
     .then((response) => response.json())
     .then(async (data) => {
       // On a cold visit the tiny replay can beat the GLB. Give the model a bounded
-      // head start without blocking manual launch or replacing a hull mid-flight.
+      // head start without blocking manual launch. Late arrival uses the same safe swap gate.
       if (baseline) await range.ready
       else await Promise.race([range.ready, new Promise((resolve) => setTimeout(resolve, 1500))])
       if (screen !== 'title') return
@@ -565,6 +677,7 @@ if (import.meta.env.DEV) {
         meter = new FrameMeter()
         lastReplay = undefined
         desktop.reset()
+        vfx.quality.reset()
         range.clear()
         overlay.reset()
         sound.resetTiming()

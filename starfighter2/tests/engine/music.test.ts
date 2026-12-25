@@ -112,7 +112,7 @@ it('shares one compressed prefetch and waits for an unlocked context before deco
   music.step(ctx, 12, [])
   expect(fetch).toHaveBeenCalledOnce()
   expect(start).toHaveBeenCalledWith(0, 0.2)
-  expect(music.report()).toEqual({ starts: 1, failures: 0, resyncs: 0 })
+  expect(music.report()).toEqual({ starts: 1, startTicks: [12], failures: 0, resyncs: 0 })
 })
 
 it('recovers from speculative download failure and reuses decoded audio across ten restarts', async () => {
@@ -128,7 +128,7 @@ it('recovers from speculative download failure and reuses decoded audio across t
     expect(music.report().starts).toBe(1)
     clock.currentTime += 2
     music.step(ctx, 2, [])
-    expect(music.report()).toMatchObject({ starts: 2, resyncs: 1 })
+    expect(music.report()).toMatchObject({ starts: 2, startTicks: [1, 2], resyncs: 1 })
     music.step(undefined, 3, [])
     expect(music.status).toBe('idle')
     music.step(ctx, 4, [])
@@ -163,4 +163,42 @@ it('retires only the current natural ending and never retriggers its last few ti
   music.step(ctx, 1, [])
   expect(music.status).toBe('playing')
   expect(start).toHaveBeenCalledTimes(3)
+})
+
+it('keeps one voice across both minute boundaries and seeks into the correct loop in M1', async () => {
+  const { ctx, music, start, clock } = rig()
+  const sources: AudioBufferSourceNode[] = []
+  const create = ctx.createBufferSource.bind(ctx)
+  ctx.createBufferSource = () => {
+    const source = create()
+    sources.push(source)
+    return source
+  }
+  music.step(ctx, 1, [], 10800)
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  music.step(ctx, 3540, [], 10800)
+  expect(sources[0]).toMatchObject({ loop: true, loopEnd: 60 })
+  clock.currentTime = 2
+  music.step(ctx, 3660, [], 10800)
+  clock.currentTime = 62
+  music.step(ctx, 7260, [], 10800)
+  expect(start).toHaveBeenCalledOnce()
+  music.stop()
+  music.step(ctx, 9720, [], 10800)
+  expect(start).toHaveBeenLastCalledWith(62, 42)
+  expect(music.report().resyncs).toBe(0)
+})
+
+it('starts decoding on unlock, never starts a voice before the first simulation tick', async () => {
+  const { ctx, music, fetch, start } = rig()
+  music.prefetch()
+  music.warm(ctx)
+  music.warm(ctx)
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(ctx.decodeAudioData).toHaveBeenCalledTimes(1)
+  expect(start).not.toHaveBeenCalled()
+  music.step(ctx, 1, [])
+  expect(start).toHaveBeenCalledWith(0, 1 / 60)
+  expect(music.startTick).toBe(1)
 })

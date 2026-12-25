@@ -18,6 +18,7 @@
     "art:clip": "tsx tools/art/clip.ts",
     "art:flight": "tsx tools/art/flight.ts",
     "test:browser": "tsx tools/art/browser.ts",
+    "art:ships": "tsx tools/art/ship-perf.ts",
     "art:check": "tsx tools/art/check.ts"
   },
   "dependencies": {

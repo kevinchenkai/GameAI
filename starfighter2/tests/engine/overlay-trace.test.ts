@@ -1,3 +1,4 @@
+import { Entity } from '../../src/sim/world'
 import { readFileSync, readdirSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { Replay, SimEvent } from '../../src/contract'
@@ -264,4 +265,112 @@ it('keeps the observed legacy ring duration across new locks unless the deadline
   expect(sample(244, 18, 2)).toBeCloseTo(0.5)
   overlay.reset()
   expect(sample(300, 75, 1)).toBeCloseTo(0.5)
+})
+
+it('yields M1B combo guidance to an incoming round without hiding the shot, locks or available clear', () => {
+  const sim = createSim({ levelId: 'm1b', seed: 1 })
+  const p = { ...sim.snapshot.player, lockTotal: 2 }
+  const core = new Entity(1, 'core', 'below', 220, 320)
+  const mine = new Entity(2, 'mine', 'below', 55, 180)
+  const bullet = new Entity(3, 'flak', 'plane', p.x, p.y - 68)
+  core.targetable = mine.targetable = true
+  core.locks = 2
+  bullet.owner = core.parent = 4
+  bullet.py -= 2.6
+  const s = { ...sim.snapshot, tick: 6262, player: p, entities: [core, mine, bullet] }
+  const marks = new Set<string>()
+  const hud = createOverlay(headless(), (sig, id) => marks.add(sig + id))
+  function draw() {
+    marks.clear()
+    hud.advance(s, [])
+    hud.draw(s, sim.tuning, 1, false, true)
+    s.tick++
+  }
+  draw()
+  expect(marks.has('warning3') && marks.has('gain450')).toBe(true)
+  bullet.harmful = true
+  draw()
+  expect(hud.danger).toBe(true)
+  expect(hud.teaching).toBe(false)
+  expect(marks.has('mult2') && marks.has('solid3')).toBe(true)
+  expect([...marks].filter((m) => /^(gain|candidate|pointer)/.test(m))).toEqual([])
+  bullet.py = bullet.y + 2.6
+  draw()
+  expect(marks.has('gain450')).toBe(true)
+  bullet.py = bullet.y - 2.6
+  bullet.x = bullet.px = p.x + 40
+  draw()
+  expect(marks.has('gain450')).toBe(true)
+  bullet.x = bullet.px = p.x
+  core.locks = p.lockTotal = 3
+  draw()
+  expect(hud.danger).toBe(false)
+  expect(marks.has('clearCount1') && marks.has('solid3')).toBe(true)
+  core.locks = p.lockTotal = 2
+  s.levelId = 'm1'
+  draw()
+  expect(hud.danger).toBe(false)
+})
+
+it('keeps an active warning across lifts until the round passes, without warning every unlocked pilot', () => {
+  const sim = createSim({ levelId: 'm1b', seed: 1 })
+  const p = { ...sim.snapshot.player }
+  const core = new Entity(1, 'core', 'below', 200, 300)
+  core.targetable = true
+  const bullet = new Entity(2, 'bullet', 'plane', p.x, p.y - 68)
+  bullet.harmful = true
+  bullet.py -= 2.6
+  const s = { ...sim.snapshot, player: p, entities: [core, bullet], tick: 6261 }
+  const hud = createOverlay(headless())
+  hud.advance(s, [])
+  expect(hud.danger).toBe(false)
+  for (let tick = 6262; tick <= 6288; tick++) {
+    s.tick = tick
+    p.lockTotal = core.locks = tick < 6275 || tick === 6284 ? 1 : 0
+    bullet.py = bullet.y
+    bullet.y += 2.4
+    hud.advance(s, [])
+    expect(hud.danger).toBe(true)
+    expect(hud.teaching).toBe(false)
+  }
+  s.tick++
+  bullet.py = bullet.y
+  bullet.y = p.y + 1
+  hud.advance(s, [])
+  expect(hud.danger).toBe(false)
+  core.locks = p.lockTotal = 1
+  bullet.y = p.y - 40
+  bullet.py = bullet.y - 2.6
+  hud.advance(s, [])
+  expect(hud.danger).toBe(true)
+  hud.reset()
+  expect(hud.danger).toBe(false)
+})
+
+it('uses the matching flakSolid event on the scroll-to-flight tick, then resumes velocity tracking', () => {
+  const sim = createSim({ levelId: 'm1b', seed: 1 })
+  const p = { ...sim.snapshot.player, lockTotal: 1 }
+  const flak = new Entity(12, 'flak', 'plane', p.x - 70, p.y)
+  flak.harmful = true
+  flak.py -= 1.5
+  const s = { ...sim.snapshot, player: p, entities: [flak], tick: 101 }
+  const hud = createOverlay(headless())
+  const solid = { t: 'flakSolid', id: 12, x: flak.x, y: flak.y, tick: s.tick } as const
+  hud.advance(s, [
+    { ...solid, id: 13 },
+    { ...solid, tick: 100 },
+  ])
+  expect(hud.danger).toBe(false)
+  hud.advance(s, [solid])
+  expect(hud.danger).toBe(true)
+  s.tick++
+  flak.py = flak.y
+  flak.x += 2.66
+  hud.advance(s, [])
+  expect(hud.danger).toBe(true)
+  s.tick++
+  flak.px = flak.x
+  flak.x -= 2.66
+  hud.advance(s, [])
+  expect(hud.danger).toBe(false)
 })

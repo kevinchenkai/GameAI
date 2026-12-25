@@ -23,6 +23,9 @@
   section {position:absolute;inset:auto 20px 17px;display:flex;align-items:baseline;gap:13px;font-size:23px;font-weight:600;letter-spacing:2px}
   section small {font-size:13px;color:#b2adf1}
   footer {padding-top:20px}
+  body.wings article {grid-column:span 2;height:390px}
+  body.wings section {bottom:45px}
+  article p {position:absolute;left:21px;bottom:16px;margin:0;font-size:15px;letter-spacing:1.2px;color:#b5c6e4}
 </style>
 <header><div><strong>STAR FIGHTER <em>2</em></strong><label>敌方图鉴</label></div><small>M0.5 &nbsp;/&nbsp; VOL. 01</small></header>
 <main></main>
@@ -30,6 +33,13 @@
 <script type="module">
   import { WebGLRenderer, Scene, OrthographicCamera, HemisphereLight, DirectionalLight, Vector3, Box3 } from 'three'
   import { loadUnits, unitFleet, unitKinds } from '../../src/render/units'
+  const wings=new URLSearchParams(location.search).has('m1')
+  if(wings) {
+    document.body.classList.add('wings')
+    document.querySelector('header label').textContent='断环突围 · 敌机图鉴'
+    document.querySelector('header small').textContent='M1  /  VOL. 02'
+    document.querySelector('footer span:last-child').textContent='ORBITAL  —  02'
+  }
   const library=await loadUnits(), fleet=unitFleet(library)
   const scene = new Scene()
   scene.add(new HemisphereLight(0xe6efff,0x5854aa,1.45))
@@ -40,14 +50,19 @@
   }
   const renderer = new WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
   for(const [i,kind] of unitKinds.entries()){
+    if(wings !== (i >= 5)) continue
     const article=document.createElement('article')
-    const name=['无人机','快机','浮升炮台','浮雷','供能器'][i]
+    const name=['无人机','快机','浮升炮台','浮雷','供能器','蝠翼','枪骑','双砧'][i]
     const g=library[kind]
     const triangles=(g.index?.count??g.attributes.position.count)/3
     article.innerHTML='<canvas></canvas><aside><b>0'+(i+1)+'</b><span>'+triangles+' TRI</span></aside><section>'+ name +'<small>'+kind.toUpperCase()+'</small></section>'
+    if(wings) {
+      const tip=['三向散射  ·  穿过展开的弹隙','定向突进  ·  箭头出现后横移','双列封锁  ·  优先向外侧绕开'][i-5]
+      article.insertAdjacentHTML('beforeend','<p>'+tip+'</p>')
+    }
     document.querySelector('main').append(article)
     const model=fleet.preview(kind)
-    model.rotation.set([-.53,-.46,-.54,-.44,-.35][i],[.2,-.18,.12,.21,-.08][i],[-.39,.62,.21,-.29,.04][i])
+    model.rotation.set([-.53,-.46,-.54,-.44,-.35,-.54,-.37,-.48][i],[.2,-.18,.12,.21,-.08,.21,-.26,.22][i],[-.39,.62,.21,-.29,.04,-.32,.53,-.38][i])
     scene.add(model)
     const rect=new Box3().setFromObject(model,true)
     model.position.sub(rect.getCenter(new Vector3()))

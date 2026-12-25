@@ -3,14 +3,35 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { startSession } from './session'
 import { runBot } from '../sim/common'
-import { shooterBot, idleBot } from '../sim/bots'
+import { shooterBot, idleBot, lockerBot } from '../sim/bots'
 import type { Replay } from '../../src/contract'
 import { phaseReplay, phases, solidTick } from './phaseReplay'
 import { runReplay } from '../../src/sim'
 import type { checkHearts } from './hearts'
 import type { renderSeries } from './frame'
 import { captureMode } from './artifacts'
-import { summarize } from './contrast'
+import { summarize, wingKinds } from './contrast'
+
+function splitFlagshipReplay() {
+  const bot = lockerBot(true)
+  const steer = bot.act
+  bot.act = (s) => {
+    const input = steer(s)
+    return s.entities.some((e) => e.flagship && e.hp === e.hpMax && e.locks === 3)
+      ? { ...input, fire: 'lift', pointerDown: false }
+      : input
+  }
+  const { replay, events } = runBot(bot, { seed: 1, levelId: 'm1b' })
+  const damage = events.flatMap((e) =>
+    e.t === 'damage' && e.by === 'lock' && e.tick >= 9540 ? [[e.tick, e.hp]] : [],
+  )
+  assert.deepEqual(damage, [
+    [9672, 5],
+    [9756, 1],
+    [9915, 0],
+  ])
+  return replay
+}
 
 const low = process.argv.includes('--low')
 const compare = process.argv.includes('--units')
@@ -29,6 +50,8 @@ const sample: Record<string, number[]> = {
   pressure: [294, 396],
   i1: [600],
   shooter: [3515, 3518],
+  m1b: [9680, 9731, 9770, 9814],
+  m1: [3793, 4178, 4934, 7560, 8160, 9660, 10520],
 }
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => i + a)
 const cases: Record<string, number[]> = {
@@ -124,6 +147,97 @@ if (compare) {
   cases.r3.push(3261, 3270, 3282)
   cases.r2.push(381, 416, 458)
   cases.i1 = [600]
+  cases.m1bSplit = [...range(9671, 9675), ...range(9755, 9759), ...range(9914, 9918)]
+  cases.m1b = [9620, 9680, ...range(9726, 9733), 9740, 9770, ...range(9803, 9806), ...range(9810, 9816)]
+  cases.m1 = [
+    2503,
+    3599,
+    3600,
+    3670,
+    4050,
+    ...range(4116, 4125),
+    ...range(4709, 4755),
+    4767,
+    4870,
+    5399,
+    5400,
+    5401,
+    5940,
+    6244,
+    7199,
+    7200,
+    7560,
+    7620,
+    8099,
+    8100,
+    8101,
+    8160,
+    ...range(8329, 8354),
+    8366,
+    9200,
+    9540,
+    9600,
+    9660,
+    9728,
+    9730,
+    9750,
+    10170,
+    10450,
+    10799,
+    10800,
+  ]
+  // Paired warning and release, split shots, twin muzzle lanes and the last escort.
+  cases.m1.push(
+    3728,
+    3740,
+    3793,
+    3810,
+    4110,
+    4111,
+    4134,
+    4144,
+    4145,
+    4169,
+    4178,
+    4186,
+    4187,
+    4188,
+    4205,
+    4258,
+    4868,
+    4934,
+    4970,
+    5107,
+    5108,
+    5109,
+    6245,
+    6848,
+    6910,
+    7020,
+    7535,
+    7559,
+    7577,
+    7630,
+    7688,
+    7890,
+    8010,
+    8070,
+    9150,
+    9240,
+    9359,
+    9410,
+    9910,
+    10175,
+    10216,
+    10217,
+    10448,
+    10520,
+    10640,
+    10720,
+  )
+  for (const fire of [3770, 4910, 7991, 8030, 10490, 10571]) cases.m1.push(...range(fire - 1, fire + 2))
+  // No-kill stress run includes airframes that have normally been destroyed by this point.
+  cases.m1Pressure = [5040, 6540, 7671, 8160, 8400, 9360, 10260, 10413, 10800]
   cases.r10 = [800, 808, 1968, 2252, 2260, 3535]
   cases.r11 = [
     ...sequence(750, 780, [764, 765, 773]),
@@ -237,9 +351,20 @@ try {
     const replay: Replay =
       phase !== undefined
         ? phaseReplay(JSON.parse(readFileSync(files.r8, 'utf8')), phase)
-        : name === 'shooter' || name === 'idle'
-          ? runBot(name === 'idle' ? idleBot : shooterBot(), { seed: 1, levelId: 'm0' }).replay
-          : JSON.parse(readFileSync(files[name], 'utf8'))
+        : name === 'm1bSplit'
+          ? splitFlagshipReplay()
+          : name === 'm1' || name === 'm1b'
+            ? runBot(lockerBot(true), { seed: 1, levelId: name }).replay
+            : name === 'm1Pressure'
+              ? runBot(idleBot, {
+                  seed: 1,
+                  levelId: 'm1',
+                  mode: { volley: 'lift', invincible: true },
+                  tuning: { shotDamage: 0, lockTicks: 1e9 },
+                }).replay
+              : name === 'shooter' || name === 'idle'
+                ? runBot(name === 'idle' ? idleBot : shooterBot(), { seed: 1, levelId: 'm0' }).replay
+                : JSON.parse(readFileSync(files[name], 'utf8'))
     if (!runReplay(replay).ok) throw Error(name + ' replay mismatch')
     for (const depth of [true, false]) {
       const capture = (target: typeof page) =>
@@ -281,11 +406,23 @@ try {
   if (browserErrors.length) throw Error(browserErrors.slice(0, 2).join('\n'))
   run.write('report.json', JSON.stringify(results, null, 2))
   if (preview && !compare) {
+    const wings = summarize(
+      results.filter((row) => row.id.startsWith('m1-')),
+      wingKinds,
+    )
+    console.table(wings.map(({ depth, kind, n, p10 }) => ({ depth, kind, n, p10 })))
+    assert(
+      wings.every((row) => row.n >= 5 && row.p10 >= 3),
+      'M1 fighter contrast',
+    )
     for (const depth of [0, 1]) {
       const at = (name: string, tick: number) =>
         results.find((r) => r.id === name + '-' + tick + '-d' + depth)!
       const near = at('r9', 3423).near.find((round) => round.id === 723)
       assert(near && near.ratio >= 3 && near.gap < 2, 'Round 9 flak under the nose')
+      const overload = at('m1Pressure', 7671).units
+      assert(overload.instances === 16 && at('m1Pressure', 8400).units.batches === 6, 'M1 pressure coverage')
+      console.log('M1 pressure 7671', overload.triangles + overload.support)
       const peak = at('pressure', 294).units
       const first = at('i1', 600).units
       if (peak.instances !== 14 || !peak.triangles || !first.gunship || first.instances !== 12)

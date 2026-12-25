@@ -1,9 +1,18 @@
 # Star Fighter 2 · 断环突袭
 
-60 秒竖屏太空射击 Demo。拖动战机，主炮自动攻击飞行层敌机。用机头前方的准星扫过下层目标，移开后仍能保锁，抬指齐射。锁住炮舰供能器可以同时清掉它的弹幕。空心弹在上浮，转为实心后才会造成伤害。
+默认 180 秒竖屏太空射击，机库可切换到原版 60 秒。拖动战机，主炮自动攻击飞行层敌机。用机头前方的准星扫过下层目标，移开后仍能保锁，抬指齐射。击毁炮舰供能器时会清掉该舰的在途弹。空心弹在上浮，转为实心后才会造成伤害。
 
-**M0.6 稳定性与体验优化**。面向 iPhone Safari、Android Chrome，支持 Mac 和 PC 键鼠操作。当前构建包含 M0.5 模型与环境、战斗音乐、成绩面板和手机性能诊断。m0 保留模拟 0.2.0、接口 0.3.0。真机性能和五人首玩单独验收。
+**M1.2 断环突围 · B 版**。三段连续飞行，每分钟分别有 25、43、49 架飞行层敌机（含炮舰）。击毁空中或地面目标可更早升级雨燕，依次获得速射、双管齐发和外扩翼炮。无需额外按键，受击不掉级，重开回到一级。最后一艘旗舰在第 159 秒出现，左舷核心有 8 格血。回扫核心可补锁，两轮四锁可拆核，也能分多次打掉。坚持到 180 秒即成功。游戏使用原有战斗录音循环，A、B 和 M0 各自保存最高分。
 
+第二分钟起加入 3 种新敌机。蝠翼从中央射出三向弹，枪骑按箭头所示方向直冲，双砧发射两列平行弹，优先向外侧绕开。在机库点击左右箭头可查看战机，拖动可旋转。
+
+- [M1 工程收尾与真机验收](docs/M1_FINAL.md) · [最终并行复核任务](docs/design/m1-final-opus-brief.md)
+- [M1.2 加载、画质恢复与手机复测](docs/design/m1-2.md) · [Opus 并行复核任务](docs/design/m1-2-opus-brief.md)
+- [炮舰拆核性能专项与真机对照](docs/design/gunship-perf.md) · [第六轮 Opus 复核任务](docs/design/m1-06-opus-brief.md)
+- [M1 第一轮手机试玩](docs/replay/M1_01.md) · [第二轮手机试玩与性能复核](docs/replay/M1_02.md) · [第三轮 iPhone 试玩](docs/replay/M1_03.md) · [第四轮小米自动画质](docs/replay/M1_04.md) · [第五、六轮 iPhone 拆核对照](docs/replay/M1_06.md) · [第七轮 iPhone 低电量模式](docs/replay/M1_07.md) · [第八轮 iPhone 恢复 60 FPS](docs/replay/M1_08.md) · [第九轮小米全歼](docs/replay/M1_09.md)
+- [M1.1 旗舰与四锁收益](docs/design/m1-1.md) · [Opus 并行复核](docs/design/m1-1-opus-brief.md)
+- [M1 敌机图鉴](docs/tech/m1-wings.png) · [Blender 源文件](art/blender/wings-v1.blend) · [重新导出](docs/design/m1-180.md#三种新敌机)
+- [M1 关卡、升级和分工](docs/design/m1-180.md) · [独立复核说明](docs/design/m1-opus-brief.md)
 - [M0.6 改动、同帧对照与阴影性能测试](docs/M0_6.md) · [联合复核分工](docs/M0_GEMINI_FOLLOWUP.md)
 - [收尾说明、真机复测和验证记录](docs/M0_FINAL.md) · [第十一轮复盘](docs/replay/ROUND_11.md) · [首玩记录表](docs/design/m0-playtest.md)
 - [结算界面](docs/tech/m0-result.png) · [五类模型](docs/tech/units-v1/lineup.png) · [环境对照](docs/tech/orbit/compare.png) · [解体对照](docs/tech/orbit/breakup.png)
@@ -31,9 +40,9 @@ npm run dev
 | --- | --- |
 | `?perf=1&baseline=1` | 机库资源就绪后停绘约 2.3 秒，测空场帧率。手动开局可跳过 |
 | `?perf=1&shadows=0` | 仅在性能诊断时关闭实时阴影。导出 `diagnostics.shadows` 和 `contextLosses` |
-| `?perf=1` | 暂停和结算显示性能，下载的回放包含本机性能摘要与关键帧窗口 |
-| `?guide=0&perf=1` | 首玩两局均关闭额外的保锁教学 |
+| `?perf=1` | 暂停和结算显示性能，下载的回放包含构建标识、换档与暂停记录、炮舰击毁后 30 tick 和第 80、120 秒附近的逐帧记录 |
 | `?replay=pressure&at=41` | 从 41 秒开始看压力回放。可换成 i1、i2、locker |
+| `?level=m1b`、`?level=m1`、`?level=m0` | 默认 B（八血旗舰）、A（四血旗舰）和 60 秒「断环突袭」。复测旧版首玩用 `?level=m0&guide=0&perf=1` |
 | `?level=gunship-01` | 24.5 秒首舰演练。另有 stub-gunship-01 演示 |
 | `?units=legacy` | 对照 M0 的五类程序化模型。默认使用 Blender 版本 |
 | `?quality=low` | 固定低档。可选 medium、high，省略时自动调节 |
@@ -49,7 +58,8 @@ CHECK_ONLY=1 ./deploy.sh
 npm run sim:replay -- public/replays/pressure.json --analyze
 npm run sim:read -- tests/fixtures/replays/sf2-m0-3600-11.json --detail
 npx tsx tools/sim/fourlock.ts tests/fixtures/replays/sf2-m0-3600*.json
-npm run sim:bot -- --reach
+npm run sim:bot -- --level m1b --bot all --analyze
+npm run sim:bot -- --level m1b --reach
 ```
 
 第一条只在本地运行 lint、单测、类型检查、构建和发布清单检查。开发者如需解析结果，使用 `npm run --silent sim:replay -- <文件> --json`。手机原始回放保存在本地 `docs/replay/`，Git 只跟踪去除 UA 和录制时间的固定测试副本。仅 `public/replays/` 下的四个示例随网页构建。
@@ -60,6 +70,7 @@ npm run sim:bot -- --reach
 npm run build
 npm run test:browser
 npm run art:flight -- --vfx
+npm run art:ships
 npm run art:check -- --units
 npm run art:check -- --vfx --full
 ART_WIDTH=360 ART_HEIGHT=800 ART_DPR=2 npm run art:check -- --vfx
@@ -71,7 +82,7 @@ ART_WIDTH=402 ART_HEIGHT=714 ART_DPR=3 npm run art:check -- --vfx --low
 
 ## 美术检查缓存
 
-`art:check`、`art:flight`、`art:clip` 在仓库外为每次运行建独立目录，终端打印完整路径。Mac 默认在 `~/Library/Caches/GameAI/starfighter2/art-v1/`，其他平台使用系统缓存目录。可通过 `SF2_ARTIFACT_DIR` 指定缓存父目录，检查和清理都在它的 `art-v1/` 子目录生效。更换位置后，旧缓存需要用原来的配置清理。
+`art:check`、`art:flight`、`art:ships`、`art:clip` 在仓库外为每次运行建独立目录，终端打印完整路径。Mac 默认在 `~/Library/Caches/GameAI/starfighter2/art-v1/`，其他平台使用系统缓存目录。可通过 `SF2_ARTIFACT_DIR` 指定缓存父目录，检查和清理都在它的 `art-v1/` 子目录生效。更换位置后，旧缓存需要用原来的配置清理。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -92,7 +103,7 @@ ART_WIDTH=402 ART_HEIGHT=714 ART_DPR=3 npm run art:check -- --vfx --low
 
 | 目录 | 说明 |
 | --- | --- |
-| [src/contract](src/contract) · [src/sim](src/sim) | [接口 0.3.0](docs/CONTRACTS.md)、60 Hz 确定性模拟 0.2.0、[M0 波次和计分](docs/design/m0.md) |
+| [src/contract](src/contract) · [src/sim](src/sim) | [接口 0.6.0](docs/CONTRACTS.md)、60 Hz 确定性模拟（M0 0.2.0，A 0.4.1，B 0.5.0）、[M0 波次和计分](docs/design/m0.md) |
 | [src/engine](src/engine) · [src/input](src/input) · [src/ui](src/ui) | 固定步长、输入、回放会话、性能记录和机库 |
 | [src/render](src/render) · [src/audio](src/audio) | Three.js 世界层、Canvas 判定层、Web Audio。见[第九轮音画实现](docs/tech/ROUND_09.md) |
 | [art/blender](art/blender) · [tools/art](tools/art) | Blender 源文件、导出脚本和回归工具。详见[雨燕](docs/tech/SWIFT_V2.md)、[炮舰](docs/tech/GUNSHIP_V2.md)、[解体碎片](docs/tech/GUNSHIP_DEBRIS.md)和[敌方单位及环境](docs/M0_5.md) |

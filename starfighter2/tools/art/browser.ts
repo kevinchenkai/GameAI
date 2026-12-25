@@ -14,13 +14,30 @@ async function download(page: Page) {
   const data = JSON.parse(readFileSync(await file.path(), 'utf8')) as Replay & {
     diagnostics?: {
       units: string
+      unitsAdoptedAt?: number
+      playerAdoptedAt?: number
+      playerModel: string
+      startup: {
+        launchMs: number
+        playerRequestMs: number
+        playerBytesMs: number
+        playerParsedMs: number
+        playerReadyMs: number
+        musicStartMs: number
+        musicRequestMs: number
+        musicBytesMs: number
+        musicDecodeMs: number
+        musicReadyMs: number
+      }
+      qualityChanges: unknown[]
       worldDpr: number
       hudDpr: number
       playback: boolean
       shadows: boolean
       contextLosses: number
       baseline?: { fps: number; count: number }
-      musicSession: { starts: number; failures: number; resyncs: number }
+      build: string
+      musicSession: { starts: number; startTicks: number[]; resyncs: number; failures: number }
       frames: ReturnType<FrameMeter['report']>
     }
   }
@@ -38,7 +55,7 @@ async function interruptGraphics(page: Page) {
   await page.waitForSelector('main[data-screen=paused] #graphics-status')
   const before = await download(page)
   assert.equal(before.diagnostics?.contextLosses, 1)
-  assert(await page.locator('#continue').isDisabled())
+  for (const id of ['continue', 'home', 'mission']) assert(await page.locator('#' + id).isDisabled())
   await page.keyboard.press('p')
   await page.keyboard.press('r')
   assert.equal(await page.locator('#music').getAttribute('data-status'), 'idle')
@@ -46,10 +63,11 @@ async function interruptGraphics(page: Page) {
   await extension.dispose()
   await page.waitForSelector('main[data-screen=paused] #continue:enabled')
   assert(await page.locator('#graphics-status').isHidden())
+  assert(await page.locator('#home').isEnabled())
   assert.deepEqual((await download(page)).final, before.final)
   await page.locator('#continue').tap()
   await page.waitForFunction(
-    (tick) => document.querySelector('progress')!.value * 3600 > tick + 5,
+    (tick) => document.querySelector('progress')!.value * 10800 > tick + 5,
     before.ticks,
   )
   await page.waitForSelector('#music[data-status=playing]')
@@ -86,7 +104,23 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await page.goto(base + '?perf=1&guide=0&baseline=1')
     await page.waitForFunction(() => document.querySelector('#baseline')?.textContent?.includes('FPS'))
     assert.equal(tracks.length, 1, 'preload once in hangar')
+    assert.match(await page.locator('#mission-name').innerText(), /B · 180 s/)
+    await page.locator('#mission').click()
+    assert.match(await page.locator('#mission-name').innerText(), /60 s/)
+    await page.locator('#start').click()
+    await page.waitForSelector('main[data-screen=playing]')
+    await page.waitForFunction(() => document.querySelector('progress')!.value > 0.003)
+    await page.locator('#pause').click()
+    assert.equal((await download(page)).init.levelId, 'm0')
+    assert(await page.locator('#weapon').isHidden())
+    await page.locator('#home').click()
+    await page.locator('#mission').click()
     await page.waitForSelector('[data-units=blender]')
+    for (const label of ['无人机', '快机', '蝠翼', '枪骑', '双砧']) {
+      await page.locator('#next').click()
+      assert((await page.locator('#craft').innerText()).includes(label))
+    }
+    assert.match(await page.locator('#craft').innerText(), /向外侧绕开/)
     assert.equal(await page.evaluate(() => '__sf2' in window), false)
     assert.equal(await page.locator('#music').getAttribute('data-status'), 'idle')
     await page.locator('#start').click()
@@ -111,6 +145,8 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await page.locator('main[data-screen=paused]').waitFor()
     assert.equal(await page.locator('#music').getAttribute('data-status'), 'idle')
     const first = await download(page)
+    assert.equal(first.init.levelId, 'm1b')
+    assert.equal(await page.locator('#rank').textContent(), 'Lv.1')
     const inputs = runReplay(first).inputs
     assert(inputs.some((i) => i.dragDx !== 0))
     assert(inputs.some((i) => i.axisX === -1))
@@ -118,6 +154,9 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     assert(first.diagnostics?.frames.all?.count)
     assert.equal(first.diagnostics.shadows, true)
     assert(first.diagnostics.baseline && first.diagnostics.baseline.count > 10)
+    assert.match(first.diagnostics.build, /^index-[a-zA-Z0-9_-]+\.js$/)
+    assert.deepEqual(first.diagnostics.frames.pauseTicks, [first.ticks])
+    assert.equal(first.diagnostics.musicSession.startTicks.length, first.diagnostics.musicSession.starts)
     assert(first.diagnostics.musicSession.starts >= 2)
     assert.equal(first.diagnostics.musicSession.failures, 0)
     assert.equal(first.diagnostics.playback, false)
@@ -141,7 +180,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     assert(fit, 'paused HUD must survive a resize')
     await page.locator('#continue').click()
     await page.waitForFunction(
-      (ticks) => Number(document.querySelector('progress')?.value) * 3600 > ticks + 6,
+      (ticks) => Number(document.querySelector('progress')?.value) * 10800 > ticks + 6,
       first.ticks,
     )
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -156,7 +195,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     // A high-refresh render may light Shift before the next simulation tick.
     const fineStart = await page.locator('progress').evaluate((el: HTMLProgressElement) => el.value)
     await page.waitForFunction(
-      (start) => document.querySelector('progress')!.value >= start + 6 / 3600,
+      (start) => document.querySelector('progress')!.value >= start + 6 / 10800,
       fineStart,
     )
     await page.keyboard.up('d')
@@ -205,6 +244,39 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
       watched.final.hash,
       JSON.parse(readFileSync('public/replays/pressure.json', 'utf8')).final.hash,
     )
+    // A deterministic long replay stays in memory and never enters the production bundle.
+    const { runBot } = await import('../sim/common')
+    const { lockerBot } = await import('../sim/bots')
+    const { replay } = runBot(lockerBot(true), { seed: 1, levelId: 'm1' })
+    assert.equal(replay.ticks, 10800)
+    await page.route('**/replays/endurance.json', (route) => route.fulfill({ json: replay }))
+    await page.goto(base + '?replay=endurance&at=177')
+    await page.waitForSelector('main[data-screen=playing]')
+    await page.waitForFunction(() => document.querySelector('#rank')?.textContent === 'Lv.4')
+    await page.waitForSelector('main[data-screen=result]')
+    assert.deepEqual((await download(page)).final, replay.final)
+    assert(await page.locator('#record').isHidden())
+    const b = runBot(lockerBot(true), { seed: 1, levelId: 'm1b' }).replay
+    await page.route('**/replays/flagship.json', (route) => route.fulfill({ json: b }))
+    await page.goto(base + '?replay=flagship&at=79&perf=1')
+    await page.waitForFunction(() => document.querySelector('progress')!.value * 10800 > 4810)
+    await page.locator('#pause').click()
+    const trace = (await download(page)).diagnostics!.frames.details
+    assert(trace.length > 0 && trace.some((frame) => (frame.intervalMs ?? 0) > 0))
+    assert(trace.every((frame) => frame.tick >= 4740 && frame.drawMs >= 0 && frame.hudMs >= 0))
+    await page.goto(base + '?replay=flagship&at=119&perf=1')
+    await page.waitForFunction(() => document.querySelector('progress')!.value * 10800 > 7240)
+    await page.locator('#pause').click()
+    const upgrade = (await download(page)).diagnostics!.frames.details
+    assert(upgrade.length && upgrade.every((frame) => frame.tick >= 7195 && frame.tick <= 7230))
+    assert(upgrade.some((frame) => frame.tick >= 7200 && frame.intervalMs !== null))
+    await page.goto(base + '?replay=flagship&at=162')
+    await page.waitForFunction(() => document.querySelector('#level')?.textContent?.includes('核心 4/8'))
+    assert.equal(await page.locator('#prompt').textContent(), '回放中')
+    await page.locator('#pause').click()
+    assert.equal((await download(page)).init.levelId, 'm1b')
+    await page.goto(base + '?level=m1')
+    assert.match(await page.locator('#mission-name').innerText(), /A · 180 s/)
     await page.goto(base + '?replay=i1&at=8')
     await page.locator('main[data-screen=playing]').waitFor()
     await page.locator('#pause').click()
@@ -218,13 +290,35 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     })
     phone.on('pageerror', (e) => errors.push(e.message))
     const phoneTracks: string[] = []
+    const playerRequests: string[] = []
     phone.on('request', (req) => {
       if (req.url().includes('.mp3')) phoneTracks.push(req.url())
+      if (req.url().includes('swift-v2-')) playerRequests.push(req.url())
     })
-    await phone.goto(base + '?quality=low&perf=1&shadows=0')
-    await phone.waitForSelector('#space[data-units="blender"][data-world-dpr="2"]')
+    // Delay both model packs and the entire soundtrack past the first wave.
+    let releasePack!: () => void
+    const delayed = new Promise<void>((resolve) => {
+      releasePack = resolve
+    })
+    await phone.route(
+      /\/(?:wings-v1-.*\.glb|swift-v2-.*\.glb|bwv847-.*\.mp3)$/,
+      async (route) => {
+        await delayed
+        await route.continue()
+      },
+      { times: 3 },
+    )
+    await phone.goto(base + '?quality=low&perf=1&shadows=0', { waitUntil: 'domcontentloaded' })
+    await phone.waitForSelector('#space[data-units="loading"][data-world-dpr="2"]')
     assert.equal(await phone.locator('#desktop-controls').getAttribute('hidden'), '')
     await phone.locator('#start').tap()
+    await phone.waitForFunction(() => document.querySelector('progress')!.value > 0.015)
+    assert.equal(await phone.locator('#space').getAttribute('data-units'), 'loading')
+    assert.equal(await phone.locator('#space').getAttribute('data-model'), 'loading')
+    assert.equal(await phone.locator('#music').getAttribute('data-status'), 'loading')
+    releasePack()
+    await phone.waitForSelector('#space[data-model="swift-v2"]')
+    await phone.waitForSelector('#space[data-units="blender"]')
     await phone.waitForSelector('#music[data-status=playing]')
     await phone.locator('#sound').tap()
     await phone.waitForSelector('#music[data-status=idle]')
@@ -234,7 +328,35 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await phone.waitForFunction(() => Number(document.querySelector('progress')?.value) > 0.04)
     await phone.locator('#pause').tap()
     const compact = await download(phone)
-    assert.equal(compact.diagnostics?.worldDpr, 1.5)
+    assert.equal(compact.init.levelId, 'm1b')
+    assert.equal(compact.diagnostics?.units, 'blender')
+    assert((compact.diagnostics.unitsAdoptedAt ?? 0) > 120)
+    assert.equal(playerRequests.length, 1)
+    assert.equal(compact.diagnostics.playerModel, 'swift-v2')
+    assert((compact.diagnostics.playerAdoptedAt ?? 0) > 120)
+    const startup = compact.diagnostics.startup
+    assert(startup.playerRequestMs <= startup.launchMs && startup.launchMs < startup.playerBytesMs)
+    assert(startup.playerBytesMs <= startup.playerParsedMs && startup.playerParsedMs <= startup.playerReadyMs)
+    assert(startup.musicRequestMs <= startup.launchMs)
+    assert(
+      startup.musicBytesMs > startup.launchMs &&
+        startup.musicDecodeMs >= startup.musicBytesMs &&
+        startup.musicReadyMs >= startup.musicDecodeMs &&
+        startup.musicStartMs >= startup.musicReadyMs,
+    )
+    console.log(engine, 'delayed startup', startup, 'Swift tick', compact.diagnostics.playerAdoptedAt)
+    const transitions = compact.diagnostics.frames.transitions
+    for (const kind of ['swift', 'units'] as const) {
+      const frames: typeof transitions = transitions.filter((t) => t.kind === kind)
+      assert.equal(frames.length, 1)
+      assert.equal(
+        frames[0].tick,
+        kind === 'swift' ? compact.diagnostics.playerAdoptedAt : compact.diagnostics.unitsAdoptedAt,
+      )
+      assert((frames[0].intervalMs ?? 0) > 0)
+    }
+    assert.deepEqual(compact.diagnostics.qualityChanges, [])
+    assert.equal(compact.diagnostics.worldDpr, 1.5)
     assert.equal(compact.diagnostics.hudDpr, 2)
     assert.equal(compact.diagnostics.shadows, false)
     assert.equal(compact.diagnostics.contextLosses, 0)
@@ -253,12 +375,28 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await phone.waitForSelector('#space[data-world-dpr="2"]')
     await phone.locator('#music').tap()
     const beforeReload = phoneTracks.length
+    const attempts = new Map<string, number>()
+    await phone.route('**/*.glb', (route) => {
+      const url = route.request().url()
+      const n = (attempts.get(url) ?? 0) + 1
+      attempts.set(url, n)
+      return n === 1 && !url.includes('gunship-v2-') ? route.abort() : route.continue()
+    })
     await phone.reload()
+    await phone.waitForSelector(
+      '#space[data-model=fallback][data-units=fallback][data-debris=fallback][data-gunship=gunship-v2]',
+    )
     await phone.waitForSelector('#music[data-status=off]')
     await phone.locator('#start').tap()
     await phone.waitForSelector('#sound[data-status=ready]')
     assert.equal(await phone.locator('#music').getAttribute('data-status'), 'off')
     assert.equal(phoneTracks.length, beforeReload, 'disabled preference skips prefetch and decode')
+    await phone.locator('#pause').tap()
+    await phone.locator('#home').tap()
+    await phone.waitForSelector('#space[data-model=swift-v2][data-units=blender][data-debris=blender]')
+    assert.equal(attempts.size, 5)
+    for (const [url, n] of attempts) assert.equal(n, url.includes('gunship-v2-') ? 1 : 2)
+    await phone.locator('#start').tap()
     // No MP3 must still allow a full launch. Retrying should not require a page reload.
     await phone.route('**/*.mp3', (route) => route.abort())
     await phone.locator('#music').tap()

@@ -90,7 +90,7 @@ void main(){
    color=fx.x>5.25?vec3(.3,.79,1.):vec3(.75,.55,1.);
    alpha*=(1.-smoothstep(.14,.97,abs(p.y)))*(1.-smoothstep(.05,1.,abs(p.x)));
  }
- alpha*=smoothstep(25.,43.,distance(screenPt,heart));
+ alpha*=smoothstep(34.,58.,distance(screenPt,heart));
  if(alpha<.002)discard;
  gl_FragColor=vec4(color,alpha);
  #include <colorspace_fragment>
@@ -130,7 +130,7 @@ void main(){
  }
  alpha=min(1.,alpha)*fx.z*(1.-smoothstep(.82,1.,r));
  float gap=distance(screenPt,heart);
- alpha*=muzzle?mix(.36,1.,smoothstep(25.,32.,gap)):smoothstep(25.,42.,gap);
+ alpha*=muzzle?mix(.36,1.,smoothstep(25.,32.,gap)):smoothstep(34.,58.,gap);
  if(alpha<.002)discard;
  vec3 light=flare?vec3(.45,.21,.96):mix(vec3(.035,.57,.98),vec3(.31,.85,1.),1.-t);
  gl_FragColor=vec4(light,alpha);

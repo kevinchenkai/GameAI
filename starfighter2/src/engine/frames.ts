@@ -35,12 +35,48 @@ export class IdleBaseline {
   }
 }
 
+type Transition = {
+  kind: 'swift' | 'units' | 'quality' | 'gunship'
+  tick: number
+  intervalMs: number | null
+  worldDpr?: number
+}
+
+// Keep actual display order, including repeated ticks on high-refresh panels.
+// CPU phase times describe submission only. Nothing waits for the GPU here.
+type FrameDetail = {
+  tick: number
+  tier: 0 | 1 | 2
+  updateMs: number
+  drawMs: number
+  hudMs: number
+  intervalMs: number | null
+}
+
+const roundMs = (ms: number) => Math.round(ms * 100) / 100
+
 // Wall-clock frame intervals grouped by simulation time. Never sample across a pause or seek.
 export class FrameMeter {
+  private readonly details: FrameDetail[] = []
+  private pendingDetail?: FrameDetail
   private previous?: number
   private startTick?: number
+  // Sample the interval ending at the next animation frame, even if the simulation tick repeats.
+  private transitions: Transition[] = []
+  private pendingFrom = 0
+  private readonly pauses: number[] = []
+  pausedAt(tick: number) {
+    this.pauses.push(tick)
+  }
+  transition(kind: Transition['kind'], tick: number, worldDpr?: number) {
+    const entry: Transition = { kind, tick, intervalMs: null }
+    if (worldDpr !== undefined) entry.worldDpr = worldDpr
+    this.transitions.push(entry)
+  }
   // Checkpoint windows use the tick displayed during the measured interval, even on a skipped tick.
-  private readonly checkpoints = [60, 120, 132, 294, 600, 715, 1200, 1320, 2932].map((tick) => ({
+  private readonly checkpoints = [
+    60, 120, 132, 294, 600, 715, 1200, 1320, 2932, 3600, 4560, 4800, 5400, 7200, 8100, 9540, 9690, 10260,
+  ].map((tick) => ({
     tick,
     values: [] as number[],
     maxMs: 0,
@@ -59,9 +95,32 @@ export class FrameMeter {
   private crossing: number[] = []
   private finale: number[] = []
 
+  traceFrame(tick: number) {
+    const last = this.bursts.at(-1)
+    return (
+      (tick >= 4700 && tick <= 4900) ||
+      (tick >= 7195 && tick <= 7230) ||
+      (last !== undefined && tick >= last.killTick && tick <= last.killTick + 30)
+    )
+  }
+
+  submitted(tick: number, tier: 0 | 1 | 2, start: number, updated: number, drawn: number, end: number) {
+    this.pendingDetail = {
+      tick,
+      tier,
+      updateMs: roundMs(updated - start),
+      drawMs: roundMs(drawn - updated),
+      hudMs: roundMs(end - drawn),
+      intervalMs: null,
+    }
+    this.details.push(this.pendingDetail)
+  }
+
   observe(events: readonly SimEvent[]) {
     for (const e of events) {
       if (e.t === 'kill' && e.kind === 'gunship') {
+        // Distinguish the first rendered death frame from the main burst 8 ticks later.
+        this.transition('gunship', e.tick)
         this.bursts.push({ id: e.id, by: e.by, killTick: e.tick, tick: e.tick + burstDelay(e) })
       }
     }
@@ -69,13 +128,21 @@ export class FrameMeter {
 
   interrupt() {
     this.previous = undefined
+    this.pendingDetail = undefined
+    this.pendingFrom = this.transitions.length
   }
 
   record(now: number, tick: number, tier?: 0 | 1 | 2) {
     this.startTick ??= tick
     const dt = now - (this.previous ?? now)
     this.previous = now
+    if (this.pendingDetail) {
+      if (dt > 0) this.pendingDetail.intervalMs = roundMs(dt)
+      this.pendingDetail = undefined
+    }
     if (dt <= 0) return
+    while (this.pendingFrom < this.transitions.length)
+      this.transitions[this.pendingFrom++].intervalMs = Math.round(dt * 100) / 100
     const second = tick / TICK_HZ
     this.all.push(dt)
     this.ticks.push(tick)
@@ -104,6 +171,9 @@ export class FrameMeter {
   report() {
     return {
       startTick: this.startTick,
+      pauseTicks: this.pauses.slice(),
+      details: this.details.map((frame) => ({ ...frame })),
+      transitions: this.transitions.map((t) => ({ ...t })),
       cadence: { ...this.cadence },
       longest: this.longest && { tick: this.longest.tick, ms: Math.round(this.longest.ms * 100) / 100 },
       tiers: { low: this.tiers[0], medium: this.tiers[1], high: this.tiers[2] },
@@ -140,6 +210,13 @@ export class FrameMeter {
       pressure: summarize(this.pressure),
       crossing: summarize(this.crossing),
       finale: summarize(this.finale),
+      // The original pressure and finale windows cover the opening minute only.
+      m1Crossfire: summarize(
+        this.all.filter((_, i) => this.ticks[i] >= 127 * TICK_HZ && this.ticks[i] < 140 * TICK_HZ),
+      ),
+      m1Withdrawal: summarize(
+        this.all.filter((_, i) => this.ticks[i] >= 169 * TICK_HZ && this.ticks[i] < 175 * TICK_HZ),
+      ),
     }
   }
 }

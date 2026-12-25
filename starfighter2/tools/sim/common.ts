@@ -8,13 +8,13 @@ export interface BotRun {
 }
 
 /** 用机器人跑完一局并录制回放。 */
-export function runBot(bot: Bot, base: SimInit, maxTicks = 60 * 120): BotRun {
+export function runBot(bot: Bot, base: SimInit, maxTicks?: number): BotRun {
   const init = botInit(bot, base)
   const sim = createSim(init)
   const recorder = createRecorder(init, { pilot: `bot:${bot.name}`, note: bot.describe })
   const events: SimEvent[] = []
   bot.reset()
-  for (let i = 0; i < maxTicks && sim.snapshot.status === 'playing'; i++) {
+  for (let i = 0; i < (maxTicks ?? sim.snapshot.levelLength) && sim.snapshot.status === 'playing'; i++) {
     recorder.step(sim, bot.act(sim.snapshot))
     sim.drainEvents(events)
   }

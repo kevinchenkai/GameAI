@@ -45,6 +45,10 @@ it('locates the two real explosions rather than assuming a fixed release tick', 
     flight.step(IDLE_INPUT)
     meter.observe(flight.events)
   }
+  expect(meter.report().transitions).toEqual([
+    { kind: 'gunship', tick: 765, intervalMs: 33.33 },
+    { kind: 'gunship', tick: 2233, intervalMs: 33.33 },
+  ])
   expect(meter.report().gunshipBursts).toMatchObject([
     { killTick: 765, tick: 773, sample: { count: 16 }, maxMs: 33.33 },
     { killTick: 2233, tick: 2241, sample: { count: 16 }, maxMs: 33.33 },
@@ -71,8 +75,33 @@ it('measures immediate shot kills, excludes interruptions, and reports peak disp
   meter.record(900, 60)
   meter.record(916, 61)
   meter.record(1016, 80)
+  expect(meter.report().transitions).toEqual([{ kind: 'gunship', tick: 60, intervalMs: null }])
   expect(meter.report().gunshipBursts).toMatchObject([
     { tick: 60, peakTick: 57, maxMs: 50, sample: { count: 2 } },
+  ])
+})
+
+it('traces actual displayed frames through chain flashes, including skipped and repeated ticks', () => {
+  const meter = new FrameMeter()
+  meter.record(10, 98)
+  meter.observe([
+    { t: 'kill', kind: 'gunship', by: 'lock', id: 2, tick: 99, x: 0, y: 0, score: 900, mult: 3 },
+  ])
+  expect([98, 99, 113, 129, 130, 4699, 4700, 4872, 4900, 4901].filter(t => meter.traceFrame(t)))
+    .toEqual([99, 113, 129, 4700, 4872, 4900])
+  meter.submitted(100, 1, 10, 10.25, 11.5, 12)
+  meter.record(19, 100)
+  meter.submitted(100, 1, 19, 19, 20, 21)
+  meter.record(27, 100)
+  meter.submitted(102, 0, 27, 27, 28, 28)
+  meter.interrupt()
+  meter.record(900, 102)
+  const report = meter.report()
+  expect(report.transitions).toEqual([{ kind: 'gunship', tick: 99, intervalMs: 9 }])
+  expect(report.details).toEqual([
+    { tick: 100, tier: 1, updateMs: 0.25, drawMs: 1.25, hudMs: 0.5, intervalMs: 9 },
+    { tick: 100, tier: 1, updateMs: 0, drawMs: 1, hudMs: 1, intervalMs: 8 },
+    { tick: 102, tier: 0, updateMs: 0, drawMs: 1, hudMs: 0, intervalMs: null },
   ])
 })
 
@@ -167,4 +196,32 @@ it('disqualifies both replay playback and debug takeover from personal records',
     expect(session.watching).toBe(false)
     expect(session.eligibleForRecord).toBe(false)
   }
+})
+
+it('measures late M1 waves separately from the 50–60 s M0 finale', () => {
+  const meter = new FrameMeter()
+  for (const [i, second] of [0, 50, 126, 127, 139, 140, 169, 174, 175].entries())
+    meter.record(20 * i, 60 * second)
+  expect(meter.report()).toMatchObject({
+    finale: { count: 1 },
+    m1Crossfire: { count: 2, fps: 50 },
+    m1Withdrawal: { count: 2, fps: 50 },
+  })
+})
+
+it('measures the animation interval after each model or quality change without counting pause time', () => {
+  const meter = new FrameMeter()
+  meter.record(100, 151)
+  meter.transition('swift', 151)
+  meter.transition('units', 151)
+  meter.record(108.33, 151)
+  meter.transition('quality', 152)
+  meter.interrupt()
+  meter.record(10108, 152)
+  meter.record(10125, 153)
+  expect(meter.report().transitions).toEqual([
+    { kind: 'swift', tick: 151, intervalMs: 8.33 },
+    { kind: 'units', tick: 151, intervalMs: 8.33 },
+    { kind: 'quality', tick: 152, intervalMs: null },
+  ])
 })

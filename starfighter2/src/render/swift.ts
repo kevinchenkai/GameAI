@@ -14,8 +14,23 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import asset from '../assets/swift-v2.glb?url'
 
 // Relative Vite URL includes the content hash in production, including subdirectory deployments.
-export function loadSwift() {
-  return new GLTFLoader().loadAsync(asset).then((gltf) => prepareSwift(gltf.scene))
+export type SwiftTiming = {
+  playerRequestMs?: number
+  playerBytesMs?: number
+  playerParsedMs?: number
+  playerReadyMs?: number
+}
+export async function loadSwift(timing: SwiftTiming) {
+  // This GLB is self-contained. Start the high-priority transfer before WebGL setup.
+  timing.playerRequestMs = Math.round(performance.now())
+  const response = await fetch(asset, { priority: 'high' })
+  if (!response.ok) throw Error('Swift HTTP ' + response.status)
+  const data = await response.arrayBuffer()
+  timing.playerBytesMs = Math.round(performance.now())
+  const gltf = await new GLTFLoader().parseAsync(data, '')
+  const model = prepareSwift(gltf.scene)
+  timing.playerParsedMs = Math.round(performance.now())
+  return model
 }
 
 export function prepareSwift(scene: Group) {

@@ -11,11 +11,13 @@ import { readUnits, unitFleet, unitKinds, type UnitKind } from '../../src/render
 
 const data = readFileSync('src/assets/units-v1.glb')
 const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer, '')
-const library = readUnits(scene)
-const caps = { drone: 600, dart: 600, turret: 800, mine: 200, core: 400 }
+const extra = readFileSync('src/assets/wings-v1.glb')
+const wings = await new GLTFLoader().parseAsync(Uint8Array.from(extra).buffer, '')
+const library = readUnits(scene, wings.scene)
+const caps = { drone: 600, dart: 600, turret: 800, mine: 200, core: 400, manta: 600, pike: 600, bastion: 600 }
 
-test('five Blender meshes retain paint, normals, logical scale and the mobile triangle budget', () => {
-  expect(data.length).toBeLessThanOrEqual(600000)
+test('eight Blender meshes retain paint, normals, logical scale and the mobile triangle budget', () => {
+  expect(data.length + extra.length).toBeLessThanOrEqual(600000)
   for (const kind of unitKinds) {
     const g = library[kind]
     const { position, normal, color } = g.attributes
@@ -71,11 +73,19 @@ test('projected origins and authored muzzle sockets line up at field edges and o
           const p = view.place(new Vector3(), x, y, depth ? DEPTH[e.band] : DEPTH.plane)
           fleet.place(e, kind, p, view, 21, depth)
           fleet.batches[kind].getMatrixAt(0, m)
-          function error(local: Vector3, dy: number) {
+          function error(local: Vector3, dy: number, dx = 0) {
             const v = local.applyMatrix4(m).project(view.camera)
-            return Math.hypot(((1 + v.x) * WIDTH) / 2 - x, ((1 - v.y) * HEIGHT) / 2 - y - dy)
+            return Math.hypot(((1 + v.x) * WIDTH) / 2 - x - dx, ((1 - v.y) * HEIGHT) / 2 - y - dy)
           }
           expect(error(new Vector3(), 0)).toBeLessThan(0.01)
+          if (kind === 'manta' || kind === 'bastion') {
+            for (const dx of kind === 'manta' ? [0] : [-14, 14]) {
+              const socket = scene.getObjectByName(
+                dx === 0 ? 'MantaMuzzle' : dx < 0 ? 'BastionMuzzleL' : 'BastionMuzzleR',
+              )!
+              expect(error(socket.getWorldPosition(new Vector3()), dx ? 16 : 12, dx)).toBeLessThanOrEqual(4)
+            }
+          }
           if (kind === 'drone' || kind === 'turret') {
             const socket = scene.getObjectByName(kind === 'drone' ? 'DroneMuzzle' : 'TurretMuzzle')!
             expect(
@@ -101,6 +111,10 @@ test('six simultaneous darts have independent hit tint and recycled slots forget
     fleet.finish()
     expect(mesh.count).toBe(n)
     expect(mesh.visible).toBe(n > 0)
+    if (n) {
+      expect(mesh.instanceMatrix.updateRanges).toEqual([{ start: 0, count: n * 16 }])
+      expect(mesh.instanceColor!.updateRanges).toEqual([{ start: 0, count: n * 3 }])
+    }
     for (let i = 0; i < n; i++) {
       const tint = new Color()
       mesh.getColorAt(i, tint)

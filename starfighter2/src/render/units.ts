@@ -11,18 +11,31 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { FIELD_W, type EntityKind, type EntityView } from '../contract'
+import { FIELD_W, isFighter, type EntityKind, type EntityView } from '../contract'
+import { uploadInstances } from './instances'
 import { DEPTH, type FieldProjection } from './projection'
 import asset from '../assets/units-v1.glb?url'
+import wings from '../assets/wings-v1.glb?url'
 
-export const unitKinds = ['drone', 'dart', 'turret', 'mine', 'core'] as const
+const wingKinds = ['manta', 'pike', 'bastion'] as const
+export const unitKinds = ['drone', 'dart', 'turret', 'mine', 'core', ...wingKinds] as const
 export type UnitKind = (typeof unitKinds)[number]
 export function isUnit(kind: EntityKind): kind is UnitKind {
   return unitKinds.some((k) => k === kind)
 }
-const nodes = { drone: 'Drone', dart: 'Dart', turret: 'Turret', mine: 'Mine', core: 'Core' }
+const nodes = {
+  drone: 'Drone',
+  dart: 'Dart',
+  turret: 'Turret',
+  mine: 'Mine',
+  core: 'Core',
+  manta: 'Manta',
+  pike: 'Pike',
+  bastion: 'Bastion',
+}
 type Library = Record<UnitKind, BufferGeometry>
-export function readUnits(source: Group) {
+export function readUnits(source: Group, extra: Group) {
+  source.add(extra)
   source.rotation.x = Math.PI / 2
   source.updateMatrixWorld(true)
   const library = {} as Library
@@ -36,7 +49,9 @@ export function readUnits(source: Group) {
 }
 
 export async function loadUnits() {
-  return readUnits((await new GLTFLoader().loadAsync(asset)).scene)
+  const loader = new GLTFLoader()
+  const [base, extra] = await Promise.all([loader.loadAsync(asset), loader.loadAsync(wings)])
+  return readUnits(base.scene, extra.scene)
 }
 
 function alloy(fill = 0, threshold = 0.21) {
@@ -92,14 +107,11 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
     forward = new Vector3()
   const batches = {} as Record<UnitKind, InstancedMesh<BufferGeometry, MeshStandardMaterial>>
   for (const kind of unitKinds) {
-    const surface =
-      kind === 'mine'
-        ? alloy(0.31, 0.105)
-        : kind === 'turret'
-          ? alloy(0.23)
-          : kind === 'core'
-            ? alloy(0.25, 0.13)
-            : material
+    let surface = material
+    if (kind === 'pike') surface = alloy(0.18)
+    if (kind === 'mine') surface = alloy(0.31, 0.105)
+    if (kind === 'turret') surface = alloy(0.23)
+    if (kind === 'core') surface = alloy(0.25, 0.13)
     batches[kind] = makeBatch(kind, surface, 16)
   }
   function makeBatch(kind: UnitKind, surface: MeshStandardMaterial, capacity: number) {
@@ -150,13 +162,17 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
     const distance = position.dot(camera.getWorldDirection(forward))
     const arrival = depth && e.transKind === 1 ? e.trans : 1
     scratch.position.copy(position)
-    scratch.scale.setScalar(((unit * distance) / DEPTH.plane) * (0.46 + 0.54 * arrival))
+    // The narrow pike would disappear against the dock edge at half scale.
+    const shrink = kind === 'pike' ? 0.22 : 0.54
+    scratch.scale.setScalar(((unit * distance) / DEPTH.plane) * (1 - shrink * (1 - arrival)))
     scratch.quaternion.copy(camera.quaternion)
-    if (kind === 'drone' || kind === 'dart') {
+    if (isFighter(kind)) {
+      if (e.dash) scratch.rotateZ(Math.atan2(e.dash.vx, e.dash.vy))
       if (kind === 'dart') scratch.rotateZ(Math.atan2(e.x - e.px, e.y - e.py))
       if (depth) {
-        scratch.rotateX(-0.28 - 0.65 * (1 - arrival))
-        scratch.rotateY(0.23 * Math.sin(e.id + tick * 0.055))
+        const siege = kind === 'bastion'
+        scratch.rotateX((siege ? -0.16 : -0.28) - (kind === 'pike' ? 0.12 : 0.65) * (1 - arrival))
+        scratch.rotateY((siege ? 0.1 : 0.23) * Math.sin(e.id + tick * 0.055))
       }
     } else if (kind === 'core') {
       scratch.rotateZ(0.14 * Math.sin(tick * 0.025))
@@ -173,10 +189,7 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
     for (const kind of unitKinds) {
       const mesh = batches[kind]
       mesh.visible = mesh.count > 0
-      if (mesh.visible) {
-        mesh.instanceMatrix.needsUpdate = true
-        mesh.instanceColor!.needsUpdate = true
-      }
+      if (mesh.visible) uploadInstances(mesh, mesh.instanceColor!)
     }
   }
   return { root, preview, begin, place, finish, batches, supportTriangles }

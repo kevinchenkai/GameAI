@@ -27,26 +27,52 @@ it('synchronizes hull, beam, and direct hits with the kill event', () => {
   expect(killLife({ ...gunship, kind: 'turret' })).toBe(26)
   expect(killLife({ ...gunship, kind: 'dart', by: 'shot' })).toBe(16)
 })
-it('drops one tier only above P95=20 and waits for 10 seconds under P95=14', () => {
+it('excludes startup, recovers on a 60 Hz panel and backs off if medium stalls again', () => {
   const q = new Quality()
+  let tick = 0
   const sample = (n: number, ms: number) => {
-    for (let i = 0; i < n; i++) q.sample(ms)
+    for (let i = 0; i < n; i++) q.sample(ms, tick++)
   }
+  sample(60, 80)
   sample(114, 20)
   sample(6, 21)
   expect(q.tier).toBe(1)
-  q.sample(21)
+  sample(1, 21)
+  expect(q.changes).toEqual([{ tick: 180, from: 1, to: 0, slowFrames: 7 }])
+  sample(900, 19)
+  sample(700, 1000 / 60)
   expect(q.tier).toBe(0)
-  sample(1000, 14)
-  expect(q.tier).toBe(0)
-  sample(1112, 10)
-  expect(q.tier).toBe(0)
-  sample(1, 10)
+  sample(20, 1000 / 60)
   expect(q.tier).toBe(1)
-  const fixed = new Quality(2)
-  for (let i = 0; i < 240; i++) fixed.sample(32)
-  expect(fixed.tier).toBe(2)
+  sample(1200, 17)
+  expect(q.tier).toBe(1)
+  sample(7, 33)
+  sample(1200, 17)
+  expect(q.tier).toBe(0)
+  sample(700, 17)
+  expect(q.tier).toBe(1)
+  q.reset()
+  expect(q.changes).toHaveLength(0)
+  sample(120, 33)
+  expect(q.tier).toBe(0)
+  q.reset()
+  expect(q.tier).toBe(1)
 })
+
+it('requires sustained fast frames for high and respects all manual tiers', () => {
+  const q = new Quality()
+  for (let i = 0; i < 1200; i++) q.sample(14, i)
+  expect(q.tier).toBe(1)
+  for (let i = 0; i < 1300; i++) q.sample(10, 1200 + i)
+  expect(q.tier).toBe(2)
+  for (const tier of [0, 1, 2] as const) {
+    const fixed = new Quality(tier)
+    for (let i = 0; i < 2400; i++) fixed.sample(i < 500 ? 32 : 10, i)
+    expect(fixed.tier).toBe(tier)
+    expect(fixed.changes).toHaveLength(0)
+  }
+})
+
 function mixer(v2 = false) {
   const voices: {
     when: number

@@ -5,7 +5,7 @@ import {
 import { normalizeInput } from '../input'
 import { LEVELS } from '../data/levels'
 import { DEFAULT_TUNING } from '../data/tuning'
-import { SIM_VERSION } from '../sim'
+import { simulationVersion } from '../sim'
 import { createSim } from '../create'
 import { countInputTicks, decodeInputs, encodeInputs } from './codec'
 
@@ -13,9 +13,7 @@ import { countInputTicks, decodeInputs, encodeInputs } from './codec'
  * 与当前实现逐位兼容的旧版本：这些版本录制的回放在当前版本下哈希完全一致，不再提示版本不同。
  * 只有回归测试证明兼容后才能加入（tests/sim/replay.test.ts 用 public/replays/i1.json 验证 0.1.0）。
  */
-// 0.3.0 只新增不入哈希的显示字段，0.1.0 / 0.2.0 录制的回放逐位一致。
-const COMPATIBLE_CONTRACTS = ['0.1.0', '0.2.0', CONTRACT_VERSION]
-const COMPATIBLE_SIMS = ['0.1.0', SIM_VERSION]
+const COMPATIBLE_CONTRACTS = ['0.1.0', '0.2.0', '0.3.0', '0.4.0', '0.5.0', CONTRACT_VERSION]
 
 export class ReplayFormatError extends Error {
   constructor(message: string) {
@@ -53,7 +51,7 @@ export class ReplayRecorder {
       format: 'sf2-replay',
       version: 1,
       contract: CONTRACT_VERSION,
-      sim: SIM_VERSION,
+      sim: simulationVersion(this.init.levelId),
       init: JSON.parse(JSON.stringify(this.init)) as SimInit,
       ticks: this.inputs.length,
       inputs: encodeInputs(this.inputs),
@@ -164,7 +162,9 @@ export function runReplay(replay: Replay, opts: RunReplayOptions = {}): RunRepla
   if (structural.length) throw new ReplayFormatError(structural.join('；'))
   const warnings: string[] = []
   if (!COMPATIBLE_CONTRACTS.includes(replay.contract)) warnings.push(`contract ${replay.contract} ≠ ${CONTRACT_VERSION}`)
-  if (!COMPATIBLE_SIMS.includes(replay.sim)) warnings.push(`sim ${replay.sim} ≠ ${SIM_VERSION}`)
+  const version = simulationVersion(replay.init.levelId)
+  if (replay.sim !== version && !(version === '0.2.0' && replay.sim === '0.1.0'))
+    warnings.push(`sim ${replay.sim} ≠ ${version}`)
   const inputs = decodeInputs(replay.inputs, MAX_REPLAY_TICKS)
   const sim = createSim(replay.init)
   const until = Math.min(inputs.length, opts.untilTick ?? inputs.length)

@@ -1,3 +1,4 @@
+import fractureUrl from './crystal-fracture.wav?inline'
 import { layerSound, type ExtraCue } from './layers'
 import { BEAM_TICKS, burstDelay } from '../engine/vfx'
 import { canDestroy, isCandidate, chargeLevel, CHARGE_TICKS } from '../engine/feedback'
@@ -98,7 +99,7 @@ function mediaRoute(active: boolean) {
   }
 }
 
-type Sound = Cue | ExtraCue
+type Sound = Cue | ExtraCue | 'fracture'
 const priority: Sound[] = [
   'cannon',
   'impact',
@@ -109,6 +110,7 @@ const priority: Sound[] = [
   'cancel',
   'shipBurst',
   'volley',
+  'fracture',
   'coreBreak',
   'launch',
   'latch',
@@ -131,6 +133,7 @@ export class Effects {
 
   private voices: Voice[] = []
   private duckUntil = 0
+  private clearNow = false
   private lastImpact = -3
   private lastSolid = -10
   private tickEvents: readonly SimEvent[] = []
@@ -151,7 +154,8 @@ export class Effects {
     this.lastSolid = -10
     this.lastImpact = -3
   }
-  beginTick(events: readonly SimEvent[], entities: readonly EntityView[] = [], air = true) {
+  beginTick(events: readonly SimEvent[], entities: readonly EntityView[] = [], air = true, clearNow = false) {
+    this.clearNow = clearNow
     this.tickEvents = events
     // Lock events can precede the warning transition within the same tick.
     for (const e of events) if (e.t === 'flakSolid') this.lastSolid = e.tick
@@ -216,6 +220,16 @@ export class Effects {
         this.ctx = ctx
         this.stop()
         this.clips.clear()
+        if (ctx.decodeAudioData) {
+          // One short embedded recording. Keep impact available while the context is starting.
+          void fetch(fractureUrl)
+            .then((res) => res.arrayBuffer())
+            .then((bytes) => ctx.decodeAudioData(bytes))
+            .then((clip) => {
+              if (this.ctx === ctx) this.clips.set('fracture', clip)
+            })
+            .catch(() => {})
+        }
         if (this.v2)
           for (const name of ['engine', 'shipBurst', 'charge', 'cancel', 'coreBreak'] as const)
             this.clip(name)
@@ -239,6 +253,15 @@ export class Effects {
       this.trigger('shipBurst', 1, 1, burstDelay(event))
       return
     }
+    if (
+      event.t === 'damage' &&
+      event.by === 'lock' &&
+      event.hp > 0 &&
+      entities.some((e) => e.id === event.id && e.flagship && e.lockHp > 4)
+    ) {
+      this.trigger('fracture', 1, 0.9, BEAM_TICKS)
+      return
+    }
     const cue = cueFor(event, entities, this.tickEvents)
     if (!cue) return
     if (!this.enhanced) return this.trigger(cue)
@@ -256,7 +279,12 @@ export class Effects {
       const spent = this.tickEvents.some((e) => e.t === 'volley' && e.tick === event.tick)
       const wait = !spent && cue === 'lockReady' && elapsed >= 0 && elapsed <= 3 ? 2 : 0
       const extend =
-        this.v2 && cue === 'lockReady' && event.total < cap && !spent && entities.some(isCandidate)
+        this.v2 &&
+        !this.clearNow &&
+        cue === 'lockReady' &&
+        event.total < cap &&
+        !spent &&
+        entities.some(isCandidate)
       this.trigger(extend ? 'extend' : cue, lockRate(event.total), 1, wait)
       if (!spent && event.total === cap) this.trigger('latch')
     } else if (event.t === 'volley') this.trigger(cue, 1, volleyGain(event.locks))
@@ -279,10 +307,11 @@ export class Effects {
     else this.trigger(cue, this.v2 && cue === 'impact' ? 1.21 : 1)
   }
 
-  private clip(cue: Sound) {
+  private clip(cue: Sound): AudioBuffer {
     const ctx = this.ctx!
     let clip = this.clips.get(cue)
     if (!clip) {
+      if (cue === 'fracture') return this.clip('impact')
       const base = cue in presets ? renderCue(cue as Cue, ctx.sampleRate) : undefined
       const samples = this.v2 ? layerSound(cue, ctx.sampleRate, base) : base!
       clip = ctx.createBuffer(1, samples.length, ctx.sampleRate)

@@ -19,13 +19,13 @@ import {
   WebGLRenderer,
 } from 'three'
 import { loadGunships, poseGunship, armorTier } from './gunship'
-import { animateJets, loadSwift } from './swift'
-import { bake, solid } from './parts'
+import { animateJets, loadSwift, type SwiftTiming } from './swift'
+import { bake, plate, solid } from './parts'
 import { swift, drone, dart, gunship } from './ships'
 import { hullFinish } from './hull'
 import { createChannel } from './channel'
 import type { ModelView } from '../ui/showcase'
-import type { EntityKind, EntityView, SimSnapshot, Tuning } from '../contract'
+import { isFighter, type EntityKind, type EntityView, type SimSnapshot, type Tuning } from '../contract'
 import { CATALOG } from '../sim'
 import { createOrbit } from './orbit'
 import { CameraPan, DEPTH, FieldProjection, WIDTH, HEIGHT } from './projection'
@@ -36,7 +36,40 @@ function model(kind: EntityKind) {
   if (kind === 'drone') return drone()
   const g = new Group()
   const size = CATALOG.kinds[kind].visualSize
-  if (kind === 'turret') {
+  if (kind === 'manta' || kind === 'pike' || kind === 'bastion') {
+    // Keep the committed heading and the two gun lanes readable even without GLBs.
+    if (kind === 'bastion') {
+      solid(g, new BoxGeometry(42, 17, 6), 0x626093)
+      for (const side of [-1, 1]) {
+        solid(g, new BoxGeometry(15, 32, 8), 0xa2a3cd, side * 14, 0, 1)
+        solid(g, new BoxGeometry(4, 12, 2), 0xc643ff, side * 14, -8, 6, false)
+      }
+    } else {
+      for (const s of [-1, 1])
+        plate(
+          g,
+          kind === 'manta'
+            ? [
+                [0, -12],
+                [13 * s, -5],
+                [23 * s, 10],
+                [7 * s, 4],
+                [0, 10],
+              ]
+            : [
+                [0, -20],
+                [3 * s, -4],
+                [12 * s, -12],
+                [5 * s, 3],
+                [6 * s, 20],
+                [0, 10],
+              ],
+          kind === 'manta' ? 0x999bcf : 0xd888cc,
+        )
+    }
+    solid(g, new BoxGeometry(5, 13, 3), 0x4a306e, 0, -1, 5)
+    solid(g, new BoxGeometry(3, 7, 1), 0xce60ff, 0, -3, 7, false)
+  } else if (kind === 'turret') {
     // Keep the centre dark so the hollow warning round remains visible over its emitter.
     solid(g, new CylinderGeometry(18, 21, 7, 8), 0x415580).rotation.x = Math.PI / 2
     solid(g, new CylinderGeometry(13, 13, 4, 8), 0x040e20, 0, 0, 5, false).rotation.x = Math.PI / 2
@@ -65,14 +98,66 @@ export function turretBase() {
 }
 
 const lerp = MathUtils.lerp
-export function entityDepth(e: Pick<EntityView, 'band' | 'trans' | 'transKind'>, layered: boolean) {
+export function entityDepth(
+  e: Pick<EntityView, 'band' | 'trans' | 'transKind'> & Partial<Pick<EntityView, 'kind'>>,
+  layered: boolean,
+) {
   if (!layered) return DEPTH.plane
-  if (e.transKind === 1) return lerp(DEPTH.far, DEPTH[e.band], e.trans)
+  if (e.transKind === 1) {
+    // The outer launch lanes sit above the dock. Starting behind it hides the approach.
+    const start = e.kind === 'pike' ? DEPTH.below - 90 : DEPTH.far
+    return lerp(start, DEPTH[e.band], e.trans)
+  }
   if (e.transKind === 2) return lerp(DEPTH.below, DEPTH.plane, e.trans)
   return DEPTH[e.band]
 }
 
+export function canMountSwift(s: SimSnapshot) {
+  if (s.status !== 'playing') return false
+  const p = s.player
+  if (p.invuln % 9 >= 6) return true // Already invisible during hit protection.
+  if (p.lockTotal) return false
+  return !s.entities.some(
+    (e) => (e.harmful || e.kind === 'flak') && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < (180 + e.radius) ** 2,
+  )
+}
+
 export function createRange(canvas: HTMLCanvasElement, settings = previewSettings(location.search)) {
+  const params = new URLSearchParams(location.search)
+  const jobs = new Map<string, () => Promise<void>>()
+  function register(key: string, disabled: string | undefined, prepare: () => Promise<void>) {
+    if (disabled) {
+      canvas.dataset[key] = disabled
+      return
+    }
+    const run = async () => {
+      canvas.dataset[key] = 'loading'
+      try {
+        await prepare()
+      } catch (reason) {
+        canvas.dataset[key] = 'fallback'
+        console.warn(key + ' unavailable, using procedural fallback.', reason)
+      }
+    }
+    jobs.set(key, run)
+    return run()
+  }
+  function retryFailed() {
+    for (const [key, run] of jobs) if (canvas.dataset[key] === 'fallback') void run()
+  }
+
+  let pending: Group | undefined
+  let playerAdoptedAt: number | undefined
+  let playerTiming: SwiftTiming = {}
+  // Fetch first. The continuation runs after synchronous scene setup.
+  const swiftReady = register('model', params.get('model') === 'legacy' ? 'legacy' : undefined, async () => {
+    playerTiming = {}
+    const model = await loadSwift(playerTiming)
+    await renderer.compileAsync(model, projection.camera, scene)
+    playerTiming.playerReadyMs = Math.round(performance.now())
+    canvas.dataset.model = 'queued'
+    pending = model
+  })
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.shadowMap.enabled = settings.shadows
   renderer.shadowMap.type = PCFShadowMap
@@ -94,70 +179,47 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   const rim = new DirectionalLight(0x52dafa, 2.4)
   rim.position.set(4, 1, -1)
   let player = swift()
-  let pending: Group | undefined
-  // Resolve once and adopt the result only in the hangar or at a fresh launch.
-  const legacy = new URLSearchParams(location.search).get('model') === 'legacy'
-  canvas.dataset.model = legacy ? 'legacy' : 'loading'
-  const swiftReady = legacy
-    ? Promise.resolve()
-    : loadSwift()
-        .then((model) => {
-          pending = model
-        })
-        .catch((reason) => {
-          canvas.dataset.model = 'fallback'
-          console.warn('Swift GLB unavailable, using procedural hull.', reason)
-        })
+  const pods = new Group()
+  for (const side of [-1, 1]) {
+    solid(pods, new BoxGeometry(6, 19, 4), 0x355c80, side * 22, 1, 3)
+    solid(pods, new BoxGeometry(4, 12, 3), 0xabc9df, side * 22, 9, 4)
+    solid(pods, new BoxGeometry(2, 14, 2), 0x4ae7ee, side * 22, 11, 6, false)
+  }
+  const wingGuns = bake(pods)
+  scene.add(wingGuns)
   let ships: Awaited<ReturnType<typeof loadGunships>> | undefined
   let incoming: typeof ships
-  const oldShip = new URLSearchParams(location.search).get('gunship') === 'legacy'
-  canvas.dataset.gunship = oldShip ? 'legacy' : 'loading'
-  const shipReady = oldShip
-    ? Promise.resolve()
-    : loadGunships()
-        .then((models) => {
-          // Prime both hull variants with the combat lights before the first approach.
-          renderer.compile(models.A, projection.camera, scene)
-          renderer.compile(models.B, projection.camera, scene)
-          incoming = models
-        })
-        .catch((reason) => {
-          canvas.dataset.gunship = 'fallback'
-          console.warn('Gunship GLB unavailable, using procedural hull.', reason)
-        })
-  canvas.dataset.debris = fx ? 'loading' : 'off'
-  const debrisReady = fx
-    ?.load()
-    .then(() => {
-      // Hidden fragments share their shader with the first breakup at T+8.
-      renderer.compile(fx.root, projection.camera, scene)
-      canvas.dataset.debris = 'blender'
-    })
-    .catch((reason) => {
-      canvas.dataset.debris = 'fallback'
-      console.warn('Debris GLB unavailable, using procedural fragments.', reason)
-    })
+  const shipReady = register(
+    'gunship',
+    params.get('gunship') === 'legacy' ? 'legacy' : undefined,
+    async () => {
+      const models = await loadGunships()
+      const variants = [models.A, models.B]
+      if (fx) variants.push(fx.previewWreck(models.A), fx.previewWreck(models.B))
+      await Promise.all(variants.map((model) => renderer.compileAsync(model, projection.camera, scene)))
+      incoming = models
+    },
+  )
+  const debrisReady = register('debris', fx ? undefined : 'off', async () => {
+    if (!fx) return
+    if (!fx.debris) await fx.load()
+    await renderer.compileAsync(fx.root, projection.camera, scene)
+    canvas.dataset.debris = 'blender'
+  })
   const mount = turretBase()
   let fleet: ReturnType<typeof unitFleet> | undefined
   let queued: typeof fleet
-  const legacyUnits = new URLSearchParams(location.search).get('units') === 'legacy'
-  canvas.dataset.units = legacyUnits ? 'legacy' : 'loading'
-  const unitReady = legacyUnits
-    ? Promise.resolve()
-    : loadUnits()
-        .then((library) => {
-          // Only keep the mount's structural metal. Its old luminous ring resembled a warning.
-          const built = unitFleet(library, (mount.children[0] as Mesh).geometry)
-          renderer.compile(built.root, projection.camera, scene)
-          queued = built
-        })
-        .catch((reason) => {
-          canvas.dataset.units = 'fallback'
-          console.warn('Unit GLB unavailable, using procedural units.', reason)
-        })
-  const ready = Promise.all([swiftReady, shipReady, debrisReady, unitReady])
-  function adoptModel() {
+  const unitReady = register('units', params.get('units') === 'legacy' ? 'legacy' : undefined, async () => {
+    const library = await loadUnits()
+    // Only keep the mount's structural metal. Its old luminous ring resembled a warning.
+    const built = unitFleet(library, (mount.children[0] as Mesh).geometry)
+    await renderer.compileAsync(built.root, projection.camera, scene)
+    queued = built
+  })
+  let unitsAdoptedAt: number | undefined
+  function adoptModel(flight?: SimSnapshot) {
     if (queued) {
+      unitsAdoptedAt = flight?.tick ?? 0
       fleet = queued
       queued = undefined
       scene.add(fleet.root)
@@ -167,7 +229,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
         exhibit = undefined
       }
     }
-    if (incoming) {
+    if (incoming && !flight?.entities.some((e) => e.kind === 'gunship')) {
       ships = incoming
       incoming = undefined
       canvas.dataset.gunship = 'gunship-v2'
@@ -176,7 +238,8 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
         exhibit = undefined
       }
     }
-    if (!pending) return
+    if (!pending || (flight && !canMountSwift(flight))) return
+    playerAdoptedAt = flight?.tick ?? 0
     if (exhibit?.name === 'swift') {
       scene.remove(exhibit)
       exhibit = undefined
@@ -189,6 +252,11 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   }
 
   scene.add(key, key.target, rim, new HemisphereLight(0xc8e0ff, 0x6d5993, 1.4), player)
+  // Match the live scene's light and shadow defines before preparing the level-four pods.
+  const wingReady = renderer.compileAsync(wingGuns, projection.camera, scene).catch((reason) => {
+    console.warn('Wing gun warm-up failed. Will compile on first use.', reason)
+  })
+  const ready = Promise.all([swiftReady, shipReady, debrisReady, unitReady, wingReady])
   const strut = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0x956abc }))
   const struts = new Map<number, Mesh>()
   const axis = new Vector3(0, 1, 0)
@@ -202,6 +270,12 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     if (!source) {
       source = model(kind)
       templates.set(kind, source)
+      if (kind === 'gunship' && fx) {
+        // Only warm the procedural fallback if it actually appears.
+        void renderer
+          .compileAsync(fx.previewWreck(source), projection.camera, scene)
+          .catch((reason) => console.warn('Fallback wreck warm-up failed.', reason))
+      }
     }
     return source.clone()
   }
@@ -219,6 +293,8 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   new ResizeObserver(resize).observe(canvas)
   function clear() {
     adoptModel()
+    unitsAdoptedAt = fleet ? 0 : undefined
+    playerAdoptedAt = canvas.dataset.model === 'swift-v2' ? 0 : undefined
     fx?.clear()
     steering.reset()
     if (exhibit) scene.remove(exhibit)
@@ -252,6 +328,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     orbit(offset, pan, layered, showcase)
 
     if (view) adoptModel()
+    else if (queued || incoming || pending) adoptModel(s)
     if (view && exhibit?.name !== view.id) {
       if (exhibit) scene.remove(exhibit)
       if (view.id === 'gunship' || view.id === 'gunshipB') {
@@ -304,12 +381,19 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     const jetTime = preview ?? s.tick + a
     animateJets(exhibit ?? player, jetTime)
     player.visible = !showcase && (p.invuln === 0 || p.invuln % 9 < 6)
+    wingGuns.visible = player.visible && p.weaponLevel === 4
+    if (wingGuns.visible) {
+      wingGuns.position.copy(player.position)
+      wingGuns.quaternion.copy(player.quaternion)
+      wingGuns.scale.copy(player.scale)
+    }
     seen.clear()
     fleet?.begin()
     for (const link of struts.values()) link.visible = false
     for (const e of s.entities) {
       if (e.kind === 'bullet' || e.kind === 'shot' || e.kind === 'flak') continue
-      if (fleet && isUnit(e.kind) && (e.kind !== 'core' || ships)) {
+      // Keep existing procedural objects until they leave. Only new IDs enter the GLB batch.
+      if (fleet && isUnit(e.kind) && !active.has(e.id) && (e.kind !== 'core' || ships)) {
         projection.place(point, lerp(e.px, e.x, a), lerp(e.py, e.y, a), entityDepth(e, layered))
         fleet.place(e, e.kind, point, projection, s.tick, layered)
         continue
@@ -355,21 +439,22 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
         }
         continue
       }
-      const craft = e.kind === 'dart' || e.kind === 'drone' || e.kind === 'gunship'
+      const craft = isFighter(e.kind) || e.kind === 'gunship'
       const hull = craft ? (layered ? 1.22 - (e.y - 160) * 0.00053 : 1.1) : 1
       const scale = hull * (layered && e.transKind === 1 ? 0.46 + 0.54 * e.trans : 1)
       obj.scale.setScalar(unit * scale * (e.hitFlash > 1 ? 1.045 : 1))
       const pitch = layered && craft ? 0.18 : 0
       obj.rotation.x = layered && e.transKind === 1 ? lerp(-0.9, pitch, e.trans) : pitch
-      if (e.kind === 'drone' || e.kind === 'dart')
-        obj.rotation.y = layered ? 0.23 * Math.sin(e.id + s.tick * 0.055) : 0
+      if (isFighter(e.kind)) obj.rotation.y = layered ? 0.23 * Math.sin(e.id + s.tick * 0.055) : 0
       if (e.kind === 'gunship') obj.rotation.y = layered ? Math.sin(s.tick * 0.029) * 0.12 : 0
       obj.rotation.z =
         e.kind === 'dart'
           ? Math.atan2(e.x - e.px, e.y - e.py)
           : e.kind === 'mine' || e.kind === 'core'
             ? s.tick * 0.018
-            : -e.rot
+            : e.dash
+              ? Math.atan2(e.dash.vx, e.dash.vy)
+              : -e.rot
       if (e.kind === 'core' && e.parent) {
         const parent = s.entities.find((ship) => ship.id === e.parent)
         // While approaching, the unarmed core is behind the deck. Deploy the
@@ -411,6 +496,16 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     draw,
     clear,
     projectedCore,
+    retryFailed,
+    get playerTiming() {
+      return playerTiming
+    },
+    get playerAdoptedAt() {
+      return playerAdoptedAt
+    },
+    get unitsAdoptedAt() {
+      return unitsAdoptedAt
+    },
     ready,
     advance(s: SimSnapshot, events: readonly import('../contract').SimEvent[]) {
       steering.advance(s.player.x)

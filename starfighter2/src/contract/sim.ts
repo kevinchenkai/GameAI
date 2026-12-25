@@ -44,8 +44,8 @@ export interface Tuning {
   scrollBelow: number
 }
 
-/** m0：M0a 完整 60 秒（v0.2.0 新增）；gunship-01、stub-gunship-01 保留为回归关卡。 */
-export type LevelId = 'm0' | 'gunship-01' | 'stub-gunship-01'
+/** m1b / m1 断环突围 180 秒；m0 断环突袭 60 秒。保留两份炮舰回归关卡。 */
+export type LevelId = 'm1b' | 'm1' | 'm0' | 'gunship-01' | 'stub-gunship-01'
 
 export interface SimMode {
   /** lift：默认（抬指 + 满锁 + 超时）；auto：兜底，首锁后定时自动发射。 */

@@ -1,3 +1,4 @@
+import type { LevelId } from './sim'
 import type { RunStats } from './events'
 
 /** 实体所在的纵深层。只有 plane 会伤害玩家；below 只能被锁定；far 只做入场预告。 */
@@ -6,15 +7,19 @@ export type Band = 'far' | 'plane' | 'below'
 /** 单局内单调递增、不复用。0 表示「无」（例如玩家发出的射弹 owner 为 0）。 */
 export type EntityId = number
 
+export const fighters = ['drone', 'dart', 'manta', 'pike', 'bastion'] as const
+export type FighterKind = typeof fighters[number]
+export const isFighter = (kind: string): kind is FighterKind => fighters.some(k => k === kind)
+
 export type EntityKind =
-  | 'drone' | 'dart' | 'gunship' | 'core' | 'turret' | 'mine'
+  | FighterKind | 'gunship' | 'core' | 'turret' | 'mine'
   | 'shot'    // 玩家主炮射弹
   | 'bullet'  // 敌方普通弹
   | 'flak'    // 炮台浮升弹（M0a P2）
 
 /**
  * 跨层过渡类型。
- * 0 无；1 远层入场：深度从 far 插值到 band；2 浮升：深度从 below 插值到 plane。
+ * 0 无；1 入场：通常从 far 插值到 band，枪骑从船坞上方进入；2 浮升：深度从 below 插值到 plane。
  * 过渡期间屏幕坐标 (x, y) 仍由模拟给出，渲染只按 trans 插值深度。
  */
 export type TransKind = 0 | 1 | 2
@@ -36,6 +41,8 @@ export interface EntityView {
   py: number
   /** 朝向，弧度，0 = 朝屏幕下方，顺时针为正。子弹朝向请用 (x-px, y-py) 推导。 */
   rot: number
+  /** 枪骑固定的冲刺向量（逻辑像素/tick）和预警剩余 tick。0 表示已经起飞。 */
+  dash?: Readonly<{ vx: number; vy: number; inTicks: number }>
   /** 判定半径（调试圈按此绘制）。 */
   radius: number
   hp: number
@@ -55,6 +62,9 @@ export interface EntityView {
   locks: number
   /** 满血时击毁所需的锁数，即目录里的静态值，用于画刻度总数；被部分击伤后 `hp` 可能小于它。 */
   lockHp: number
+  /** 仅旗舰供能器。末次非致死命中供表现和跳转恢复使用，不进入哈希。 */
+  flagship?: boolean
+  coreHit?: Readonly<{ tick: number; amount: number }>
   /** 过渡进度 0–1，1 表示完成。 */
   trans: number
   transKind: TransKind
@@ -75,6 +85,10 @@ export interface EntityView {
 export interface ReticleView { x: number; y: number; r: number }
 
 export interface PlayerView {
+  /** 仅 m1 / m1b。当前武器等级、累计击毁、上次升级 tick（0 表示尚未升级）。 */
+  weaponLevel?: 1 | 2 | 3 | 4
+  defeated?: number
+  upgradedAt?: number
   x: number
   y: number
   px: number
@@ -105,6 +119,7 @@ export interface ScrollView {
 }
 
 export interface SimSnapshot {
+  levelId?: LevelId
   /** 已推进的 tick 数。初始为 0，每次 step() +1；结束后不再增加。 */
   tick: number
   status: SimStatus

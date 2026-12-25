@@ -1,6 +1,6 @@
 # Star Fighter 2｜模拟与引擎接口契约
 
-**v0.3.0 · 新增只读显示字段 `EntityView.fireIn`，KK 已批准**（v0.2.0 已由 Codex 在 I2 中确认） · 起草：Claude Opus 5.5 · 2026-12-19
+**v0.6.0 · M1.1 断环突围**（v0.2.0 已由 Codex 在 I2 中确认） · 起草：Claude Opus 5.5 · 2026-12-19
 
 类型定义：[`src/contract/`](../src/contract/index.ts)（统一从 `src/contract/index.ts` 导出）。模拟入口：[`src/sim/index.ts`](../src/sim/index.ts)。
 依据：[M0 开工说明](./M0_START.md)、[Claude 第二轮评审 §5–§6](./REVIEW_CLAUDE_V02.md)、[Codex 回复 §2](./REVIEW_CODEX_V02.md)。
@@ -60,6 +60,7 @@ Codex 现有的 `Controls.read()` 返回结构已经和 `InputIntent` 一致，�
 - 一帧补多个 tick 时，位移和 `fire` 只放进第一个 tick，持续按键和 `pointerDown` 每个 tick 都保持。
 
 `levelId` 的取值：
+- `'m1b'` 为浏览器默认关卡，`'m1'` 保留为 A 版对照。两者均为 10800 tick，见 [M1.1](design/m1-1.md)。机器人仍默认 m0，复核 B 加 `--level m1b`。
 - `'m0'`（v0.2.0）：M0a 完整 60 秒。前 24.5 秒与 `gunship-01` 相同，之后依次是炮台和浮升弹、快机、第二艘炮舰（供能器在外侧 x=70），以及收尾混战。关卡说明见 [docs/design/m0.md](./design/m0.md)；
 - `'gunship-01'`：回归关卡，即 I1 联调关卡，M0 的前 24.5 秒，包含第一艘炮舰遭遇；
 - `'stub-gunship-01'`：场景桩，9 秒，锁定和发射是脚本写死的，机体不会受伤，适合做渲染、HUD、音效的固定用例。
@@ -124,7 +125,7 @@ interface Replay {
   - `final.tick` 等于 `ticks`；`final.status` 与 `final.stats` 一致。
 - `runReplay` 和 `jumpTo` 会先做结构校验，不通过时抛出 `ReplayFormatError`，不会展开超长输入。完整重放后再比对结束 tick、最终哈希、状态和全部结算字段，不一致写入 `result.errors`，`ok` 为 false。
 - `decodeInputs(text, maxTicks)` 和 `countInputTicks(text, maxTicks)` 都按 `maxTicks` 限长：先只计数，再展开。
-- **版本兼容**：v0.1.0、v0.2.0 录制的回放在 v0.3.0 下逐位一致，不提示版本不同（v0.3.0 只新增不入哈希的显示字段，`SIM_VERSION` 保持 0.2.0，表示规则和哈希没有变化）。新录制的回放写 `contract: '0.3.0'`，因此把旧回放重新导出时，除 `contract` 外其余字段相同。这一点由回归测试保证。
+- **版本兼容**。新录制使用接口 0.6.0，`m1b` 写入模拟 0.5.0，`m1` 写入模拟 0.4.1。M0、首舰和场景桩继续写入模拟 0.2.0，兼容旧模拟 0.1.0 和旧接口 0.1.0–0.5.0。M1 内测 0.3.0、0.4.0 部分波次与现版不同，重放可能校验失败，请保留原文件。版本判断按回放自身的关卡进行。哈希、输入与结算仍按原口径严格校验。
 - 浏览器导入端现有的 `verifyReplay` 可以改为直接调用 `validateReplay` 和 `runReplay`（是否改由 Codex 决定）。
 - **调试跳转**用 `jumpTo(replay, tick)`：从种子和输入重放到目标 tick，返回 `{ sim, recorder }`，可以接着玩、接着录。不能只改时钟。
 - Node 端命令：`npm run sim:replay -- <file.json> [--until N] [--events]`，哈希不一致时以非零状态退出。
@@ -249,6 +250,28 @@ M0a 的计分规则：
 
 ## 10. 联调复核与变更记录
 
+### M1.1 旗舰 · 0.6.0
+
+- `SimSnapshot.levelId` 对应 `init.levelId`，供显示和提示区分关卡。旧夹具可省略。
+- A、B 仅旗舰供能器的 `EntityView.flagship` 为 true。由生成规格决定，查找舰体用 `parent`。非致死齐射更新 `coreHit = { tick, amount }`，保留最近一次供跳转恢复。以上显示字段均不进入模拟哈希。
+- 旗舰 `lockHp` 初始值 A 为 4，B 为 8。每次齐射按命中锁数扣减当前 `hp`，命中后锁数清零。核心残血时仅发出伤害事件，舰体可在当 tick 正常开火。只有拆核才触发拆核奖励和清弹。主炮击毁与撤离沿用原逻辑。
+- 原 A 回放按原关卡校验。比较 B 应解码输入、重新模拟和录制，同一输入的首个不同哈希位于 t9540。
+
+### M1 新机型 · 0.5.0
+
+- `EntityKind` 增加 `manta`、`pike`、`bastion`。与 `drone`、`dart` 组成 `FighterKind`，可用 `isFighter(kind)` 检查。远层过渡期间无害，进入主平面后能碰撞、能被主炮击毁，不能被锁定。枪骑从船坞上方入场，屏幕坐标和过渡进度仍以模拟为准。
+- 枪骑抵达时生成 `EntityView.dash`，向量 `vx, vy` 固定，单位为像素/tick。`inTicks` 从 42 递减，值为 0 的当 tick 首次移动。不发射子弹。向量与剩余时间参与哈希。其他实体不提供该状态。
+- 蝠翼的 `enemyFire.pattern` 为 `trident`，一次 3 发，事件坐标即开火前机体中心偏移 (0,12)。双砧为 `twin`，一次 2 发，事件为两炮口中点 (0,16)，炮口分别在事件横坐标 ±14。两机均在开火后移动，弹体出生 tick 当帧移动，取 `px/py` 可验证出生点。机炮与玩家纵距小于 96 时略过本轮。危险判读沿用普通 `bullet`，击毁射手不清弹。
+- 旧版无人机的 `aimed` 仍以机体中心为事件坐标。炮舰 `fireIn`、开火事件与清弹归属不变。
+
+### M1 试玩 · 0.4.0
+
+`m1` 与 `m1b` 的 `snapshot.player` 包含 `weaponLevel`（1–4）、`defeated`（同结算 kills）与 `upgradedAt`（上次升级 tick，初始 0）。判伤之后检查升级，死亡时只同步击毁数。等级与升级时刻只在 M1 入哈希。击毁数沿用原 kills 的哈希。过关、重开和接管均由模拟决定，显示层不累计经验。
+
+升级表 `UPGRADES` 由 `src/sim` 导出，时刻单位为秒。升级后下一 tick 发射，已有射弹保持原轨迹。单个 tick 可能有 2 或 4 个 `shot` 出生事件，音效只取一次。装甲护卫沿用 `drone`，以实例的 hpMax=7 判别。旗舰沿用 `gunship`，A 版供能器 lockHp=4，受伤后可继续拆核。计分、锁数上限和碰撞半径不变。原 `m0` 的时间线、主炮、哈希和成绩存储键保留。
+
+### 历史联调记录
+
 **Codex 已确认 I1 所需字段齐全，保留 v0.1.0。**
 
 1. 船坞按逻辑像素累计位移定位。绘制时从 `scroll.below` 减去未插值的那一段位移，再对循环段取模并做射线投影。挂载目标与支座使用同一插值时刻。切换纵深只改变表现，不能改模拟速度。
@@ -265,6 +288,9 @@ M0a 的计分规则：
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 0.6.0 | 2026-12-24 | 新增 m1b 与只读显示字段 levelId、flagship、coreHit。B 模拟 0.5.0。 |
+| 0.5.0 | 2026-12-24 | M1 三种敌机、两种开火事件模式、冲刺预告与第 173 秒增援定版。M1 模拟 0.4.1。 |
+| 0.4.0 | 2026-12-24 | 新增 m1 与三项玩家字段，按关卡区分模拟版本。 |
 | 0.3.0 | 2026-12-19 | KK 批准。`EntityView` 新增只读字段 `fireIn`（§7.1）：炮舰距下一次实际开火的 tick 数，没有下一发时为 −1，其他种类恒为 −1。不进入世界哈希，`fireTimer`、AI、移动、开火节奏、碰撞、计分和关卡参数都不变；`SIM_VERSION` 保持 0.2.0。0.1.0 和 0.2.0 的回放逐位兼容、无版本警告。`lockCharge` 继续暂缓 |
 | 0.2.0（注释） | 2026-12-19 | 只更正 `locks` 和 `lockHp` 的注释（Codex 在雨燕 V2 联调中指出）：`lockHp` 是满血时所需的锁数，叠加上限是当前 `hp`。类型、行为和版本号都不变 |
 | 0.2.0 | 2026-12-19 | 向后兼容扩展：`LevelId` 增加 `'m0'`；`DespawnReason` 增加 `'fizzle'`；`ReplayCheck` 增加 `errors`；新增常量 `MAX_REPLAY_TICKS`；新增共享校验 `validateReplay`、`countInputTicks`、`ReplayFormatError`。浮升弹、快机、炮台开始出现。旧回放逐位兼容 |

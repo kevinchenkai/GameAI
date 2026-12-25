@@ -60,6 +60,7 @@ export function resolveVolley(w: World, manual: ManualFire | null) {
     if (e.dead) continue
     e.hp -= dmg
     e.hitFlash = 6
+    if (e.flagship && e.hp > 0) e.coreHit = { tick: w.tick, amount: dmg }
     w.emit({ t: 'damage', tick: w.tick, x: e.x, y: e.y, id: e.id, amount: dmg, by: 'lock', hp: Math.max(0, e.hp) })
     if (e.hp <= 0) killByLock(w, e, n)
   }

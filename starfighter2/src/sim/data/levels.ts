@@ -1,4 +1,4 @@
-import { TICK_HZ } from '../../contract'
+import { TICK_HZ, type FighterKind } from '../../contract'
 
 /** 秒 → tick（数据按秒书写，加载时换算一次）。 */
 export const sec = (s: number) => Math.round(s * TICK_HZ)
@@ -45,8 +45,9 @@ export interface GunshipSpec {
 
 export interface DroneSpec {
   type: 'drone'
-  /** 默认 'drone'；'dart' 为快机（同一套直线 + 摆动运动，不同外形与数值）。 */
-  kind?: 'drone' | 'dart'
+  /** 飞行编队成员，未指定时为普通无人机。 */
+  kind?: FighterKind
+  hp?: number
   x: number
   y: number
   enterTicks: number
@@ -180,7 +181,98 @@ export const LEVEL_M0 = defineLevel('m0', 60, [
   turret(51, 100), turret(54, 380),
 ])
 
+// M1. Keep the opening spawn order, including simultaneous lock targets, untouched.
+function escort(start: number, x: number, direction: number, armored = false): SpawnRecord[] {
+  return [0, 1, 2].map(i => at(start + i * 0.55, {
+    type: 'drone', x: x - direction * i * 26, y: 38, enterTicks: 36,
+    vx: direction * pps(32), vy: pps(115), swayAmp: 35, swayPeriod: sec(2.8),
+    hp: armored ? 7 : 3,
+    fire: i === 1 ? { first: 36, interval: sec(1.9), speed: pps(165) } : undefined,
+  }))
+}
+
+// Replace the firing wingman while preserving the number and timing of arrivals.
+function squad(start: number, x: number, direction: 1 | -1, kind: 'manta' | 'bastion', armored = false) {
+  const wave = escort(start, x, direction, armored)
+  const heavy = kind === 'bastion'
+  wave[1] = at(start + 0.55, {
+    type: 'drone', kind, x: x - direction * 26, y: 38, enterTicks: 36,
+    vx: direction * pps(heavy ? 46 : 38), vy: pps(heavy ? 82 : 102),
+    swayAmp: heavy ? 0 : 56, swayPeriod: sec(3.6),
+    fire: { first: 42, interval: sec(heavy ? 1.35 : 2.2), speed: pps(heavy ? 192 : 162) },
+  })
+  return wave
+}
+
+function pikePair(s: number, fromLeft: boolean): SpawnRecord[] {
+  return [0, 1].map(i => at(s + i * 0.4, {
+    type: 'drone', kind: 'pike', x: fromLeft ? 82 + 108 * i : 398 - 108 * i, y: 48, enterTicks: 36,
+    vx: 0, vy: pps(330), swayAmp: 0, swayPeriod: 1,
+  }))
+}
+
+function cruiser(s: number, x: number, side: -1 | 1, hp: number, flagship = false): SpawnRecord {
+  return at(s, {
+    ...GUNSHIP_02, x, hp, name: flagship ? 'flagship' : 'escort-' + s,
+    core: { dx: side * 80, dy: 40, hp: flagship ? 4 : 3 },
+    retreatAfter: sec(flagship ? 15 : 12), retreatVx: side * pps(88),
+    swayAmp: flagship ? 48 : 16, swayPeriod: sec(7),
+    // Give pilots crossing from the outboard socket to a mine time to clear the muzzle.
+    firstFire: sec(flagship ? 1.5 : 1.9), fireInterval: sec(flagship ? 1.9 : 2.3),
+    fan: { count: flagship ? 9 : 7, spread: flagship ? 144 : 120, speed: pps(155), gapVolleys: 1, aimFrom: 2 },
+  })
+}
+
+export const LEVEL_M1 = defineLevel('m1', 180, [
+  ...LEVEL_M0.spawns,
+
+  // Escort line. Stagger the batteries so a two-plus-two volley stays optional.
+  ...squad(61, 114, 1, 'manta'), ...escort(62.4, 366, -1),
+  turret(65, 170), turret(65.9, 308),
+  ...pikePair(68.5, false), ...droneColumn(71, 236, 5),
+  cruiser(76, 306, 1, 138),
+  at(77, { type: 'mine', x: 300, y: -24 }),
+  ...squad(80, 94, 1, 'bastion', true), ...dartPair(84, false, 65),
+  turret(86, 116), ...dartPair(88, true, 80),
+
+  // Crossfire. Alternate broad formations with moving armoured targets.
+  ...droneColumn(91, 138, 4), ...droneColumn(92, 342, 4),
+  sideDrone(94, false, 112), ...pikePair(96, true),
+  turret(97, 320), turret(98, 178),
+  cruiser(101, 164, -1, 168),
+  at(102.2, { type: 'mine', x: 168, y: -18 }),
+  ...squad(106, 358, -1, 'manta', true), ...dartPair(109, true, 68),
+  ...squad(113, 118, 1, 'bastion'), ...dartPair(115, false, 58),
+
+  // Inner ring. Leave room at the minute boundary before the last upgrade.
+  ...droneColumn(121, 164, 5), ...droneColumn(121.8, 314, 5),
+  ...pikePair(125, true), ...dartPair(125.8, false, 74),
+  turret(127, 156), turret(127.85, 312),
+  ...squad(130, 372, -1, 'bastion', true), ...squad(132, 108, 1, 'manta', true),
+  cruiser(136, 302, 1, 192),
+  at(137, { type: 'mine', x: 294, y: -20 }),
+  ...dartPair(140, false, 75), ...squad(143, 106, 1, 'manta'),
+  turret(146, 120), ...dartPair(148, true, 60),
+
+  // Flagship and withdrawal. The last support craft arrive before the final dodge.
+  ...squad(151, 110, 1, 'manta', true), ...squad(152.5, 370, -1, 'bastion', true),
+  ...pikePair(155, false), ...dartPair(156, true, 80),
+  cruiser(159, 240, -1, 288, true),
+  ...squad(163, 346, -1, 'bastion', true), turret(166, 372),
+  ...pikePair(169, false), ...dartPair(171, true, 80),
+  ...squad(173, 126, 1, 'bastion'),
+])
+
+// M1.1 B 唯一的数值差异。保留 A 的波次和旧回放。
+export const LEVEL_M1B = defineLevel('m1b', 180, LEVEL_M1.spawns.map(record => {
+  const { spec } = record
+  if (spec.type !== 'gunship' || spec.name !== 'flagship') return record
+  return { ...record, spec: { ...spec, core: { ...spec.core, hp: 8 } } }
+}))
+
 export const LEVELS: Readonly<Record<string, LevelDef>> = {
   'gunship-01': LEVEL_GUNSHIP_01,
   m0: LEVEL_M0,
+  m1: LEVEL_M1,
+  m1b: LEVEL_M1B,
 }

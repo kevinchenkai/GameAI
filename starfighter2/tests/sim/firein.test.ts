@@ -97,12 +97,12 @@ function expectFireInInvariants(t: Trace) {
 }
 
 describe('EntityView.fireIn（接口 0.3.0）', () => {
-  it('新录制写入 0.3.0；fireIn 不进入世界哈希', () => {
+  it('新录制使用当前接口；fireIn 不进入世界哈希', () => {
     const sim = createSim({ seed: 1, levelId: 'm0' }) as SimImpl
     const rec = createRecorder({ seed: 1, levelId: 'm0' })
     for (let i = 0; i < 700; i++) rec.step(sim, IDLE_INPUT)
     expect(rec.finish(sim).contract).toBe(CONTRACT_VERSION)
-    expect(CONTRACT_VERSION).toBe('0.3.0')
+    expect(CONTRACT_VERSION).toBe('0.6.0')
     const ship = sim.world.entities.find(e => e.kind === 'gunship')!
     expect(ship.fireIn).toBe(49) // 659 可伤害，749 首发，快照 700
     const before = sim.hash()

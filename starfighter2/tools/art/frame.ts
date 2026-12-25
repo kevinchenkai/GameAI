@@ -1,10 +1,11 @@
+import { shipSamples } from './ship-samples'
 import type { Capture } from './artifacts'
 import { crossingVisibility, flashMeter, isolate, markerSamples } from './vfx'
-import { previewSettings } from '../../src/engine/vfx'
+import { BEAM_TICKS, previewSettings } from '../../src/engine/vfx'
 import { createRange } from '../../src/render/range'
 import { createOverlay } from '../../src/render/overlay'
 import { createSim, decodeInputs } from '../../src/sim'
-import { FIELD_W as W, FIELD_H as H, type Replay, type SimEvent } from '../../src/contract'
+import { isFighter, FIELD_W as W, FIELD_H as H, type Replay, type SimEvent } from '../../src/contract'
 import { Color, Mesh } from 'three'
 import { inspectHull } from './hull'
 import { checkHearts } from './hearts'
@@ -178,6 +179,14 @@ export async function renderSeries({
       if (e.kind === 'flak' || e.kind === 'bullet') {
         if (!marks.has((e.harmful ? 'solid' : 'warning') + e.id)) errors.push('projectile state ' + e.id)
       }
+      if (s.levelId === 'm1b' && e.flagship && e.targetable) {
+        // A prior crack must survive the next beam's flight (3 + 4 + 1).
+        const impact = e.coreHit ? e.coreHit.tick + BEAM_TICKS : Infinity
+        const previousDamage = e.hp + (e.coreHit?.amount ?? 0) < e.hpMax
+        if (marks.has('cracked' + e.id) !== (previousDamage || s.tick >= impact))
+          errors.push('flagship crack persistence')
+        if (marks.has('crackImpact' + e.id) !== (s.tick === impact)) errors.push('flagship crack timing')
+      }
       if (marks.has('ready' + e.id) !== (e.targetable && e.hp > 0 && e.locks >= e.hp))
         errors.push('lock state ' + e.id)
     }
@@ -276,7 +285,7 @@ export async function renderSeries({
       const entities = s.entities.filter((e) => e.kind === batch.name)
       if (batch.count !== entities.length) errors.push('Instance mismatch ' + batch.name)
       // Read back per-instance paint for every slot, including neighbours of flashing units.
-      if (batch.name === 'dart' || batch.name === 'drone') {
+      if (isFighter(batch.name)) {
         const color = new Color()
         for (const [slot, e] of entities.entries()) {
           batch.getColorAt(slot, color)
@@ -296,7 +305,10 @@ export async function renderSeries({
       units.triangles += triangles
     }
     units.triangles -= units.support
-    if (units.batches > 4 || units.triangles + units.support > 10000) errors.push('Small units budget')
+    // Up to two additional wing models during the no-kill M1 stress case.
+    const maxBatches = output?.name === 'm1Pressure' ? 6 : 4
+    if (units.batches > maxBatches || units.triangles + units.support > 10000)
+      errors.push('Small units budget')
     for (const e of s.entities)
       if (e.kind === 'gunship')
         range.inspection.active.get(e.id)?.traverseVisible((part) => {
@@ -344,4 +356,4 @@ export async function renderSeries({
   }
   return rows.map((row) => ({ ...row, maxCover, minMark, minReady }))
 }
-Object.assign(window, { renderSeries, checkHearts })
+Object.assign(window, { renderSeries, checkHearts, shipProfile: shipSamples.bind(null, range, overlay) })

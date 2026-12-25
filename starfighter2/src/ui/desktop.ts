@@ -67,6 +67,10 @@ export class DesktopFeedback {
           : '可击毁 ' + ready + '/' + count + ' 个目标'
       return { state: 'ready', status, prompt: status + ' · 空格齐射' }
     }
+    if (missing > lockCap - lockTotal) {
+      const status = '距满锁还差 ' + (lockCap - lockTotal) + ' 锁'
+      return { state: 'building', status, prompt: status + ' · 持续瞄准' }
+    }
     const status = (count === 1 ? name : '全部击毁') + '还差 ' + missing + ' 锁'
     return { state: 'building', status, prompt: status + ' · 持续瞄准' }
   }

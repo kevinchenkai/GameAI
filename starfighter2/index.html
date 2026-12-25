@@ -37,7 +37,7 @@
         <article id="intro">
           <div class="orbit"></div>
           <div class="title">
-            <small>ORBITAL &nbsp; / &nbsp; 01</small>
+            <small id="mission-name">断环突围 B · 180 s</small>
             <h1>STAR<br />FIGHTER <em>2</em></h1>
           </div>
           <div id="viewer" role="img" aria-label="战机模型，拖动旋转查看"></div>
@@ -91,11 +91,13 @@
       <footer>
         <div id="hud" hidden>
           <div><small>机体</small><strong id="hull"></strong></div>
+          <div id="weapon" hidden><small id="power"></small><strong id="rank"></strong></div>
           <div><small>锁定</small><strong id="locks"></strong></div>
           <div><small>碎晶</small><strong id="shards"></strong></div>
           <div><small>得分</small><strong id="score"></strong></div>
         </div>
         <div id="tools">
+          <button id="mission">切换 60s</button>
           <button id="demo">齐射演示</button>
           <button id="load">载入回放</button>
           <button id="depth" aria-pressed="true">纵深开</button>

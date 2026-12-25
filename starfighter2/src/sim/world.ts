@@ -19,18 +19,22 @@ export type Behavior =
 
 const KIND_CODE: Record<EntityKind, number> = {
   drone: 1, dart: 2, gunship: 3, core: 4, turret: 5, mine: 6, shot: 7, bullet: 8, flak: 9,
+  manta: 10, pike: 11, bastion: 12,
 }
 const BAND_CODE: Record<Band, number> = { far: 0, plane: 1, below: 2 }
 
 /** 模拟内部实体。对外以 EntityView 暴露（多出的字段渲染层不应读取）。 */
 export class Entity implements EntityView {
   rot = 0
+  dash?: EntityView['dash']
   parent: EntityId = 0
   owner: EntityId = 0
   harmful = false
   targetable = false
   locks = 0
   lockHp = 0
+  flagship?: boolean
+  coreHit?: EntityView['coreHit']
   trans = 1
   transKind: TransKind = 0
   hitFlash = 0
@@ -123,6 +127,11 @@ export class World {
       reticle: { x: t.spawnX, y: t.spawnY - t.reticleOffset, r: t.reticleRadius },
       lockCap: t.lockCap, lockTotal: 0, autoFireIn: -1,
       shotTimer: 0, barrel: 0, lockList: [], sinceNewLock: -1, sinceFirstLock: -1, fullTimer: -1, sinceRelease: -1,
+    }
+    if (level.id === 'm1' || level.id === 'm1b') {
+      this.player.weaponLevel = 1
+      this.player.defeated = 0
+      this.player.upgradedAt = 0
     }
     this.snapshot = {
       tick: 0, status: 'playing', levelLength: level.length, scroll: this.scroll,
@@ -258,6 +267,7 @@ export class World {
     const p = this.player
     h.num(p.x).num(p.y).num(p.bank).int(p.hull).int(p.invuln).int(p.lockTotal)
       .int(p.shotTimer).int(p.barrel).int(p.sinceNewLock).int(p.fullTimer).int(p.sinceFirstLock)
+    if (p.weaponLevel) h.int(p.weaponLevel).int(p.upgradedAt ?? 0)
     for (const e of p.lockList) h.int(e.id)
     h.str(this.prompt ?? '')
     h.int(this.score).int(this.shards).int(this.cancels).int(this.coresBroken).int(this.kills).int(this.cursor)
@@ -268,6 +278,7 @@ export class World {
         .int(e.hp).int(e.locks).int(e.lockTimer).int(e.age).num(e.trans).int(e.fireTimer)
         .bool(e.harmful).bool(e.targetable)
       // v0.2 新增的行为状态只对新种类参与哈希，旧关卡（gunship-01）的哈希保持不变。
+      if (e.dash) h.num(e.dash.vx).num(e.dash.vy).int(e.dash.inTicks)
       if (e.behavior.type === 'turret') h.int(e.behavior.onField)
       else if (e.behavior.type === 'flak') h.int(e.transKind)
     }

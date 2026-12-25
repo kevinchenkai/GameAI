@@ -8,7 +8,6 @@ import {
   Group,
   InstancedBufferAttribute,
   InstancedMesh,
-  Mesh,
   Object3D,
   PlaneGeometry,
   Scene,
@@ -18,10 +17,12 @@ import {
   type Material,
 } from 'three'
 import { DEPTH, FieldProjection } from './projection'
-import type { SimSnapshot, SimEvent } from '../contract'
+import { isFighter, type SimSnapshot, type SimEvent } from '../contract'
 import { budgets, burstDelay, killLife, type Kill, type Quality } from '../engine/vfx'
 import { armorTier } from './gunship'
 
+import { uploadInstances } from './instances'
+import { wreckMaterials } from './wreck'
 import { loadDebris } from './debris'
 import { cannonFX } from './ordnance'
 import { grain, particleVertex, particleFragment, sparkFragment } from './plasma'
@@ -85,6 +86,7 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
   const plates: { tick: number; x: number; y: number; side: number }[] = []
   let lastShip = 0,
     lastTier = 0
+  const paintWreck = wreckMaterials()
   let wreck:
     | {
         kill: Kill
@@ -98,7 +100,6 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
   function drop() {
     if (!wreck) return
     scene.remove(wreck.body)
-    for (const paint of wreck.paints) paint.dispose()
     wreck = undefined
   }
   function step(s: SimSnapshot, events: readonly SimEvent[], active: Map<number, Group>) {
@@ -119,20 +120,10 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
       if (!body) continue
       active.delete(e.id)
       drop()
-      const paints: Material[] = []
-      body.traverse((o) => {
-        if (!(o instanceof Mesh)) return
-        o.material = o.material.clone()
-        o.material.transparent = true
-        o.material.depthWrite = false
-        o.material.emissive?.setHex(0)
-        o.castShadow = false
-        paints.push(o.material)
-      })
       wreck = {
         kill: e,
         body,
-        paints,
+        paints: paintWreck.apply(body),
         scroll: s.scroll.plane,
         damage: lastTier,
         deck: body.getObjectByName('Deck'),
@@ -184,17 +175,18 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
     for (const b of batches) b.mesh.count = 0
     debris?.hide()
     const barrel = cannon.barrelAt(s.tick)
-    if (barrel) {
-      const mount = player.getObjectByName(barrel < 0 ? 'GunL' : 'GunR')
-      if (mount) mount.getWorldPosition(tip)
-      else player.localToWorld(tip.set(barrel * 7, 18, 1))
-      player.localToWorld(jet.set(barrel * 7, 26, 1))
-      tip.project(projection.camera)
-      jet.project(projection.camera)
-      const angle = Math.atan2((tip.x - jet.x) * 480, (jet.y - tip.y) * 720)
-      const age = cannon.age(s.tick)
-      place(7, (tip.x + 1) * 240, (1 - tip.y) * 360, DEPTH.plane, 9, 12, age * 0.5, age ? 0.36 : 0.6, angle)
-    }
+    if (barrel)
+      for (const side of (s.player.weaponLevel ?? 1) >= 3 ? [-1, 1] : [barrel]) {
+        const mount = player.getObjectByName(side < 0 ? 'GunL' : 'GunR')
+        if (mount) mount.getWorldPosition(tip)
+        else player.localToWorld(tip.set(side * 7, 18, 1))
+        player.localToWorld(jet.set(side * 7, 26, 1))
+        tip.project(projection.camera)
+        jet.project(projection.camera)
+        const angle = Math.atan2((tip.x - jet.x) * 480, (jet.y - tip.y) * 720)
+        const age = cannon.age(s.tick)
+        place(7, (tip.x + 1) * 240, (1 - tip.y) * 360, DEPTH.plane, 9, 12, age * 0.5, age ? 0.36 : 0.6, angle)
+      }
     // A pair of violet vents opens away from the projectile, always beneath the HUD.
     for (const muzzle of cannon.muzzles) {
       const age = s.tick - muzzle.tick
@@ -227,7 +219,7 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
         )
         // Contact glints shear along the hull, with separate lengths and release angles.
         const unit = s.entities.find((e) => e.id === hit.id)
-        if (unit && (unit.kind === 'drone' || unit.kind === 'dart')) {
+        if (unit && isFighter(unit.kind)) {
           const normal = Math.atan2(unit.y - hit.y, hit.x - unit.x)
           for (const side of [-1, 1]) {
             const angle = normal + side * (0.88 + u * 0.28)
@@ -486,7 +478,7 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
       }
     for (const b of batches) {
       b.mesh.visible = b.mesh.count > 0
-      if (b.mesh.visible) b.mesh.instanceMatrix.needsUpdate = b.styles.needsUpdate = true
+      if (b.mesh.visible) uploadInstances(b.mesh, b.styles)
     }
   }
   return {
@@ -503,6 +495,7 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
     bursts,
     reflection,
     plates,
+    previewWreck: paintWreck.preview,
     get wreck() {
       return wreck
     },

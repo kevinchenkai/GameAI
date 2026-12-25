@@ -9,11 +9,14 @@ import { normalizeInput } from './input'
 import { cleanupOffscreen, spawnFromSpec, updateEntities } from './systems/ai'
 import { hazardsHitPlayer, shotsHitEnemies } from './systems/combat'
 import { acquireLocks, resolveVolley } from './systems/lock'
+import { updateWeapons } from './systems/upgrade'
 import { updatePlayer } from './systems/player'
 import { updatePrompts } from './systems/prompts'
 import { World } from './world'
 
-export const SIM_VERSION = '0.2.0'
+export const SIM_VERSION = '0.5.0'
+export const simulationVersion = (level: SimInit['levelId']) =>
+  level === 'm1b' ? SIM_VERSION : level === 'm1' ? '0.4.1' : '0.2.0'
 
 const DEFAULT_MODE: SimMode = { volley: 'lift' }
 
@@ -32,6 +35,7 @@ export class SimImpl implements Sim {
     this.init = Object.freeze({ ...init, mode: { ...DEFAULT_MODE, ...init.mode } })
     this.tuning = Object.freeze(resolveTuning(init.tuning))
     this.world = world ?? new World({ ...this.tuning }, level, this.init.mode!, init.seed)
+    this.world.snapshot.levelId = init.levelId
     this.world.syncSnapshot()
   }
 
@@ -73,6 +77,7 @@ export class SimImpl implements Sim {
     updateEntities(w)
     shotsHitEnemies(w)
     hazardsHitPlayer(w)
+    if (w.player.weaponLevel) updateWeapons(w)
     if (w.status === 'playing') {
       updatePrompts(w)
       cleanupOffscreen(w)
@@ -103,7 +108,11 @@ export class SimImpl implements Sim {
     const emitters: Array<{ owner: number; pattern: string; nextIn: number }> = []
     for (const e of w.entities) {
       if (e.dead || e.fireTimer < 0) continue
-      emitters.push({ owner: e.id, pattern: e.kind === 'gunship' ? 'fan' : 'aimed', nextIn: e.fireTimer })
+      const pattern = e.kind === 'gunship' ? 'fan'
+        : e.kind === 'bastion' ? 'twin'
+        : e.kind === 'manta' ? 'trident'
+        : 'aimed'
+      emitters.push({ owner: e.id, pattern, nextIn: e.fireTimer })
     }
     return {
       levelId: this.init.levelId,
