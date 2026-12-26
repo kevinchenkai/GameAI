@@ -1,0 +1,27 @@
+scripts/home-3d/pack.mjs
+  s_4eab6fd0b04281::t_6d7668e4d9bbad 3-5,10,22,51,55-56,58,66-67,74,76
+home-3d/stage.js
+  s_4eab6fd0b04281::t_7174f291c36a8c 58,60,62
+images/promo/home-3d/README.md
+  s_4eab6fd0b04281::t_0654181d5f8030 29-30
+index.html
+  s_4eab6fd0b04281::t_b9d706a01c3312 150,607,614-615
+scripts/home-3d/README.md
+  s_4eab6fd0b04281::t_24984d2d2bd1f1 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "8f7a1439526ce6601f32ea61be8bbd06c919085b",
+  "prompts": {},
+  "sessions": {
+    "s_4eab6fd0b04281": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c86044eb-5a69-4c93-abcc-e3054b29fe26",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
