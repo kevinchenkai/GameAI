@@ -1,0 +1,16 @@
+{
+  "name": "starfighter2-android",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "contract": "node contract.mjs www" },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "playwright-core": "1.66.1"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "appId": "mobi.ismayday.starfighter2",
+  "appName": "Star Fighter 2",
+  "webDir": "www",
+  "backgroundColor": "#040a15",
+  "android": { "minWebViewVersion": 108 },
+  "server": { "errorPath": "webview.html" },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK",
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

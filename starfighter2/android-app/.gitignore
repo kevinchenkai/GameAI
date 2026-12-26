@@ -1,0 +1,13 @@
+www/
+out/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.idsig
+keystore.properties
+output-metadata.json
+.pack.lock
+android/app/src/perf/assets/capacitor.config.json

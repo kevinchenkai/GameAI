@@ -815,6 +815,9 @@ main:has(#desktop-controls:not([hidden]):is([data-state='ready'], [data-state='f
     overflow: hidden;
     place-items: start center;
   }
+  #boot-error {
+    align-self: center;
+  }
   main {
     --field: min(100vw, (100dvh - var(--head) - var(--foot) - var(--top) - var(--bottom)) * 2/3);
     --spare: max(0px, 100dvh - var(--head) - var(--foot) - var(--top) - var(--bottom) - var(--field) * 1.5);

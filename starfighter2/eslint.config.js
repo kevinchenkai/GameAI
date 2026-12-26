@@ -1,7 +1,7 @@
 import tseslint from 'typescript-eslint'
 
 export default [
-  { ignores: ['dist/**', '.checks/**', 'coverage/**'] },
+  { ignores: ['dist/**', '.checks/**', 'coverage/**', 'android-app/**'] },
   ...tseslint.configs.recommended,
   {
     files: ['src/sim/**/*.ts'],

@@ -12,6 +12,7 @@
 
 - [M1 正式版冻结记录与真机验收](docs/M1_FINAL.md) · [发布文件校验清单](docs/releases/M1.sha256) · [最终验收报告（通过）](docs/design/acceptance-m1.md)
 - [手机竖屏自适应全屏（初版小米已测，复核修订待真机验证）](docs/design/fullscreen.md)
+- [Android 单机包：打包方法](android-app/README.md) · [封装方案](docs/design/android-apk.md) · [小米真机验收](docs/replay/APK_01.md)、[全屏复测](docs/replay/APK_02.md)
 - [M1.2 加载、画质恢复与手机复测](docs/design/m1-2.md) · [Opus 并行复核任务](docs/design/m1-2-opus-brief.md)
 - [炮舰拆核性能专项与真机对照](docs/design/gunship-perf.md) · [第六轮 Opus 复核任务](docs/design/m1-06-opus-brief.md)
 - [M1 第一轮手机试玩](docs/replay/M1_01.md) · [第二轮手机试玩与性能复核](docs/replay/M1_02.md) · [第三轮 iPhone 试玩](docs/replay/M1_03.md) · [第四轮小米自动画质](docs/replay/M1_04.md) · [第五、六轮 iPhone 拆核对照](docs/replay/M1_06.md) · [第七轮 iPhone 低电量模式](docs/replay/M1_07.md) · [第八轮 iPhone 恢复 60 FPS](docs/replay/M1_08.md) · [第九轮小米全歼](docs/replay/M1_09.md) · [第十轮 iPhone 最终验收](docs/replay/M1_10.md)
