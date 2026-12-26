@@ -11,6 +11,7 @@
 第二分钟起加入 3 种新敌机。蝠翼从中央射出三向弹，枪骑按箭头所示方向直冲，双砧发射两列平行弹，优先向外侧绕开。在机库点击左右箭头可查看战机，拖动可旋转。
 
 - [M1 正式版冻结记录与真机验收](docs/M1_FINAL.md) · [发布文件校验清单](docs/releases/M1.sha256) · [最终验收报告（通过）](docs/design/acceptance-m1.md)
+- [手机竖屏自适应全屏（初版小米已测，复核修订待真机验证）](docs/design/fullscreen.md)
 - [M1.2 加载、画质恢复与手机复测](docs/design/m1-2.md) · [Opus 并行复核任务](docs/design/m1-2-opus-brief.md)
 - [炮舰拆核性能专项与真机对照](docs/design/gunship-perf.md) · [第六轮 Opus 复核任务](docs/design/m1-06-opus-brief.md)
 - [M1 第一轮手机试玩](docs/replay/M1_01.md) · [第二轮手机试玩与性能复核](docs/replay/M1_02.md) · [第三轮 iPhone 试玩](docs/replay/M1_03.md) · [第四轮小米自动画质](docs/replay/M1_04.md) · [第五、六轮 iPhone 拆核对照](docs/replay/M1_06.md) · [第七轮 iPhone 低电量模式](docs/replay/M1_07.md) · [第八轮 iPhone 恢复 60 FPS](docs/replay/M1_08.md) · [第九轮小米全歼](docs/replay/M1_09.md) · [第十轮 iPhone 最终验收](docs/replay/M1_10.md)
@@ -73,7 +74,8 @@ npm run sim:bot -- --level m1b --reach
 
 ```sh
 npm run build
-shasum -a 256 -c docs/releases/M1.3.sha256
+# 仅在 starfighter2-m1-v1.3 标签上核对已发布的双语版
+# shasum -a 256 -c docs/releases/M1.3.sha256
 npm run test:browser
 npm run art:flight -- --vfx
 npm run art:ships

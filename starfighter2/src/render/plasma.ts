@@ -16,6 +16,7 @@ export function grain() {
   return map
 }
 export const particleVertex = `
+uniform vec4 frame;
 attribute vec4 style;
 varying vec4 fx;
 varying vec2 local;
@@ -25,7 +26,7 @@ void main(){
  fx=style;local=uv*2.-1.;
  side=.36+.64*abs(dot(normalize(mat3(instanceMatrix)*normal),normalize(vec3(-.5,.6,.8))));
  gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
- screenPt=(gl_Position.xy/gl_Position.w*vec2(.5,-.5)+.5)*vec2(480.,720.);
+ screenPt=frame.xy+(gl_Position.xy/gl_Position.w*vec2(.5,-.5)+.5)*frame.zw;
 }`
 
 export const particleFragment = `

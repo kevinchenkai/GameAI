@@ -5,6 +5,7 @@ import {
   ShaderMaterial,
   Vector2,
   Vector3,
+  Vector4,
   type BufferGeometry,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -15,6 +16,7 @@ import { budgets, type Tier } from '../engine/vfx'
 // Each GLB node is a rigid piece with an artist-editable pivot. Merge them once,
 // then rotate about those pivots in the vertex shader instead of drawing 24 meshes.
 const vertexShader = `
+uniform vec4 frame;
 attribute vec4 pivot;
 attribute vec4 flight;
 uniform float time;
@@ -58,7 +60,7 @@ void main(){
   float progress=time/life;
   alpha=plate?1.-smoothstep(.44,1.,progress):(.95-.43*smoothstep(.13,.30,progress))*(1.-smoothstep(.36,.99,progress));
   gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);
-  screenPt=(gl_Position.xy/gl_Position.w*vec2(.5,-.5)+.5)*vec2(480.,720.);
+  screenPt=frame.xy+(gl_Position.xy/gl_Position.w*vec2(.5,-.5)+.5)*frame.zw;
 }`
 const fragmentShader = `
 uniform vec2 heart;
@@ -72,11 +74,11 @@ void main(){
  #include <colorspace_fragment>
 }`
 
-export function loadDebris(heart: Vector2) {
-  return new GLTFLoader().loadAsync(asset).then((gltf) => prepareDebris(gltf.scene, heart))
+export function loadDebris(heart: Vector2, frame: Vector4) {
+  return new GLTFLoader().loadAsync(asset).then((gltf) => prepareDebris(gltf.scene, heart, frame))
 }
 
-export function prepareDebris(scene: Group, heart: Vector2) {
+export function prepareDebris(scene: Group, heart: Vector2, frame = new Vector4(0, 0, 480, 720)) {
   scene.rotation.x = Math.PI / 2
   scene.updateMatrixWorld(true)
   function pack(names: string[], plate = false) {
@@ -111,6 +113,7 @@ export function prepareDebris(scene: Group, heart: Vector2) {
     for (const g of parts) g.dispose()
     const uniforms = {
       heart: { value: heart },
+      frame: { value: frame },
       time: { value: 0 },
       life: { value: plate ? 32 : 100 },
       damage: { value: 1 },

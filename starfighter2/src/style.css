@@ -807,3 +807,93 @@ main:has(#desktop-controls:not([hidden]):is([data-state='ready'], [data-state='f
 #time {
   flex: none;
 }
+
+/* Phones: the scenery fills the whole screen. The field keeps its 2:3 shape and position in the
+   layout, only the canvases and backdrops reach past it. See render/bleed.ts. */
+@media (orientation: portrait) and (max-width: 600px) {
+  body {
+    overflow: hidden;
+    place-items: start center;
+  }
+  main {
+    --field: min(100vw, (100dvh - var(--head) - var(--foot) - var(--top) - var(--bottom)) * 2/3);
+    --spare: max(0px, 100dvh - var(--head) - var(--foot) - var(--top) - var(--bottom) - var(--field) * 1.5);
+    --over: calc(var(--top) + var(--head) + var(--spare) / 4);
+    --under: calc(var(--bottom) + var(--foot) + var(--spare) * 3/4);
+    --beside: calc((100vw - var(--field)) / 2);
+    --reach: calc(-1 * var(--over)) calc(-1 * var(--beside)) calc(-1 * var(--under));
+    width: var(--field);
+  }
+  header,
+  footer {
+    position: relative;
+    z-index: 2;
+    padding-inline: var(--side);
+  }
+  header,
+  [data-screen='playing'] footer {
+    pointer-events: none;
+  }
+  header button {
+    pointer-events: auto;
+  }
+  #hud small,
+  #strip {
+    text-shadow: 0 1px 3px #020812;
+  }
+  section {
+    margin-block: calc(var(--spare) / 4) calc(var(--spare) * 3/4);
+    overflow: visible;
+    outline: none;
+    background: none;
+    box-shadow: none;
+  }
+  section canvas {
+    inset: var(--reach);
+    width: 100vw;
+    height: 100dvh;
+  }
+  /* Settle the scenery behind the buttons and the readouts. */
+  section::after {
+    content: '';
+    position: absolute;
+    inset: var(--reach);
+    pointer-events: none;
+    background:
+      linear-gradient(#030811e6, #030811a6 calc(var(--over) * 0.62), transparent calc(var(--over) + 6cqw)),
+      linear-gradient(
+        0deg,
+        #030811f2,
+        #030811b8 calc(var(--bottom) + var(--foot)),
+        transparent calc(var(--bottom) + var(--foot) + 14cqw)
+      );
+  }
+  #intro,
+  #panel,
+  [data-screen='result'] #panel {
+    z-index: 1;
+    background: none;
+  }
+  section output {
+    z-index: 1;
+  }
+  #intro::before,
+  #panel::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: var(--reach);
+    pointer-events: none;
+  }
+  #intro::before {
+    background: linear-gradient(#0308185c, transparent 35%, transparent 62%, #020918cc);
+  }
+  #panel::before {
+    background: #040b1beb;
+  }
+  [data-screen='result'] #panel::before {
+    background:
+      radial-gradient(ellipse at 50% 28%, #124a6659, transparent 60%),
+      linear-gradient(180deg, #030b1de0, #040e21f7);
+  }
+}

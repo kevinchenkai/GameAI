@@ -14,6 +14,7 @@ import { StepClock } from './engine/clock'
 import { FrameMeter, IdleBaseline } from './engine/frames'
 import { Flight, verifyReplay } from './engine/session'
 import { Controls } from './input/controls'
+import { fieldOf, observeLayout } from './render/bleed'
 import { createRange } from './render/range'
 import { createOverlay } from './render/overlay'
 
@@ -481,6 +482,7 @@ function on(id: string, action: () => void) {
 controls.bind(
   canvas,
   () => screen === 'playing' && !flight.watching && flight.sim.init.levelId !== 'stub-gunship-01',
+  fieldOf(canvas),
 )
 on('start', () => {
   launch()
@@ -599,9 +601,9 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 // ResizeObserver runs after layout. Redraw even while paused when the canvas backing store resets.
-new ResizeObserver(() => {
+observeLayout(canvas, () => {
   dirty = true
-}).observe(canvas)
+})
 window.addEventListener('resize', () => {
   dirty = true
 })

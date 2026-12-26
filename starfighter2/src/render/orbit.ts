@@ -16,6 +16,7 @@ import {
   Scene,
   ShaderMaterial,
   Vector2,
+  Vector4,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { FieldProjection } from './projection'
@@ -65,14 +66,15 @@ function clouds() {
 
 // Analytic sphere on the far sky, in logical pixels. Sample cloud layers along
 // its surface normal, so terrain foreshortens and disappears at the limb.
-export function createSky(scene: Scene) {
+export function createSky(scene: Scene, frame = new Vector4(0, 0, 480, 720)) {
   const drift = new Vector2()
   const material = new ShaderMaterial({
-    uniforms: { field: { value: clouds() }, drift: { value: drift } },
+    uniforms: { field: { value: clouds() }, drift: { value: drift }, frame: { value: frame } },
     depthTest: true,
     depthWrite: false,
-    vertexShader: `varying vec2 p;
-    void main(){p=vec2(uv.x,1.-uv.y)*vec2(480.,720.);gl_Position=vec4(position.xy,1.,1.);}`,
+    vertexShader: `uniform vec4 frame;
+    varying vec2 p;
+    void main(){p=frame.xy+vec2(uv.x,1.-uv.y)*frame.zw;gl_Position=vec4(position.xy,1.,1.);}`,
     fragmentShader: `uniform sampler2D field;
     uniform vec2 drift;
     varying vec2 p;
@@ -240,7 +242,7 @@ export function createOrbit(
   projection: FieldProjection,
   coat: (material: MeshStandardMaterial) => void,
 ) {
-  const sky = createSky(scene)
+  const sky = createSky(scene, projection.frame)
   const arc = brokenRing(coat)
   const rings = [arc, arc.clone()]
   scene.add(...rings)

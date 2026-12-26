@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium, webkit, type Browser, type Page } from 'playwright-core'
 import { preview } from 'vite'
-import { runReplay } from '../../src/sim'
-import type { Replay } from '../../src/contract'
+import { DEFAULT_TUNING, runReplay } from '../../src/sim'
+import { DRAG_UNIT, FIELD_H, FIELD_W, type Replay } from '../../src/contract'
 import type { FrameMeter } from '../../src/engine/frames'
 
 async function download(page: Page) {
@@ -170,6 +170,36 @@ async function checkBoot(browser: Browser, base: string) {
   }
 }
 
+// Exercise the production CSS and both real drawing buffers. On a short phone
+// neither axis of the canvas has the field's scale, and the HUD overlaps it.
+async function checkFullScreen(page: Page) {
+  const field = await page.locator('section').boundingBox()
+  assert(field && field.x > 0 && field.y > 0 && field.width < 320 && field.height < 568)
+  const pixels = await page.evaluate(async ({ x, y }) => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const world = document.querySelector<HTMLCanvasElement>('#space')!
+    const marks = document.querySelector<HTMLCanvasElement>('#marks')!
+    const gl = world.getContext('webgl2')!
+    const corner = new Uint8Array(4)
+    gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, corner)
+    const heart = marks.getContext('2d')!.getImageData(
+      Math.floor(x * marks.width / innerWidth), Math.floor(y * marks.height / innerHeight), 1, 1,
+    )
+    return { sky: corner[3], heart: Array.from(heart.data), hud: document.elementFromPoint(160, 530)?.id }
+  }, {
+    x: field.x + DEFAULT_TUNING.spawnX * field.width / FIELD_W,
+    y: field.y + DEFAULT_TUNING.spawnY * field.height / FIELD_H,
+  })
+  assert.deepEqual(pixels, { sky: 255, heart: [255, 255, 255, 255], hud: 'space' })
+  await page.mouse.move(160, 530)
+  await page.mouse.down()
+  await page.mouse.move(205, 470, { steps: 6 })
+  await page.mouse.up()
+  const released = await page.evaluate(() => document.querySelector('progress')!.value)
+  await page.waitForFunction((v) => document.querySelector('progress')!.value > v, released)
+  return field
+}
+
 async function checkEnglish(browser: Browser, base: string, errors: string[]) {
   const context = await browser.newContext({
     viewport: { width: 320, height: 568 },
@@ -203,6 +233,12 @@ async function checkEnglish(browser: Browser, base: string, errors: string[]) {
   assert.equal(new URL(page.url()).searchParams.get('lang'), 'en')
   for (const [width, height] of [[402, 874], [430, 932], [768, 1024]]) {
     await page.setViewportSize({ width, height })
+    const overflow = await page.evaluate(() => {
+      const { scrollWidth, scrollHeight } = document.documentElement
+      const foot = document.querySelector('footer')!.getBoundingClientRect().bottom
+      return [scrollWidth - innerWidth, scrollHeight - innerHeight, Math.max(0, foot - innerHeight)]
+    })
+    assert.deepEqual(overflow, [0, 0, 0], 'layout exceeds ' + width + 'x' + height)
     await english('hangar ' + width)
     await page.locator('#mission').tap()
     await english('60s hangar ' + width)
@@ -214,9 +250,28 @@ async function checkEnglish(browser: Browser, base: string, errors: string[]) {
   await page.waitForFunction(() => document.querySelector('progress')!.value > 0.003)
   await english('playing')
   assert(await page.locator('#lang').isHidden())
+  const field = await checkFullScreen(page)
   await page.locator('#pause').tap()
   await english('paused')
-  await download(page)
+  const { inputs, sim, ok } = runReplay(await download(page))
+  assert(ok)
+  const dx = inputs.reduce((sum, i) => sum + i.dragDx, 0) / DRAG_UNIT
+  const dy = inputs.reduce((sum, i) => sum + i.dragDy, 0) / DRAG_UNIT
+  assert(Math.abs(dx - 45 * FIELD_W / field.width) < 1, 'HUD drag X ' + dx)
+  assert(Math.abs(dy + 60 * FIELD_H / field.height) < 1, 'HUD drag Y ' + dy)
+  // Change only the safe area. The paused HUD must redraw at the replay's exact player position.
+  const { x, y } = sim.snapshot.player
+  await page.addStyleTag({ content: 'main { --top: 36px; --bottom: 24px; }' })
+  const inset = await page.locator('section').boundingBox()
+  assert(inset && inset.width < field.width)
+  const heart = await page.evaluate(async ({ x, y }) => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    const marks = document.querySelector<HTMLCanvasElement>('#marks')!
+    return Array.from(marks.getContext('2d')!.getImageData(
+      Math.floor(x * marks.width / innerWidth), Math.floor(y * marks.height / innerHeight), 1, 1,
+    ).data)
+  }, { x: inset.x + x * inset.width / FIELD_W, y: inset.y + y * inset.height / FIELD_H })
+  assert.deepEqual(heart, [255, 255, 255, 255], 'paused heart after an inset change')
   await page.goto(base + '?replay=pressure&at=56&perf=1&lang=en')
   await page.locator('main[data-screen=result]').waitFor()
   await english('result')
@@ -273,6 +328,12 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await page.locator('main[data-screen=playing]').waitFor()
     const rect = await page.locator('#space').boundingBox()
     assert(rect)
+    // Tall phones show scenery edge to edge while the field keeps its shape.
+    const field = await page.locator('section').boundingBox()
+    assert(field)
+    for (const id of ['#space', '#marks'])
+      assert.deepEqual(await page.locator(id).boundingBox(), { x: 0, y: 0, width: 390, height: 844 })
+    assert(Math.abs(field.height - field.width * 1.5) < 1 && field.width === 390)
     await page.mouse.move(rect.x + 100, rect.y + 240)
     await page.mouse.down()
     await page.mouse.move(rect.x + 145, rect.y + 250, { steps: 8 })
@@ -287,7 +348,8 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     assert.equal(first.init.levelId, 'm1b')
     assert.equal(await page.locator('#rank').textContent(), 'Lv.1')
     const inputs = runReplay(first).inputs
-    assert(inputs.some((i) => i.dragDx !== 0))
+    const travel = inputs.reduce((sum, i) => sum + i.dragDx, 0) / DRAG_UNIT
+    assert(Math.abs(travel - (45 * 480) / field.width) < 1, 'drag travel ' + travel)
     assert(inputs.some((i) => i.axisX === -1))
     assert.equal(inputs.filter((i) => i.fire === 'mouse').length, 1)
     assert(first.diagnostics?.frames.all?.count)
@@ -302,7 +364,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     assert.equal(first.diagnostics.units, 'blender')
     assert(Array.isArray(first.diagnostics.frames.checkpoints))
     await page.setViewportSize({ width: 320, height: 568 })
-    await page.waitForFunction(() => document.querySelector('#space')!.clientWidth <= 300)
+    await page.waitForFunction(() => document.querySelector('#space')!.clientWidth === 320)
     await page.evaluate(
       () =>
         new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
@@ -555,11 +617,15 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await browser.close()
   }
 }
+const selected = process.argv[2]
+if (process.argv.length > 3 || (selected !== undefined && selected !== 'chrome' && selected !== 'webkit'))
+  throw Error('Usage: npm run test:browser -- [chrome|webkit]')
 const server = await preview({ logLevel: 'error', preview: { host: '127.0.0.1', port: 0, open: false } })
 try {
   const base = server.resolvedUrls!.local[0]
-  await check(base, 'chrome')
-  await check(base, 'webkit')
+  // Pass an engine name to run just one, so both can run side by side.
+  for (const engine of ['chrome', 'webkit'] as const)
+    if (!selected || selected === engine) await check(base, engine)
 } finally {
   await server.close()
 }

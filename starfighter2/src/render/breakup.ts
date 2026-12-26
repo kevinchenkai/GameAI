@@ -32,7 +32,7 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
   root.name = 'CombatFX'
   root.renderOrder = 20
   scene.add(root)
-  const uniforms = { heart: { value: new Vector2() } }
+  const uniforms = { heart: { value: new Vector2() }, frame: { value: projection.frame } }
   const cannon = cannonFX()
   let debris: Awaited<ReturnType<typeof loadDebris>> | undefined
   function install(parts: NonNullable<typeof debris>) {
@@ -488,7 +488,7 @@ export function createBreakup(scene: Scene, projection: FieldProjection, quality
       return debris
     },
     async load() {
-      install(await loadDebris(uniforms.heart.value))
+      install(await loadDebris(uniforms.heart.value, projection.frame))
     },
     step,
     draw,

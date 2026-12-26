@@ -157,6 +157,7 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
     view: FieldProjection,
     tick: number,
     depth: boolean,
+    size = 1,
   ) {
     const { camera, unit } = view
     const distance = position.dot(camera.getWorldDirection(forward))
@@ -164,7 +165,7 @@ export function unitFleet(library: Library, support?: BufferGeometry) {
     scratch.position.copy(position)
     // The narrow pike would disappear against the dock edge at half scale.
     const shrink = kind === 'pike' ? 0.22 : 0.54
-    scratch.scale.setScalar(((unit * distance) / DEPTH.plane) * (1 - shrink * (1 - arrival)))
+    scratch.scale.setScalar(((unit * distance) / DEPTH.plane) * (1 - shrink * (1 - arrival)) * size)
     scratch.quaternion.copy(camera.quaternion)
     if (isFighter(kind)) {
       if (e.dash) scratch.rotateZ(Math.atan2(e.dash.vx, e.dash.vy))

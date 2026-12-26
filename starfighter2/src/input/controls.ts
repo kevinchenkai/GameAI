@@ -50,7 +50,8 @@ export class Controls {
     return input
   }
 
-  bind(field: HTMLElement, enabled: () => boolean) {
+  // The pointer surface may extend past the field. Travel is always measured against the field.
+  bind(field: HTMLElement, enabled: () => boolean, scale = field) {
     const controller = new AbortController()
     const options = { signal: controller.signal }
     field.addEventListener(
@@ -67,7 +68,7 @@ export class Controls {
     )
     const move = (e: PointerEvent) => {
       if (e.pointerId !== this.active) return
-      const rect = field.getBoundingClientRect()
+      const rect = scale.getBoundingClientRect()
       this.dx += ((e.clientX - this.x) * WIDTH) / rect.width
       this.dy += ((e.clientY - this.y) * HEIGHT) / rect.height
       this.x = e.clientX

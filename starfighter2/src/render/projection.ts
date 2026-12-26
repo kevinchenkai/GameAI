@@ -1,6 +1,7 @@
-import { PerspectiveCamera, Vector3 } from 'three'
+import { PerspectiveCamera, Vector3, Vector4 } from 'three'
 
 import { FIELD_W as WIDTH, FIELD_H as HEIGHT } from '../contract'
+import { NO_BLEED, type Bleed } from './bleed'
 export { WIDTH, HEIGHT }
 export const DEPTH = { plane: 1000, below: 1250, far: 1600 } as const
 
@@ -26,13 +27,27 @@ export class CameraPan {
 // +Y is the flight direction and +Z is up. The deck has a fixed world scale.
 // Gameplay anchors instead intersect the camera ray at their intended altitude.
 export class FieldProjection {
+  // Always frames the field exactly. Every gameplay anchor is resolved through it.
   readonly camera = new PerspectiveCamera(38, WIDTH / HEIGHT, 1, 4200)
+  // Renders the scene. The same eye with a wider frustum when the canvas exceeds the field.
+  readonly view = this.camera.clone()
+  // Origin and size of the rendered area in field units, for screen-space shaders.
+  readonly frame = new Vector4(0, 0, WIDTH, HEIGHT)
+  bleed = NO_BLEED
   private readonly ray = new Vector3()
   private tilt = 0
   unit = 1
 
   constructor() {
     this.setView(true, 0)
+  }
+
+  setBleed(bleed: Bleed) {
+    this.bleed = bleed
+    const { left, top, right, bottom } = bleed
+    this.frame.set(-left, -top, WIDTH + left + right, HEIGHT + top + bottom)
+    if (bleed === NO_BLEED) this.view.clearViewOffset()
+    else this.view.setViewOffset(WIDTH, HEIGHT, -left, -top, this.frame.z, this.frame.w)
   }
 
   setView(layered: boolean, pan: number) {
@@ -42,9 +57,13 @@ export class FieldProjection {
     if (this.camera.fov !== fov) {
       this.camera.fov = fov
       this.camera.updateProjectionMatrix()
+      this.view.fov = fov
+      this.view.updateProjectionMatrix()
     }
     this.camera.rotation.set(this.tilt, 0, layered ? pan * 0.00065 : 0, 'ZXY')
     this.camera.updateMatrixWorld()
+    this.view.rotation.copy(this.camera.rotation)
+    this.view.updateMatrixWorld()
   }
 
   // A fixed reference plane, independent of camera steering. Positive travel

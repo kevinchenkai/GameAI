@@ -28,6 +28,7 @@ import type { ModelView } from '../ui/showcase'
 import { isFighter, type EntityKind, type EntityView, type SimSnapshot, type Tuning } from '../contract'
 import { CATALOG } from '../sim'
 import { createOrbit } from './orbit'
+import { Departures, observeLayout, measureBleed, unfold } from './bleed'
 import { CameraPan, DEPTH, FieldProjection, WIDTH, HEIGHT } from './projection'
 
 function model(kind: EntityKind) {
@@ -288,14 +289,17 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     const ratio = Math.min(devicePixelRatio, compact ? 1.5 : 2)
     renderer.setDrawingBufferSize(canvas.clientWidth, canvas.clientHeight, ratio)
     canvas.dataset.worldDpr = String(ratio)
+    projection.setBleed(measureBleed(canvas))
   }
   resize()
-  new ResizeObserver(resize).observe(canvas)
+  observeLayout(canvas, resize)
+  const departures = new Departures()
   function clear() {
     adoptModel()
     unitsAdoptedAt = fleet ? 0 : undefined
     playerAdoptedAt = canvas.dataset.model === 'swift-v2' ? 0 : undefined
     fx?.clear()
+    departures.clear()
     steering.reset()
     if (exhibit) scene.remove(exhibit)
     exhibit = undefined
@@ -390,18 +394,24 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     seen.clear()
     fleet?.begin()
     for (const link of struts.values()) link.visible = false
-    for (const e of s.entities) {
+    // Ships and sockets leave together. Search only the corresponding list for each pair.
+    const live = s.entities.length
+    for (let i = 0; i < live + departures.items.length; i++) {
+      const units = i < live ? s.entities : departures.items
+      const e = units[i < live ? i : i - live]
       if (e.kind === 'bullet' || e.kind === 'shot' || e.kind === 'flak') continue
+      const y = lerp(e.py, e.y, a)
+      const size = projection.bleed.top > 0 && (e.kind === 'turret' || e.kind === 'mine') ? unfold(y) : 1
       // Keep existing procedural objects until they leave. Only new IDs enter the GLB batch.
       if (fleet && isUnit(e.kind) && !active.has(e.id) && (e.kind !== 'core' || ships)) {
-        projection.place(point, lerp(e.px, e.x, a), lerp(e.py, e.y, a), entityDepth(e, layered))
-        fleet.place(e, e.kind, point, projection, s.tick, layered)
+        projection.place(point, lerp(e.px, e.x, a), y, entityDepth(e, layered))
+        fleet.place(e, e.kind, point, projection, s.tick, layered, size)
         continue
       }
       let obj = active.get(e.id)
       if (!obj) {
         if (ships && e.kind === 'gunship') {
-          const socket = s.entities.find((o) => o.kind === 'core' && o.parent === e.id)
+          const socket = units.find((o) => o.kind === 'core' && o.parent === e.id)
           obj = ships[socket && Math.abs(socket.x - e.x) > 48 ? 'B' : 'A'].clone()
         } else obj = make(e.kind)
         if (e.kind === 'turret') {
@@ -413,7 +423,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
         active.set(e.id, obj)
       }
       seen.add(e.id)
-      projection.place(obj.position, lerp(e.px, e.x, a), lerp(e.py, e.y, a), entityDepth(e, layered))
+      projection.place(obj.position, lerp(e.px, e.x, a), y, entityDepth(e, layered))
       if (obj.userData.variant || (ships && e.kind === 'core')) {
         // Camera-aligned mounting plane preserves the 44/80 px socket offset at any altitude.
         const distance = obj.position.dot(projection.camera.getWorldDirection(delta))
@@ -425,7 +435,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
           for (const child of obj.children)
             if (child instanceof Mesh) child.material.color.setScalar(e.targetable ? 1 : 0.23)
         } else {
-          const socket = s.entities.find((o) => o.kind === 'core' && o.parent === e.id)
+          const socket = units.find((o) => o.kind === 'core' && o.parent === e.id)
           poseGunship(
             obj,
             s.tick,
@@ -442,7 +452,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
       const craft = isFighter(e.kind) || e.kind === 'gunship'
       const hull = craft ? (layered ? 1.22 - (e.y - 160) * 0.00053 : 1.1) : 1
       const scale = hull * (layered && e.transKind === 1 ? 0.46 + 0.54 * e.trans : 1)
-      obj.scale.setScalar(unit * scale * (e.hitFlash > 1 ? 1.045 : 1))
+      obj.scale.setScalar(unit * scale * size * (e.hitFlash > 1 ? 1.045 : 1))
       const pitch = layered && craft ? 0.18 : 0
       obj.rotation.x = layered && e.transKind === 1 ? lerp(-0.9, pitch, e.trans) : pitch
       if (isFighter(e.kind)) obj.rotation.y = layered ? 0.23 * Math.sin(e.id + s.tick * 0.055) : 0
@@ -456,7 +466,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
               ? Math.atan2(e.dash.vx, e.dash.vy)
               : -e.rot
       if (e.kind === 'core' && e.parent) {
-        const parent = s.entities.find((ship) => ship.id === e.parent)
+        const parent = units.find((ship) => ship.id === e.parent)
         // While approaching, the unarmed core is behind the deck. Deploy the
         // outrigger when it becomes lockable, so it never ends in empty space.
         if (!parent || e.transKind === 1 || Math.abs(e.x - parent.x) <= 48) continue
@@ -490,7 +500,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     fleet?.finish()
     fx?.draw(s, layered, lerp(p.px, p.x, a), lerp(p.py, p.y, a), player)
     channel(offset, layered, showcase, fx?.reflection)
-    renderer.render(scene, projection.camera)
+    renderer.render(scene, projection.view)
   }
   return {
     draw,
@@ -509,6 +519,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     ready,
     advance(s: SimSnapshot, events: readonly import('../contract').SimEvent[]) {
       steering.advance(s.player.x)
+      departures.advance(s, events, projection.bleed)
       fx?.step(s, events, active)
     },
     inspection: {

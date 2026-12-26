@@ -3,6 +3,7 @@ import { chargeHistory, weaponLights, chargeLevel, ceased, sliding } from './wea
 import { BEAM_TICKS, burstDelay, previewSettings } from '../engine/vfx'
 import { canDestroy, effectDelay, effectLifetime, warningRadius } from '../engine/feedback'
 import { armorTier } from './gunship'
+import { observeLayout, measureBleed, NO_BLEED } from './bleed'
 import { t as copy } from '../ui/i18n'
 import { MathUtils } from 'three'
 import {
@@ -83,15 +84,59 @@ export function createOverlay(
   settings = previewSettings(''),
 ) {
   const ctx = canvas.getContext('2d')!
+  let bleed = NO_BLEED,
+    sx = 1,
+    sy = 1,
+    hitFrame = 0
+  let fades: { paint: CanvasGradient; box: [number, number, number, number] }[] = []
   const resize = () => {
     const scale = Math.min(2, devicePixelRatio)
     canvas.width = Math.round(canvas.clientWidth * scale)
     canvas.height = Math.round(canvas.clientHeight * scale)
-    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0)
+    bleed = measureBleed(canvas)
+    sx = canvas.width / (W + bleed.left + bleed.right)
+    sy = canvas.height / (H + bleed.top + bleed.bottom)
+    ctx.setTransform(sx, 0, 0, sy, bleed.left * sx, bleed.top * sy)
     ctx.lineCap = 'round'
+    // Rounds are removed 20 units past the field. Dissolve them there instead of cutting them off.
+    fades = []
+    const fade = (x0: number, y0: number, x1: number, y1: number, box: [number, number, number, number]) => {
+      const paint = ctx.createLinearGradient(x0, y0, x1, y1)
+      paint.addColorStop(0, '#0000')
+      paint.addColorStop(1, '#000')
+      fades.push({ paint, box })
+    }
+    const { left, top, right, bottom } = bleed,
+      w = W + left + right,
+      h = H + top + bottom
+    if (top) fade(0, 0, 0, -20, [-left, -top, w, top])
+    if (bottom) fade(0, H, 0, H + 20, [-left, H, w, bottom])
+    if (left) fade(0, 0, -20, 0, [-left, -top, left, h])
+    if (right) fade(W, 0, W + 20, 0, [W, -top, right, h])
+  }
+  function wipe() {
+    ctx.clearRect(-bleed.left, -bleed.top, W + bleed.left + bleed.right, H + bleed.top + bleed.bottom)
+  }
+  // The hit frame belongs to the screen edge, so it is drawn after the marks have been trimmed.
+  function finish() {
+    if (fades.length) {
+      ctx.save()
+      ctx.globalAlpha = 1
+      ctx.globalCompositeOperation = 'destination-out'
+      for (const { paint, box } of fades) {
+        ctx.fillStyle = paint
+        ctx.fillRect(...box)
+      }
+      ctx.restore()
+    }
+    if (hitFrame > 0) {
+      ctx.strokeStyle = red
+      ctx.lineWidth = hitFrame
+      ctx.strokeRect(-bleed.left, -bleed.top, W + bleed.left + bleed.right, H + bleed.top + bleed.bottom)
+    }
   }
   resize()
-  new ResizeObserver(resize).observe(canvas)
+  observeLayout(canvas, resize)
   const enhanced = settings.enabled,
     hints = lockHints(settings)
   const effects: SimEvent[] = []
@@ -422,6 +467,10 @@ export function createOverlay(
           }
           break
         case 'playerHit':
+          if (bleed !== NO_BLEED) {
+            hitFrame = Math.max(hitFrame, 18 * (1 - u))
+            break
+          }
           ctx.strokeStyle = red
           ctx.lineWidth = 18 * (1 - u)
           ctx.strokeRect(0, 0, W, H)
@@ -589,7 +638,12 @@ export function createOverlay(
         }
     }
   }
-  function draw(
+  function draw(...frame: Parameters<typeof paint>) {
+    hitFrame = 0
+    paint(...frame)
+    finish()
+  }
+  function paint(
     s: SimSnapshot,
     t: Readonly<Tuning>,
     a: number,
@@ -598,7 +652,7 @@ export function createOverlay(
     resultTail?: number,
     autoVolley = false,
   ) {
-    ctx.clearRect(0, 0, W, H)
+    wipe()
     const p = s.player,
       px = lerp(p.px, p.x, a),
       py = lerp(p.py, p.y, a)
@@ -981,16 +1035,14 @@ export function createOverlay(
     ctx.fill()
     // Raster-align only the glints, so a small highlight survives even on a 1x display.
     // All outlines go underneath all glints, including those from another emitter.
-    const sx = canvas.width / W,
-      sy = canvas.height / H
     const dot = Math.max(1.1, 0.82 / sx)
     ctx.beginPath()
     for (const e of s.entities) {
       if (!e.harmful || (e.kind !== 'bullet' && e.kind !== 'flak')) continue
       const ex = lerp(e.px, e.x, a),
         ey = lerp(e.py, e.y, a)
-      const x = (Math.floor(ex * sx) + 0.5) / sx,
-        y = (Math.floor(ey * sy) + 0.5) / sy
+      const x = (Math.floor((ex + bleed.left) * sx) + 0.5) / sx - bleed.left,
+        y = (Math.floor((ey + bleed.top) * sy) + 0.5) / sy - bleed.top
       ctx.moveTo(x + dot, y)
       ctx.arc(x, y, dot, 0, tau)
     }
@@ -1023,7 +1075,7 @@ export function createOverlay(
       fullAt = -100
       gained.clear()
       effects.length = 0
-      ctx.clearRect(0, 0, W, H)
+      wipe()
     },
   }
 }
