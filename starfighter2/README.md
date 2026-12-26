@@ -2,16 +2,16 @@
 
 默认 180 秒竖屏太空射击，机库可切换到原版 60 秒。拖动战机，主炮自动攻击飞行层敌机。用机头前方的准星扫过下层目标，移开后仍能保锁，抬指齐射。击毁炮舰供能器时会清掉该舰的在途弹。空心弹在上浮，转为实心后才会造成伤害。
 
-**M1.3 双语版 · 断环突围**　[中文](https://g.ismayday.mobi/starfighter2/?lang=zh) · [English](https://g.ismayday.mobi/starfighter2/?lang=en) · [发布文件校验清单](docs/releases/M1.3.sha256)
+**H5 v1.4 全屏双语版 · 断环突围**　[中文](https://g.ismayday.mobi/starfighter2/?lang=zh) · [English](https://g.ismayday.mobi/starfighter2/?lang=en) · [v1.4 发布清单](docs/releases/M1.4.sha256)
 
-机库右上角可切换语言。M1.3 沿用 M1 正式版的玩法、模型、音乐和回放格式。入口脚本或依赖下载失败时，页面会按当前语言提示重试，重新加载保留网址中的关卡和语言选择。
+宽度不超过 600 CSS 像素的手机竖屏下，背景和触控区铺满视口，保留 480 × 720 逻辑战场。机库右上角可切换语言。v1.4 沿用 v1.3 的玩法、模型、音乐和回放格式。入口脚本或依赖下载失败时，页面会按当前语言提示重试，重新加载保留网址中的关卡和语言选择。
 
 默认 B 版分三段连续飞行，每分钟分别有 25、43、49 架飞行层敌机（含炮舰）。击毁空中或地面目标可更早升级雨燕，依次获得速射、双管齐发和外扩翼炮。无需额外按键，受击不掉级，重开回到一级。最后一艘旗舰在第 159 秒出现，左舷核心有 8 格血。回扫核心可补锁，两轮四锁可拆核，也能分多次打掉。坚持到 180 秒即成功。游戏使用原有战斗录音循环，A、B 和 M0 各自保存最高分。
 
 第二分钟起加入 3 种新敌机。蝠翼从中央射出三向弹，枪骑按箭头所示方向直冲，双砧发射两列平行弹，优先向外侧绕开。在机库点击左右箭头可查看战机，拖动可旋转。
 
 - [M1 正式版冻结记录与真机验收](docs/M1_FINAL.md) · [发布文件校验清单](docs/releases/M1.sha256) · [最终验收报告（通过）](docs/design/acceptance-m1.md)
-- [手机竖屏自适应全屏（初版小米已测，复核修订待真机验证）](docs/design/fullscreen.md)
+- [v1.4 手机竖屏自适应全屏](docs/design/fullscreen.md) · [v1.3 双语版历史清单](docs/releases/M1.3.sha256)
 - [Android 单机包：打包方法](android-app/README.md) · [封装方案](docs/design/android-apk.md) · [小米真机验收](docs/replay/APK_01.md)、[全屏复测](docs/replay/APK_02.md)
 - [M1.2 加载、画质恢复与手机复测](docs/design/m1-2.md) · [Opus 并行复核任务](docs/design/m1-2-opus-brief.md)
 - [炮舰拆核性能专项与真机对照](docs/design/gunship-perf.md) · [第六轮 Opus 复核任务](docs/design/m1-06-opus-brief.md)
@@ -75,8 +75,8 @@ npm run sim:bot -- --level m1b --reach
 
 ```sh
 npm run build
-# 仅在 starfighter2-m1-v1.3 标签上核对已发布的双语版
-# shasum -a 256 -c docs/releases/M1.3.sha256
+# 在 starfighter2-m1-v1.4 标签上核对全屏版
+shasum -a 256 -c docs/releases/M1.4.sha256
 npm run test:browser
 npm run art:flight -- --vfx
 npm run art:ships
