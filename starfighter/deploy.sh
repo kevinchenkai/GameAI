@@ -25,7 +25,7 @@ find "$LOCAL_DIR" -maxdepth 2 -type f \
   \( -name "*.tmp" -o -name "v2-screenshot*.png" \) \
   -print -delete
 
-for required_file in index.html prompt.txt images/space-background.png images/player.png; do
+for required_file in index.html prompt.txt images/v3/space-background.webp images/v3/player-level-1.webp; do
   if [ ! -e "$LOCAL_DIR/$required_file" ]; then
     echo "ERROR: missing required file: $LOCAL_DIR/$required_file" >&2
     exit 1
@@ -36,11 +36,20 @@ if command -v node >/dev/null 2>&1; then
   echo "==> Checking inline JavaScript syntax"
   node - "$LOCAL_DIR/index.html" <<'NODE'
 const fs = require("fs");
+const path = require("path");
 const file = process.argv[2];
 const html = fs.readFileSync(file, "utf8");
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]);
 scripts.forEach((script) => new Function(script));
 console.log(`Parsed ${scripts.length} script block(s) successfully.`);
+const manifest = html.match(/const ASSET_PATHS\s*=\s*(\{[\s\S]*?\});/);
+if (!manifest) throw new Error("Missing ASSET_PATHS manifest");
+const assets = new Function(`return (${manifest[1]});`)();
+for (const src of new Set(Object.values(assets))) {
+  if (!src.startsWith("images/") || src.includes("..")) throw new Error(`Invalid asset path: ${src}`);
+  if (!fs.existsSync(path.join(path.dirname(file), src))) throw new Error(`Missing asset: ${src}`);
+}
+console.log(`Validated ${new Set(Object.values(assets)).size} runtime assets.`);
 NODE
 else
   echo "WARN: node not found, skipping inline JavaScript syntax check." >&2

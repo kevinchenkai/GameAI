@@ -17,6 +17,10 @@
       --desktop-pad: clamp(10px, 2.5vmin, 20px);
       --mobile-pad: 6px;
       --viewport-height: 100vh;
+      --pad-top: var(--desktop-pad);
+      --pad-bottom: var(--desktop-pad);
+      --pad-left: var(--desktop-pad);
+      --pad-right: var(--desktop-pad);
     }
 
     @supports (height: 100svh) {
@@ -44,10 +48,7 @@
       min-height: var(--viewport-height);
       overflow: hidden;
       overscroll-behavior: none;
-      background:
-        radial-gradient(circle at 20% 15%, rgba(93, 247, 255, 0.12), transparent 28%),
-        radial-gradient(circle at 80% 10%, rgba(168, 85, 255, 0.18), transparent 30%),
-        linear-gradient(135deg, #03040c 0%, #090b22 46%, #12081e 100%);
+      background: #090c0e;
       font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
       color: white;
       -webkit-text-size-adjust: 100%;
@@ -57,8 +58,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 320px;
-      padding: var(--desktop-pad);
+      padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
       -webkit-tap-highlight-color: transparent;
       -webkit-user-select: none;
       user-select: none;
@@ -68,18 +68,15 @@
       position: relative;
       width: min(
         480px,
-        calc(100vw - var(--desktop-pad) * 2),
-        calc((var(--viewport-height) - var(--desktop-pad) * 2) * 2 / 3)
+        calc(100vw - var(--pad-left) - var(--pad-right)),
+        calc((var(--viewport-height) - var(--pad-top) - var(--pad-bottom)) * 2 / 3)
       );
-      max-height: calc(var(--viewport-height) - var(--desktop-pad) * 2);
+      max-height: calc(var(--viewport-height) - var(--pad-top) - var(--pad-bottom));
       aspect-ratio: 2 / 3;
-      border: 1px solid rgba(93, 247, 255, 0.55);
-      border-radius: 10px;
-      background: rgba(1, 6, 18, 0.86);
-      box-shadow:
-        0 0 22px rgba(93, 247, 255, 0.34),
-        0 0 68px rgba(168, 85, 255, 0.22),
-        inset 0 0 22px rgba(93, 247, 255, 0.12);
+      border: 1px solid rgba(156, 199, 204, 0.28);
+      border-radius: 8px;
+      background: #05090c;
+      box-shadow: 0 18px 64px rgba(0, 0, 0, 0.55);
       overflow: hidden;
     }
 
@@ -104,7 +101,7 @@
         transparent 5px
       );
       mix-blend-mode: screen;
-      opacity: 0.42;
+      opacity: 0.1;
     }
 
     .mobile-controls {
@@ -116,7 +113,7 @@
       justify-content: space-between;
       gap: 10px;
       pointer-events: none;
-      opacity: 0;
+      opacity: 1;
       transition: opacity 160ms ease;
     }
 
@@ -151,6 +148,51 @@
       box-shadow: inset 0 0 10px rgba(247, 251, 255, 0.06);
     }
 
+    [hidden] { display: none !important; }
+    button { cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .menu {
+      position: absolute;
+      inset: 73% 9% 9%;
+      display: grid;
+      grid-template-rows: 0.85fr 1.15fr;
+      gap: 10%;
+      pointer-events: none;
+    }
+    .difficulty-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .difficulty-selector button {
+      pointer-events: auto;
+      height: 100%;
+      border: 1px solid #52626a;
+      border-radius: 4px;
+      background: rgba(7, 14, 18, 0.88);
+      color: #afbdc3;
+      font: 700 13px "Segoe UI", Arial, sans-serif;
+    }
+    .difficulty-selector button[aria-pressed="true"] {
+      color: #e5fffb; border-color: #7ad9cd; background: rgba(37, 104, 96, 0.6);
+    }
+    .launch-button {
+      pointer-events: auto;
+      grid-row: 2;
+      min-height: 0;
+      height: 100%;
+      border: 1px solid #b1fff0;
+      border-radius: 4px;
+      background: #9aeadb;
+      color: #082421;
+      font: 800 17px "Segoe UI", Arial, sans-serif;
+    }
+    .sound-button {
+      position: absolute; right: 14px; top: 14px;
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border: 1px solid rgba(175, 198, 204, 0.35); border-radius: 4px;
+      color: #d6e8eb; background: rgba(9, 17, 21, 0.8);
+    }
+    .sound-button svg { width: 18px; height: 18px; }
+    .sound-button[aria-pressed="false"] .sound-waves { display: none; }
+    .sound-button[aria-pressed="true"] .sound-off { display: none; }
+
     @media (hover: none), (pointer: coarse), (max-width: 720px) {
       html,
       body {
@@ -159,37 +201,55 @@
       }
 
       body {
-        padding:
-          max(var(--mobile-pad), env(safe-area-inset-top))
-          max(var(--mobile-pad), env(safe-area-inset-right))
-          max(var(--mobile-pad), env(safe-area-inset-bottom))
-          max(var(--mobile-pad), env(safe-area-inset-left));
+        --pad-top: max(var(--mobile-pad), env(safe-area-inset-top));
+        --pad-bottom: max(var(--mobile-pad), env(safe-area-inset-bottom));
+        --pad-left: max(var(--mobile-pad), env(safe-area-inset-left));
+        --pad-right: max(var(--mobile-pad), env(safe-area-inset-right));
       }
 
       .game-shell {
         width: min(
-          calc((var(--viewport-height) - var(--mobile-pad) * 2) * 2 / 3),
-          calc(100vw - var(--mobile-pad) * 2)
+          calc((var(--viewport-height) - var(--pad-top) - var(--pad-bottom)) * 2 / 3),
+          calc(100vw - var(--pad-left) - var(--pad-right))
         );
         max-width: none;
-        max-height: calc(var(--viewport-height) - var(--mobile-pad) * 2);
+        max-height: calc(var(--viewport-height) - var(--pad-top) - var(--pad-bottom));
         border-radius: 8px;
-        box-shadow:
-          0 0 16px rgba(93, 247, 255, 0.3),
-          0 0 44px rgba(168, 85, 255, 0.18),
-          inset 0 0 18px rgba(93, 247, 255, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
       }
 
       .mobile-controls {
         opacity: 1;
       }
     }
+    @media (max-height: 500px) {
+      .launch-button { font-size: 13px; }
+      .difficulty-selector button { font-size: 11px; }
+      .touch-button { min-width: 60px; height: 30px; font-size: 11px; }
+      .sound-button { top: 8px; right: 8px; width: 26px; height: 26px; }
+    }
   </style>
 </head>
 <body>
   <main class="game-shell" aria-label="Star Fighter canvas game">
-    <canvas id="gameCanvas" width="480" height="720"></canvas>
-    <div class="mobile-controls" aria-label="Mobile game controls">
+    <canvas id="gameCanvas" width="480" height="720" aria-label="星际突击队战场"></canvas>
+    <div id="gameMenu" class="menu">
+      <div id="difficultySelector" class="difficulty-selector" role="group" aria-label="游戏难度">
+        <button type="button" data-difficulty="0" aria-pressed="false">Easy</button>
+        <button type="button" data-difficulty="1" aria-pressed="true">Normal</button>
+        <button type="button" data-difficulty="2" aria-pressed="false">Hard</button>
+      </div>
+      <button id="launchButton" class="launch-button" type="button">开始出击</button>
+    </div>
+    <button id="soundButton" class="sound-button" type="button" aria-label="关闭音效" aria-pressed="true" title="音效">
+      <!-- Lucide volume-2 / volume-x icons, ISC license. -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m11 5-6 4H2v6h3l6 4V5Z" />
+        <g class="sound-waves"><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" /></g>
+        <g class="sound-off"><path d="m23 9-6 6m0-6 6 6" /></g>
+      </svg>
+    </button>
+    <div id="gameControls" class="mobile-controls" aria-label="Game controls" hidden>
       <button id="pauseButton" class="touch-button" type="button">PAUSE</button>
       <button id="ultimateButton" class="touch-button skill-ready" type="button">BLAST</button>
     </div>
@@ -203,7 +263,9 @@
     // 1. 常量配置
     // ============================================================
     const CONFIG = {
-      version: "v2.6 Browser Fit",
+      version: "v3.0 Deep Space",
+      fixedStep: 1000 / 60,
+      maxCatchUpSteps: 6,
       width: 480,
       height: 720,
       maxPixelRatio: 2,
@@ -224,12 +286,22 @@
       levelScore: 500,
       particleLimit: 420,
       touchShootDelay: 160,
+      bossLevelInterval: 5,
+      backgroundSpeed: 0.32,
+      backgroundAlpha: 0.84,
+      playerSpriteSizes: [66, 72, 80, 88, 98],
+      playerTopMargin: 96,
+      playerBottomMargin: 120,
+      bossArenaY: 190,
+      bossEntrySpeed: 2.2,
       difficulties: {
         easy: { name: "Easy", enemyRate: 1.12, enemySpeed: 0.88, enemyHp: 0, scoreScale: 1 },
         normal: { name: "Normal", enemyRate: 1, enemySpeed: 1, enemyHp: 0, scoreScale: 1 },
         hard: { name: "Hard", enemyRate: 0.82, enemySpeed: 1.15, enemyHp: 1, scoreScale: 1.2 }
       },
       colors: {
+        space: "#05090c",
+        muted: "#a5b8be",
         cyan: "#5df7ff",
         blue: "#4a8cff",
         violet: "#a855ff",
@@ -243,7 +315,7 @@
     };
 
     const ENEMY_TYPES = {
-      normal: { hp: 1, speed: 2, score: 10, radius: 16, color: "#5df7ff", accent: "#ffffff" },
+      normal: { hp: 1, speed: 2, score: 10, radius: 16, color: "#ff4f5f", accent: "#ffffff" },
       fast: { hp: 1, speed: 4, score: 20, radius: 13, color: "#ff7a3d", accent: "#ffd166" },
       heavy: { hp: 4, speed: 1.2, score: 50, radius: 25, color: "#a855ff", accent: "#ff4fd8" },
       elite: { hp: 8, speed: 1.5, score: 100, radius: 30, color: "#ff4fd8", accent: "#ffd166" },
@@ -251,22 +323,22 @@
     };
 
     const ASSET_PATHS = {
-      background: "images/space-background.png",
-      player: "images/player.png",
-      player1: "images/player-level-1.png",
-      player2: "images/player-level-2.png",
-      player3: "images/player-level-3.png",
-      player4: "images/player-level-4.png",
-      player5: "images/player-level-5.png",
-      normal: "images/enemy-normal.png",
-      fast: "images/enemy-fast.png",
-      heavy: "images/enemy-heavy.png",
-      elite: "images/enemy-elite.png",
-      boss: "images/boss.png",
-      boss1: "images/boss-1.png",
-      boss2: "images/boss-2.png",
-      boss3: "images/boss-3.png",
-      boss4: "images/boss-4.png"
+      background: "images/v3/space-background.webp",
+      player: "images/v3/player-level-1.webp",
+      player1: "images/v3/player-level-1.webp",
+      player2: "images/v3/player-level-2.webp",
+      player3: "images/v3/player-level-3.webp",
+      player4: "images/v3/player-level-4.webp",
+      player5: "images/v3/player-level-5.webp",
+      normal: "images/v3/enemy-normal.webp",
+      fast: "images/v3/enemy-fast.webp",
+      heavy: "images/v3/enemy-heavy.webp",
+      elite: "images/v3/enemy-elite.webp",
+      boss: "images/v3/boss-1.webp",
+      boss1: "images/v3/boss-1.webp",
+      boss2: "images/v3/boss-2.webp",
+      boss3: "images/v3/boss-3.webp",
+      boss4: "images/v3/boss-4.webp"
     };
 
     const assets = {};
@@ -278,8 +350,33 @@
       assets[key] = { image, loaded: false, error: false };
       image.onload = () => {
         assets[key].loaded = true;
+        if (key === "background") {
+          const tile = document.createElement("canvas");
+          tile.width = 768;
+          tile.height = 2304;
+          const tileCtx = tile.getContext("2d");
+          tileCtx.drawImage(image, 0, 0, 768, 1152);
+          tileCtx.setTransform(1, 0, 0, -1, 0, 2304);
+          tileCtx.drawImage(image, 0, 0, 768, 1152);
+          assets[key].tile = tile;
+        } else {
+          const flash = document.createElement("canvas");
+          flash.width = image.naturalWidth;
+          flash.height = image.naturalHeight;
+          const flashCtx = flash.getContext("2d");
+          flashCtx.drawImage(image, 0, 0);
+          flashCtx.globalCompositeOperation = "source-in";
+          flashCtx.fillStyle = CONFIG.colors.white;
+          flashCtx.fillRect(0, 0, flash.width, flash.height);
+          assets[key].flash = flash;
+        }
       };
       image.onerror = () => {
+        if (!assets[key].fallback) {
+          assets[key].fallback = true;
+          image.src = src.replace("images/v3/", "images/").replace(".webp", ".png");
+          return;
+        }
         assets[key].error = true;
       };
       image.src = src;
@@ -291,8 +388,20 @@
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const rand = (min, max) => Math.random() * (max - min) + min;
     const randInt = (min, max) => Math.floor(rand(min, max + 1));
-    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    const circleHit = (a, b) => distance(a, b) < a.radius + b.radius;
+    const circleHit = (a, b) => {
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      const radius = a.radius + b.radius;
+      return dx * dx + dy * dy < radius * radius;
+    };
+
+    function compactAlive(items) {
+      let write = 0;
+      for (let read = 0; read < items.length; read++) {
+        if (!items[read].dead) items[write++] = items[read];
+      }
+      items.length = write;
+    }
 
     function getCanvasContext(canvas) {
       return canvas.getContext("2d", { alpha: false, desynchronized: true }) || canvas.getContext("2d");
@@ -327,6 +436,8 @@
     function resetTransientInput() {
       input.keys.clear();
       input.pointerActive = false;
+      input.pointerId = null;
+      input.pointerShootAt = 0;
     }
 
     function roundRectPath(ctx, x, y, width, height, radius) {
@@ -371,13 +482,17 @@
       ctx.restore();
     }
 
-    function drawAsset(ctx, assetKey, width, height, rotation = 0, alpha = 1) {
+    function drawAsset(ctx, assetKey, width, height, rotation = 0, alpha = 1, flash = false) {
       const asset = assets[assetKey];
       if (!asset || !asset.loaded) return false;
       ctx.save();
       ctx.globalAlpha = alpha;
       if (rotation) ctx.rotate(rotation);
       ctx.drawImage(asset.image, -width / 2, -height / 2, width, height);
+      if (flash && asset.flash) {
+        ctx.globalAlpha = alpha * 0.75;
+        ctx.drawImage(asset.flash, -width / 2, -height / 2, width, height);
+      }
       ctx.restore();
       return true;
     }
@@ -388,26 +503,34 @@
     const input = {
       keys: new Set(),
       pointerActive: false,
+      pointerId: null,
+      pointerShootAt: 0,
       pointerX: CONFIG.width / 2,
-      pointerY: CONFIG.height - 90
+      pointerY: CONFIG.height - CONFIG.playerBottomMargin
     };
 
     window.addEventListener("keydown", (event) => {
       const key = normalizeKey(event.key);
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if ((key === " " || key === "enter") && event.target instanceof HTMLButtonElement) return;
       if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
         event.preventDefault();
       }
       input.keys.add(key);
-      if (window.game) window.game.handleKeyDown(key);
+      if (window.game && !event.repeat) window.game.handleKeyDown(key);
     });
 
     window.addEventListener("keyup", (event) => {
       input.keys.delete(normalizeKey(event.key));
     });
 
-    window.addEventListener("blur", resetTransientInput);
+    function suspendGame() {
+      resetTransientInput();
+      if (window.game && window.game.state === "playing") window.game.togglePause();
+    }
+    window.addEventListener("blur", suspendGame);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) resetTransientInput();
+      if (document.hidden) suspendGame();
     });
 
     // ============================================================
@@ -416,15 +539,20 @@
     class AudioSystem {
       constructor() {
         this.ctx = null;
-        this.enabled = true;
+        this.enabled = readStorage("starFighterSound", "on") !== "off";
       }
 
       init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) this.ctx = new AudioContext();
+          }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        } catch (error) {
+          this.ctx = null;
         }
-        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
       }
 
       play(type) {
@@ -491,9 +619,14 @@
         }
 
         oscillators.forEach((osc) => {
+          osc.onended = () => { osc.disconnect(); };
           osc.start(now);
           osc.stop(now + duration + 0.02);
         });
+        if (oscillators.length) oscillators[oscillators.length - 1].onended = () => {
+          oscillators[oscillators.length - 1].disconnect();
+          gain.disconnect();
+        };
       }
     }
 
@@ -504,12 +637,12 @@
       constructor(game) {
         this.game = game;
         this.x = CONFIG.width / 2;
-        this.y = CONFIG.height - 82;
+        this.y = CONFIG.height - CONFIG.playerBottomMargin;
         this.radius = CONFIG.playerRadius;
         this.lives = CONFIG.playerLives;
         this.weaponLevel = 1;
         this.speed = CONFIG.playerSpeed;
-        this.lastShot = 0;
+        this.lastShot = -CONFIG.playerShootInterval;
         this.invincibleUntil = 0;
         this.shieldUntil = 0;
         this.alive = true;
@@ -536,9 +669,9 @@
         }
 
         this.x = clamp(this.x, 24, CONFIG.width - 24);
-        this.y = clamp(this.y, 42, CONFIG.height - 34);
+        this.y = clamp(this.y, CONFIG.playerTopMargin, CONFIG.height - CONFIG.playerBottomMargin);
 
-        if ((input.keys.has(" ") || input.pointerActive) && this.game.state === "playing") {
+        if ((input.keys.has(" ") || (input.pointerActive && time >= input.pointerShootAt)) && this.game.state === "playing") {
           this.shoot(time);
         }
 
@@ -594,12 +727,13 @@
       }
 
       hit() {
-        const now = performance.now();
+        const now = this.game.time;
         if (now < this.invincibleUntil || now < this.shieldUntil) return false;
         this.lives -= 1;
         this.weaponLevel = Math.max(1, this.weaponLevel - 1);
         this.invincibleUntil = now + CONFIG.invincibleTime;
         this.game.flashTime = 160;
+        this.game.flashColor = CONFIG.colors.red;
         this.game.shake = Math.max(this.game.shake, 9);
         this.game.floatingTexts.push(new FloatingText(this.x, this.y - 35, "HIT!", CONFIG.colors.red, 28));
         this.game.createExplosion(this.x, this.y, CONFIG.colors.cyan, 24);
@@ -612,7 +746,7 @@
       }
 
       addShield() {
-        this.shieldUntil = performance.now() + CONFIG.shieldTime;
+        this.shieldUntil = this.game.time + CONFIG.shieldTime;
       }
 
       draw(ctx, time) {
@@ -621,6 +755,7 @@
 
         ctx.save();
         ctx.translate(this.x, this.y);
+        const form = clamp(this.weaponLevel, 1, CONFIG.playerMaxWeaponLevel);
 
         if (time < this.shieldUntil) {
           const pulse = Math.sin(time / 110) * 3;
@@ -630,7 +765,7 @@
           ctx.shadowColor = CONFIG.colors.gold;
           ctx.shadowBlur = 22;
           ctx.beginPath();
-          ctx.arc(0, 0, 33 + pulse, 0, Math.PI * 2);
+          ctx.arc(0, 0, Math.max(33, CONFIG.playerSpriteSizes[form - 1] * 0.55) + pulse, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
@@ -647,9 +782,8 @@
         ctx.fill();
 
         ctx.shadowColor = CONFIG.colors.cyan;
-        ctx.shadowBlur = 22;
-        const form = clamp(this.weaponLevel, 1, CONFIG.playerMaxWeaponLevel);
-        const formSize = 78 + form * 7;
+        ctx.shadowBlur = 6;
+        const formSize = CONFIG.playerSpriteSizes[form - 1];
         if (drawAsset(ctx, `player${form}`, formSize, formSize) || drawAsset(ctx, "player", 80, 80)) {
           if (form >= 3) {
             drawGlowCircle(ctx, -24, 14, 4 + form * 0.5, CONFIG.colors.cyan, 0.55);
@@ -662,6 +796,7 @@
             ctx.arc(0, 0, 46 + Math.sin(time / 90) * 2, 0, Math.PI * 2);
             ctx.stroke();
           }
+          drawGlowCircle(ctx, 0, 0, 2.5, CONFIG.colors.white, 0.85);
           ctx.restore();
           return;
         }
@@ -754,7 +889,7 @@
         this.score = Math.round(base.score * diff.scoreScale);
         this.color = base.color;
         this.accent = base.accent;
-        this.variant = type === "boss" ? (((Math.max(1, game.level) / 5) | 0) - 1 + 4) % 4 + 1 : 0;
+        this.variant = type === "boss" ? (Math.max(1, game.bossLevelSpawned / CONFIG.bossLevelInterval) - 1) % 4 + 1 : 0;
         if (this.type === "boss") {
           const bossPalettes = [
             { color: "#ef4444", accent: "#ffb4a8" },
@@ -789,10 +924,10 @@
           this.y += this.speed;
           this.updateShooting(delta);
         } else if (this.type === "boss") {
-          this.y += this.y < 95 ? this.speed : 0;
+          this.y = Math.min(CONFIG.bossArenaY, this.y + Math.max(this.speed, CONFIG.bossEntrySpeed));
           this.x += this.bossDir * (0.75 + this.game.level * 0.02);
           if (this.x < 74 || this.x > CONFIG.width - 74) this.bossDir *= -1;
-          this.updateBossShooting(delta);
+          if (this.y >= CONFIG.bossArenaY) this.updateBossShooting(delta);
         } else {
           this.y += this.speed;
         }
@@ -831,6 +966,7 @@
       }
 
       damage(amount) {
+        if (this.dead) return;
         this.hp -= amount;
         this.hitFlash = 90;
         if (this.hp <= 0) {
@@ -843,11 +979,11 @@
           this.game.createExplosion(this.x, this.y, this.color, this.type === "boss" ? 78 : 28);
           this.game.audio.play("explode");
           this.game.tryDropPowerUp(this.x, this.y);
-          this.game.checkLevelUp();
           if (this.type === "boss") {
             this.game.bossActive = false;
             this.game.shake = Math.max(this.game.shake, 15);
           }
+          this.game.checkLevelUp();
         }
       }
 
@@ -855,29 +991,21 @@
         ctx.save();
         ctx.translate(this.x, this.y);
         ctx.shadowColor = this.hitFlash > 0 ? "#ffffff" : this.color;
-        ctx.shadowBlur = this.hitFlash > 0 ? 24 : 14;
+        ctx.shadowBlur = this.hitFlash > 0 ? 10 : 4;
         ctx.fillStyle = this.hitFlash > 0 ? "#ffffff" : this.color;
         ctx.strokeStyle = this.accent;
         ctx.lineWidth = 2;
 
         const spriteSize = {
-          normal: [48, 58],
-          fast: [46, 62],
-          heavy: [72, 82],
-          elite: [82, 78],
-          boss: [154, 172]
+          normal: [52, 52],
+          fast: [50, 50],
+          heavy: [76, 76],
+          elite: [84, 84],
+          boss: [166, 166]
         }[this.type];
 
         const assetKey = this.type === "boss" ? `boss${this.variant || 1}` : this.type;
-        if (spriteSize && (drawAsset(ctx, assetKey, spriteSize[0], spriteSize[1], Math.PI) || drawAsset(ctx, this.type, spriteSize[0], spriteSize[1], Math.PI))) {
-          if (this.hitFlash > 0) {
-            ctx.globalCompositeOperation = "source-atop";
-            ctx.globalAlpha = 0.5;
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(-spriteSize[0] / 2, -spriteSize[1] / 2, spriteSize[0], spriteSize[1]);
-            ctx.globalAlpha = 1;
-            ctx.globalCompositeOperation = "source-over";
-          }
+        if (spriteSize && (drawAsset(ctx, assetKey, spriteSize[0], spriteSize[1], Math.PI, 1, this.hitFlash > 0) || drawAsset(ctx, this.type, spriteSize[0], spriteSize[1], Math.PI, 1, this.hitFlash > 0))) {
         } else if (this.type === "normal") {
           ctx.beginPath();
           ctx.moveTo(0, 20);
@@ -1212,9 +1340,15 @@
         this.ctx = getCanvasContext(canvas);
         this.pauseButton = document.getElementById("pauseButton");
         this.ultimateButton = document.getElementById("ultimateButton");
+        this.menu = document.getElementById("gameMenu");
+        this.launchButton = document.getElementById("launchButton");
+        this.soundButton = document.getElementById("soundButton");
+        this.controlPanel = document.getElementById("gameControls");
+        this.difficultySelector = document.getElementById("difficultySelector");
         this.audio = new AudioSystem();
         this.pixelRatio = getPixelRatio();
-        this.highScore = Number(readStorage("starFighterHighScore", "0") || 0);
+        const savedScore = Number(readStorage("starFighterHighScore", "0"));
+        this.highScore = Number.isFinite(savedScore) ? Math.max(0, Math.floor(savedScore)) : 0;
         this.difficultyKeys = ["easy", "normal", "hard"];
         this.difficultyIndex = 1;
         this.difficulty = CONFIG.difficulties.normal;
@@ -1228,11 +1362,14 @@
         this.reset();
         this.state = "start";
         this.lastTime = performance.now();
-        requestAnimationFrame((time) => this.loop(time));
+        this.accumulator = 0;
+        this.boundLoop = (time) => this.loop(time);
+        requestAnimationFrame(this.boundLoop);
       }
 
       resize() {
-        const ratio = getPixelRatio();
+        const rect = this.canvas.getBoundingClientRect();
+        const ratio = Math.min(CONFIG.maxPixelRatio, Math.max(0.5, getPixelRatio() * rect.width / CONFIG.width));
         const width = Math.floor(CONFIG.width * ratio);
         const height = Math.floor(CONFIG.height * ratio);
         if (this.canvas.width !== width) this.canvas.width = width;
@@ -1264,11 +1401,13 @@
       }
 
       bindPointer() {
+        let offsetX = 0;
+        let offsetY = 0;
         const updatePointer = (clientX, clientY) => {
           const rect = this.canvas.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
-          input.pointerX = clamp(((clientX - rect.left) / rect.width) * CONFIG.width, 0, CONFIG.width);
-          input.pointerY = clamp(((clientY - rect.top) / rect.height) * CONFIG.height, 0, CONFIG.height);
+          input.pointerX = clamp(((clientX - rect.left) / rect.width) * CONFIG.width + offsetX, 0, CONFIG.width);
+          input.pointerY = clamp(((clientY - rect.top) / rect.height) * CONFIG.height + offsetY, 0, CONFIG.height);
         };
 
         const consume = (event) => {
@@ -1280,8 +1419,18 @@
           this.audio.init();
           if (this.state === "start") this.start();
           if (this.state === "gameover") this.restart();
+          if (this.state !== "playing") return;
+          offsetX = 0;
+          offsetY = 0;
           input.pointerActive = true;
           updatePointer(clientX, clientY);
+          const touch = event.pointerType === "touch" || event.type === "touchstart";
+          input.pointerShootAt = this.time + (touch ? CONFIG.touchShootDelay : 0);
+          if (touch) {
+            offsetX = this.player.x - input.pointerX;
+            offsetY = this.player.y - input.pointerY;
+            updatePointer(clientX, clientY);
+          }
         };
 
         const movePointer = (clientX, clientY, event) => {
@@ -1293,13 +1442,17 @@
         const endPointer = (event) => {
           consume(event);
           input.pointerActive = false;
+          input.pointerId = null;
         };
 
         this.canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 
         if (window.PointerEvent) {
           this.canvas.addEventListener("pointerdown", (event) => {
+            if (event.button !== 0 || input.pointerActive) return;
             beginPointer(event.clientX, event.clientY, event);
+            if (!input.pointerActive) return;
+            input.pointerId = event.pointerId;
             if (this.canvas.setPointerCapture && event.pointerId !== undefined) {
               try {
                 this.canvas.setPointerCapture(event.pointerId);
@@ -1310,10 +1463,12 @@
           }, { passive: false });
 
           this.canvas.addEventListener("pointermove", (event) => {
+            if (event.pointerId !== input.pointerId) return;
             movePointer(event.clientX, event.clientY, event);
           }, { passive: false });
 
           this.canvas.addEventListener("pointerup", (event) => {
+            if (event.pointerId !== input.pointerId) return;
             endPointer(event);
             if (this.canvas.releasePointerCapture && event.pointerId !== undefined) {
               try {
@@ -1324,29 +1479,38 @@
             }
           }, { passive: false });
 
-          this.canvas.addEventListener("pointercancel", endPointer, { passive: false });
+          const cancelPointer = (event) => {
+            if (event.pointerId === input.pointerId) endPointer(event);
+          };
+          this.canvas.addEventListener("pointercancel", cancelPointer, { passive: false });
+          this.canvas.addEventListener("lostpointercapture", cancelPointer);
           return;
         }
 
         let lastTouchAt = 0;
         this.canvas.addEventListener("touchstart", (event) => {
+          if (input.pointerActive) return;
           const touch = event.touches[0];
           if (!touch) return;
           lastTouchAt = performance.now();
           beginPointer(touch.clientX, touch.clientY, event);
+          if (input.pointerActive) input.pointerId = touch.identifier;
         }, { passive: false });
 
         this.canvas.addEventListener("touchmove", (event) => {
-          const touch = event.touches[0];
+          const touch = Array.from(event.touches).find(item => item.identifier === input.pointerId);
           if (!touch) return;
           movePointer(touch.clientX, touch.clientY, event);
         }, { passive: false });
 
-        this.canvas.addEventListener("touchend", endPointer, { passive: false });
-        this.canvas.addEventListener("touchcancel", endPointer, { passive: false });
+        const endTouch = (event) => {
+          if (Array.from(event.changedTouches).some(item => item.identifier === input.pointerId)) endPointer(event);
+        };
+        this.canvas.addEventListener("touchend", endTouch, { passive: false });
+        this.canvas.addEventListener("touchcancel", endTouch, { passive: false });
 
         this.canvas.addEventListener("mousedown", (event) => {
-          if (performance.now() - lastTouchAt < 700) return;
+          if (event.button !== 0 || performance.now() - lastTouchAt < 700) return;
           beginPointer(event.clientX, event.clientY, event);
         }, { passive: false });
 
@@ -1359,22 +1523,15 @@
       }
 
       bindControls() {
-        const stopTouch = (event) => {
-          if (event.cancelable) event.preventDefault();
-          event.stopPropagation();
-          this.audio.init();
-        };
-
         const bindButtonPress = (button, handler) => {
           if (!button) return;
-          const pressEvent = window.PointerEvent ? "pointerdown" : "touchstart";
-          button.addEventListener(pressEvent, (event) => {
-            stopTouch(event);
-            handler();
-          }, { passive: false });
           button.addEventListener("click", (event) => {
-            stopTouch(event);
-          }, { passive: false });
+            event.stopPropagation();
+            if (button.disabled) return;
+            this.audio.init();
+            handler();
+            button.blur();
+          });
         };
 
         bindButtonPress(this.pauseButton, () => {
@@ -1384,14 +1541,28 @@
         bindButtonPress(this.ultimateButton, () => {
           this.activateUltimate();
         });
+        bindButtonPress(this.launchButton, () => {
+          if (this.state === "paused") this.togglePause();
+          else this.start();
+        });
+        this.difficultySelector.querySelectorAll("button").forEach(button => {
+          bindButtonPress(button, () => {
+            if (this.state === "start") this.changeDifficulty(Number(button.dataset.difficulty) - this.difficultyIndex);
+          });
+        });
+        bindButtonPress(this.soundButton, () => {
+          this.audio.enabled = !this.audio.enabled;
+          writeStorage("starFighterSound", this.audio.enabled ? "on" : "off");
+          if (this.audio.enabled) this.audio.init();
+        });
       }
 
       createBackground() {
         this.stars.length = 0;
-        for (let i = 0; i < 85; i++) this.stars.push(new Star(1));
-        for (let i = 0; i < 55; i++) this.stars.push(new Star(2));
-        for (let i = 0; i < 30; i++) this.stars.push(new Star(3));
-        this.meteors = [new Meteor(), new Meteor()];
+        for (let i = 0; i < 55; i++) this.stars.push(new Star(1));
+        for (let i = 0; i < 30; i++) this.stars.push(new Star(2));
+        for (let i = 0; i < 12; i++) this.stars.push(new Star(3));
+        this.meteors = [new Meteor()];
       }
 
       reset() {
@@ -1408,12 +1579,16 @@
         this.comboTimer = 0;
         this.spawnTimer = 0;
         this.frame = 0;
+        this.time = 0;
         this.flashTime = 0;
+        this.flashColor = CONFIG.colors.red;
         this.shake = 0;
         this.levelMessageTime = 0;
         this.ultimateReadyAt = 0;
         this.ultimateEffectTime = 0;
         this.ultimatePulseAge = 0;
+        this.ultimateOriginX = this.player.x;
+        this.ultimateOriginY = this.player.y;
         this.bossActive = false;
         this.bossLevelSpawned = 0;
       }
@@ -1434,6 +1609,7 @@
       }
 
       start() {
+        resetTransientInput();
         this.reset();
         this.state = "playing";
         this.audio.play("start");
@@ -1444,10 +1620,14 @@
       }
 
       togglePause() {
+        resetTransientInput();
         this.state = this.state === "playing" ? "paused" : "playing";
+        this.accumulator = 0;
+        this.lastTime = performance.now();
       }
 
       gameOver() {
+        resetTransientInput();
         this.state = "gameover";
         this.highScore = Math.max(this.highScore, this.score);
         writeStorage("starFighterHighScore", String(this.highScore));
@@ -1455,11 +1635,11 @@
       }
 
       activateUltimate() {
-        const now = performance.now();
+        const now = this.time;
         if (this.state !== "playing" || now < this.ultimateReadyAt) return false;
 
-        const clearedBullets = this.enemyBullets.length;
-        const clearedEnemies = this.enemies.filter((enemy) => enemy.type !== "boss").length;
+        const clearedBullets = this.enemyBullets.filter(bullet => !bullet.dead).length;
+        const clearedEnemies = this.enemies.filter(enemy => !enemy.dead && enemy.type !== "boss").length;
         this.enemyBullets.forEach((bullet) => {
           this.createHitSpark(bullet.x, bullet.y);
           bullet.dead = true;
@@ -1476,7 +1656,10 @@
         this.ultimateReadyAt = now + CONFIG.ultimateCooldown;
         this.ultimateEffectTime = CONFIG.ultimateDuration;
         this.ultimatePulseAge = 0;
+        this.ultimateOriginX = this.player.x;
+        this.ultimateOriginY = this.player.y;
         this.flashTime = Math.max(this.flashTime, 210);
+        this.flashColor = CONFIG.colors.cyan;
         this.shake = Math.max(this.shake, 18);
         this.combo += clearedEnemies;
         this.comboTimer = 1800;
@@ -1506,7 +1689,7 @@
       }
 
       spawnParticle(options) {
-        if (this.particles.length >= CONFIG.particleLimit) this.particles.shift();
+        if (this.particles.length >= CONFIG.particleLimit) return;
         this.particles.push(new Particle(options));
       }
 
@@ -1577,8 +1760,8 @@
       }
 
       spawnEnemy() {
-        if (this.level % 5 === 0 && this.level !== this.bossLevelSpawned && !this.bossActive) {
-          this.bossLevelSpawned = this.level;
+        if (this.level >= this.bossLevelSpawned + CONFIG.bossLevelInterval && !this.bossActive) {
+          this.bossLevelSpawned += CONFIG.bossLevelInterval;
           this.bossActive = true;
           this.enemies.push(new Enemy(this, "boss", CONFIG.width / 2, -70));
           this.floatingTexts.push(new FloatingText(CONFIG.width / 2, 150, "BOSS INCOMING", CONFIG.colors.pink, 28));
@@ -1600,15 +1783,17 @@
       }
 
       update(delta, time) {
+        if (this.state === "paused") return;
         this.frame += 1;
         this.stars.forEach((star) => star.update(delta));
         this.meteors.forEach((meteor) => meteor.update(delta));
         this.floatingTexts.forEach((text) => text.update(delta));
         this.particles.forEach((particle) => particle.update(delta));
-        this.floatingTexts = this.floatingTexts.filter((text) => !text.dead);
-        this.particles = this.particles.filter((particle) => !particle.dead);
+        compactAlive(this.floatingTexts);
+        compactAlive(this.particles);
 
         if (this.state !== "playing") return;
+        this.time += delta;
 
         this.flashTime = Math.max(0, this.flashTime - delta);
         this.shake = Math.max(0, this.shake - delta * 0.035);
@@ -1618,7 +1803,7 @@
         if (this.comboTimer <= 0) this.combo = 0;
         this.levelMessageTime = Math.max(0, this.levelMessageTime - delta);
 
-        this.player.update(delta, time);
+        this.player.update(delta, this.time);
         this.playerBullets.forEach((bullet) => bullet.update(delta));
         this.enemyBullets.forEach((bullet) => bullet.update(delta));
         this.enemies.forEach((enemy) => enemy.update(delta));
@@ -1632,8 +1817,10 @@
         if (this.spawnTimer >= spawnInterval && !this.bossActive) {
           this.spawnTimer = 0;
           this.spawnEnemy();
-        } else if (this.bossActive && this.enemies.filter((enemy) => enemy.type !== "boss").length < 3 && Math.random() < 0.008) {
-          this.spawnEnemy();
+        } else if (this.bossActive && Math.random() < 0.008) {
+          let escorts = 0;
+          for (const enemy of this.enemies) if (!enemy.dead && enemy.type !== "boss") escorts++;
+          if (escorts < 3) this.spawnEnemy();
         }
 
         this.handleCollisions();
@@ -1655,6 +1842,7 @@
         }
 
         for (const enemy of this.enemies) {
+          if (!this.player.alive) break;
           if (enemy.dead) continue;
           if (circleHit(this.player, enemy)) {
             if (this.player.hit()) {
@@ -1666,6 +1854,7 @@
         }
 
         for (const bullet of this.enemyBullets) {
+          if (!this.player.alive) break;
           if (bullet.dead) continue;
           if (circleHit(this.player, bullet)) {
             bullet.dead = true;
@@ -1674,35 +1863,36 @@
         }
 
         for (const powerUp of this.powerUps) {
+          if (!this.player.alive) break;
           if (powerUp.dead) continue;
           if (circleHit(this.player, powerUp)) powerUp.apply(this.player, this);
+        }
+        // A lethal ship collision may also destroy a Boss after gameOver saves the score.
+        if (this.state === "gameover" && this.score > this.highScore) {
+          this.highScore = this.score;
+          writeStorage("starFighterHighScore", String(this.highScore));
         }
       }
 
       cleanup() {
-        this.playerBullets = this.playerBullets.filter((bullet) => !bullet.dead);
-        this.enemyBullets = this.enemyBullets.filter((bullet) => !bullet.dead);
-        this.powerUps = this.powerUps.filter((powerUp) => !powerUp.dead);
-        this.enemies = this.enemies.filter((enemy) => !enemy.dead);
+        compactAlive(this.playerBullets);
+        compactAlive(this.enemyBullets);
+        compactAlive(this.powerUps);
+        compactAlive(this.enemies);
       }
 
       drawBackground(ctx) {
         const background = assets.background;
-        const t = this.frame;
-        const sector = Math.floor(t / 1900) % 4;
-        const sectorColors = [
-          { a: "rgba(93, 247, 255, 0.16)", b: "rgba(168, 85, 255, 0.13)", label: "CYAN NEBULA" },
-          { a: "rgba(255, 79, 216, 0.18)", b: "rgba(255, 209, 102, 0.08)", label: "MAGENTA RIFT" },
-          { a: "rgba(67, 255, 145, 0.11)", b: "rgba(93, 247, 255, 0.12)", label: "AURORA BELT" },
-          { a: "rgba(255, 159, 67, 0.14)", b: "rgba(168, 85, 255, 0.13)", label: "EMBER FIELD" }
-        ];
-        const palette = sectorColors[sector];
+        ctx.fillStyle = CONFIG.colors.space;
+        ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
         if (background && background.loaded) {
-          const scroll = (this.frame * 0.42) % CONFIG.height;
-          ctx.drawImage(background.image, 0, scroll - CONFIG.height, CONFIG.width, CONFIG.height);
-          ctx.drawImage(background.image, 0, scroll, CONFIG.width, CONFIG.height);
-          ctx.fillStyle = "rgba(1, 4, 16, 0.22)";
-          ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
+          const tileHeight = CONFIG.height * 2;
+          const scroll = (this.frame * CONFIG.backgroundSpeed) % tileHeight;
+          ctx.save();
+          ctx.globalAlpha = CONFIG.backgroundAlpha;
+          ctx.drawImage(background.tile, 0, -scroll, CONFIG.width, tileHeight);
+          ctx.drawImage(background.tile, 0, tileHeight - scroll, CONFIG.width, tileHeight);
+          ctx.restore();
         } else {
           const gradient = ctx.createLinearGradient(0, 0, 0, CONFIG.height);
           gradient.addColorStop(0, "#050714");
@@ -1712,50 +1902,6 @@
           ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
         }
 
-        ctx.save();
-        ctx.globalCompositeOperation = "screen";
-        const driftA = Math.sin(t / 220) * 70;
-        const driftB = Math.cos(t / 270) * 64;
-        const nebulaA = ctx.createRadialGradient(60 + driftA, 130 + (t * 0.05) % 220, 18, 60 + driftA, 130 + (t * 0.05) % 220, 250);
-        nebulaA.addColorStop(0, palette.a);
-        nebulaA.addColorStop(0.48, "rgba(255,255,255,0.025)");
-        nebulaA.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = nebulaA;
-        ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
-
-        const nebulaB = ctx.createRadialGradient(CONFIG.width - 70 + driftB, 530 - (t * 0.035) % 260, 20, CONFIG.width - 70 + driftB, 530 - (t * 0.035) % 260, 280);
-        nebulaB.addColorStop(0, palette.b);
-        nebulaB.addColorStop(0.55, "rgba(255,255,255,0.02)");
-        nebulaB.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = nebulaB;
-        ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
-        ctx.restore();
-
-        ctx.save();
-        ctx.globalAlpha = 0.13 + Math.sin(t / 300) * 0.04;
-        ctx.strokeStyle = palette.a;
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 7; i++) {
-          const y = ((t * (0.25 + i * 0.02)) + i * 112) % (CONFIG.height + 140) - 70;
-          ctx.beginPath();
-          ctx.moveTo(-40, y);
-          ctx.bezierCurveTo(135, y + Math.sin(t / 90 + i) * 28, 330, y - 34, CONFIG.width + 40, y + 18);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        ctx.save();
-        ctx.globalAlpha = background && background.loaded ? 0.13 : 0.2;
-        ctx.strokeStyle = CONFIG.colors.violet;
-        ctx.lineWidth = 1;
-        for (let y = -40; y < CONFIG.height; y += 64) {
-          ctx.beginPath();
-          ctx.moveTo(0, y + (this.frame % 64));
-          ctx.lineTo(CONFIG.width, y + 32 + (this.frame % 64));
-          ctx.stroke();
-        }
-        ctx.restore();
-
         this.stars.forEach((star) => star.draw(ctx));
         this.meteors.forEach((meteor) => meteor.draw(ctx));
       }
@@ -1764,8 +1910,8 @@
         if (this.ultimateEffectTime <= 0) return;
         const progress = 1 - this.ultimateEffectTime / CONFIG.ultimateDuration;
         const alpha = clamp(this.ultimateEffectTime / CONFIG.ultimateDuration, 0, 1);
-        const originX = this.player.x;
-        const originY = this.player.y;
+        const originX = this.ultimateOriginX;
+        const originY = this.ultimateOriginY;
 
         ctx.save();
         ctx.globalCompositeOperation = "screen";
@@ -1801,7 +1947,20 @@
       }
 
       syncControlButtons() {
-        const now = performance.now();
+        const now = this.time;
+        const seconds = Math.ceil(Math.max(0, this.ultimateReadyAt - now) / 1000);
+        const signature = `${this.state}/${seconds}/${this.difficultyIndex}/${this.audio.enabled}`;
+        if (this.controlSignature === signature) return;
+        this.controlSignature = signature;
+        this.menu.hidden = this.state === "playing";
+        this.difficultySelector.hidden = this.state !== "start";
+        this.controlPanel.hidden = this.state === "start" || this.state === "gameover";
+        this.launchButton.textContent = this.state === "paused" ? "继续战斗" : this.state === "gameover" ? "再次出击" : "开始出击";
+        this.difficultySelector.querySelectorAll("button").forEach(button => {
+          button.setAttribute("aria-pressed", String(Number(button.dataset.difficulty) === this.difficultyIndex));
+        });
+        this.soundButton.setAttribute("aria-pressed", String(this.audio.enabled));
+        this.soundButton.setAttribute("aria-label", this.audio.enabled ? "关闭音效" : "开启音效");
         if (this.pauseButton) {
           this.pauseButton.disabled = !(this.state === "playing" || this.state === "paused");
           this.pauseButton.textContent = this.state === "paused" ? "RESUME" : "PAUSE";
@@ -1817,54 +1976,64 @@
 
       drawUI(ctx) {
         ctx.save();
-        ctx.shadowColor = CONFIG.colors.cyan;
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = "rgba(3, 10, 28, 0.58)";
-        ctx.strokeStyle = "rgba(93, 247, 255, 0.35)";
+        ctx.fillStyle = "rgba(6, 14, 18, 0.9)";
+        ctx.strokeStyle = "rgba(158, 194, 198, 0.25)";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        roundRectPath(ctx, 12, 12, 456, 44, 8);
+        roundRectPath(ctx, 12, 12, 456, 54, 4);
         ctx.fill();
         ctx.stroke();
 
-        ctx.font = "700 16px Trebuchet MS, Segoe UI, Arial";
+        ctx.font = "700 10px Trebuchet MS, Segoe UI, Arial";
         ctx.fillStyle = CONFIG.colors.white;
         ctx.textBaseline = "middle";
         ctx.textAlign = "left";
-        ctx.fillText(`Score ${this.score}`, 24, 35);
-        ctx.fillText(`Lives ${"♥".repeat(Math.max(0, this.player.lives))}`, 143, 35);
-        ctx.fillText(`Level ${this.level}`, 250, 35);
-        ctx.fillText(`Weapon ${this.player.weaponLevel}`, 334, 35);
-
-        const ultimateLeft = Math.max(0, this.ultimateReadyAt - performance.now());
+        ctx.fillStyle = CONFIG.colors.muted;
+        ctx.fillText("SCORE", 24, 26);
+        ctx.fillText("HULL", 190, 26);
+        ctx.fillText("LV", 292, 26);
+        ctx.fillText("WP", 347, 26);
+        ctx.font = "700 22px Trebuchet MS, Segoe UI, Arial";
+        ctx.fillStyle = CONFIG.colors.white;
+        ctx.fillText(String(this.score).padStart(6, "0"), 24, 48, 145);
+        ctx.font = "700 18px Trebuchet MS, Segoe UI, Arial";
+        ctx.fillText(String(this.level), 292, 48, 42);
+        ctx.fillStyle = CONFIG.colors.cyan;
+        ctx.fillText(String(this.player.weaponLevel).padStart(2, "0"), 347, 48);
+        for (let life = 0; life < CONFIG.playerMaxLives; life++) {
+          ctx.fillStyle = life < this.player.lives ? CONFIG.colors.green : "#344348";
+          ctx.fillRect(190 + life * 14, 41, 9, 12);
+        }
+        ctx.font = "700 13px Trebuchet MS, Segoe UI, Arial";
+        const ultimateLeft = Math.max(0, this.ultimateReadyAt - this.time);
         ctx.textAlign = "left";
         ctx.fillStyle = ultimateLeft > 0 ? "rgba(247,251,255,0.62)" : CONFIG.colors.gold;
-        ctx.fillText(`Blast ${ultimateLeft > 0 ? Math.ceil(ultimateLeft / 1000) + "s" : "Ready"}`, 24, 70);
+        ctx.fillText(`OMEGA / ${ultimateLeft > 0 ? Math.ceil(ultimateLeft / 1000) + "s" : "READY"}`, 24, 82);
 
-        const shieldLeft = Math.max(0, this.player.shieldUntil - performance.now());
+        const shieldLeft = Math.max(0, this.player.shieldUntil - this.time);
         if (shieldLeft > 0) {
           ctx.fillStyle = CONFIG.colors.gold;
-          ctx.textAlign = "right";
-          ctx.fillText(`Shield ${(shieldLeft / 1000).toFixed(1)}s`, 456, 70);
+          ctx.textAlign = "center";
+          ctx.fillText(`SHIELD ${(shieldLeft / 1000).toFixed(1)}s`, 250, 82);
         }
 
         if (this.combo > 1 && this.comboTimer > 0) {
           ctx.fillStyle = CONFIG.colors.gold;
           ctx.textAlign = "right";
-          ctx.fillText(`Combo x${this.combo}`, 456, 94);
+          ctx.fillText(`x${this.combo} COMBO`, 456, 82, 110);
         }
 
-        const boss = this.enemies.find((enemy) => enemy.type === "boss");
+        const boss = this.enemies.find((enemy) => !enemy.dead && enemy.type === "boss");
         if (boss) {
           const w = 360;
           const x = (CONFIG.width - w) / 2;
-          ctx.shadowBlur = 14;
+          ctx.shadowBlur = 0;
           ctx.fillStyle = "rgba(255,255,255,0.12)";
-          ctx.fillRect(x, 82, w, 10);
+          ctx.fillRect(x, 98, w, 6);
           ctx.fillStyle = CONFIG.colors.pink;
-          ctx.fillRect(x, 82, w * clamp(boss.hp / boss.maxHp, 0, 1), 10);
+          ctx.fillRect(x, 98, w * clamp(boss.hp / boss.maxHp, 0, 1), 6);
           ctx.strokeStyle = "rgba(255,255,255,0.35)";
-          ctx.strokeRect(x, 82, w, 10);
+          ctx.strokeRect(x, 98, w, 6);
         }
 
         ctx.restore();
@@ -1872,42 +2041,32 @@
 
       drawStart(ctx) {
         ctx.save();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
         ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
-        drawCenteredText(ctx, "星际突击队", CONFIG.width / 2, 142, 43, CONFIG.colors.white, CONFIG.colors.cyan);
-        drawCenteredText(ctx, "STAR FIGHTER", CONFIG.width / 2, 190, 24, CONFIG.colors.cyan, CONFIG.colors.violet);
-
-        ctx.font = "700 16px Trebuchet MS, Segoe UI, Arial";
+        drawCenteredText(ctx, "星际突击队", CONFIG.width / 2, 128, 40, CONFIG.colors.white, "transparent");
+        drawCenteredText(ctx, "STAR FIGHTER", CONFIG.width / 2, 170, 23, CONFIG.colors.cyan, "transparent");
+        ctx.save();
+        ctx.translate(CONFIG.width / 2, 310 + Math.sin(this.frame / 45) * 5);
+        ctx.shadowColor = CONFIG.colors.cyan;
+        ctx.shadowBlur = 10;
+        if (!drawAsset(ctx, "player5", 172, 172)) {
+          ctx.scale(2, 2);
+          ctx.translate(-this.player.x, -this.player.y);
+          this.player.draw(ctx, this.time);
+        }
+        ctx.restore();
+        ctx.font = "700 12px Trebuchet MS, Segoe UI, Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = "rgba(247,251,255,0.9)";
-        ctx.shadowColor = CONFIG.colors.violet;
-        ctx.shadowBlur = 10;
-        ctx.fillText("深空航道遭遇敌方舰队，突击队已进入战斗空域。", CONFIG.width / 2, 246);
-        ctx.fillText("WASD / 方向键移动    Space 射击    P 暂停    E 大招", CONFIG.width / 2, 304);
-        ctx.fillText("击毁敌机、拾取道具、释放欧米伽脉冲清场。", CONFIG.width / 2, 334);
-
-        ctx.fillStyle = "rgba(3, 10, 28, 0.62)";
-        ctx.strokeStyle = "rgba(93, 247, 255, 0.42)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        roundRectPath(ctx, 95, 382, 290, 72, 8);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = CONFIG.colors.white;
-        ctx.fillText("Difficulty", CONFIG.width / 2, 405);
-        ctx.fillStyle = CONFIG.colors.gold;
+        ctx.fillStyle = CONFIG.colors.muted;
+        ctx.fillText("OMEGA SQUADRON / MK-V", CONFIG.width / 2, 422);
+        ctx.fillText("BEST RECORD", CONFIG.width / 2, 474);
         ctx.font = "700 22px Trebuchet MS, Segoe UI, Arial";
-        ctx.fillText(`‹ ${this.difficulty.name} ›`, CONFIG.width / 2, 434);
-
-        const blink = Math.sin(performance.now() / 280) > -0.2;
-        if (blink) drawCenteredText(ctx, "Press Enter to Start", CONFIG.width / 2, 532, 24, CONFIG.colors.gold, CONFIG.colors.gold);
-
-        ctx.font = "700 14px Trebuchet MS, Segoe UI, Arial";
+        ctx.fillStyle = CONFIG.colors.white;
+        ctx.fillText(String(this.highScore).padStart(6, "0"), CONFIG.width / 2, 501);
+        ctx.font = "700 12px Trebuchet MS, Segoe UI, Arial";
         ctx.fillStyle = "rgba(247,251,255,0.65)";
-        ctx.fillText(`${CONFIG.version}    High Score ${this.highScore}`, CONFIG.width / 2, 584);
-        ctx.fillText("移动端可触摸拖动并自动射击", CONFIG.width / 2, 615);
+        ctx.fillText(CONFIG.version, CONFIG.width / 2, 681);
         ctx.restore();
       }
 
@@ -1916,7 +2075,6 @@
         ctx.fillStyle = "rgba(0, 0, 0, 0.54)";
         ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
         drawCenteredText(ctx, "PAUSED", CONFIG.width / 2, CONFIG.height / 2 - 30, 42, CONFIG.colors.white, CONFIG.colors.cyan);
-        drawCenteredText(ctx, "Press P to Continue", CONFIG.width / 2, CONFIG.height / 2 + 24, 22, CONFIG.colors.gold, CONFIG.colors.gold);
         ctx.restore();
       }
 
@@ -1927,7 +2085,6 @@
         drawCenteredText(ctx, "GAME OVER", CONFIG.width / 2, 245, 44, CONFIG.colors.red, CONFIG.colors.red);
         drawCenteredText(ctx, `Final Score ${this.score}`, CONFIG.width / 2, 314, 24, CONFIG.colors.white, CONFIG.colors.cyan);
         drawCenteredText(ctx, `High Score ${this.highScore}`, CONFIG.width / 2, 352, 22, CONFIG.colors.gold, CONFIG.colors.gold);
-        drawCenteredText(ctx, "Press R to Restart", CONFIG.width / 2, 430, 24, CONFIG.colors.cyan, CONFIG.colors.cyan);
         ctx.restore();
       }
 
@@ -1946,8 +2103,9 @@
         ctx.setTransform(this.pixelRatio || getPixelRatio(), 0, 0, this.pixelRatio || getPixelRatio(), 0, 0);
         ctx.clearRect(0, 0, CONFIG.width, CONFIG.height);
 
-        const shakeX = this.shake > 0 ? rand(-this.shake, this.shake) : 0;
-        const shakeY = this.shake > 0 ? rand(-this.shake, this.shake) : 0;
+        const shaking = this.state === "playing" && this.shake > 0;
+        const shakeX = shaking ? rand(-this.shake, this.shake) : 0;
+        const shakeY = shaking ? rand(-this.shake, this.shake) : 0;
         ctx.translate(shakeX, shakeY);
 
         this.drawBackground(ctx);
@@ -1957,15 +2115,19 @@
         this.enemyBullets.forEach((bullet) => bullet.draw(ctx));
         this.particles.forEach((particle) => particle.draw(ctx));
         this.drawUltimateEffect(ctx);
-        if (this.state !== "start") this.player.draw(ctx, performance.now());
+        if (this.state !== "start" && this.player.alive) this.player.draw(ctx, this.time);
         this.floatingTexts.forEach((text) => text.draw(ctx));
-        this.drawUI(ctx);
+        ctx.translate(-shakeX, -shakeY);
+        if (this.state !== "start") this.drawUI(ctx);
         this.drawLevelMessage(ctx);
         this.syncControlButtons();
 
         if (this.flashTime > 0) {
-          ctx.fillStyle = `rgba(255, 79, 95, ${0.18 * (this.flashTime / 160)})`;
-          ctx.fillRect(-shakeX, -shakeY, CONFIG.width, CONFIG.height);
+          ctx.save();
+          ctx.globalAlpha = 0.18 * clamp(this.flashTime / 160, 0, 1);
+          ctx.fillStyle = this.flashColor;
+          ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
+          ctx.restore();
         }
 
         if (this.state === "start") this.drawStart(ctx);
@@ -1975,11 +2137,16 @@
       }
 
       loop(time) {
-        const delta = Math.min(33.34, time - this.lastTime);
+        const delta = Math.max(0, Math.min(CONFIG.fixedStep * CONFIG.maxCatchUpSteps, time - this.lastTime));
         this.lastTime = time;
-        this.update(delta, time);
+        this.accumulator += delta;
+        // Fixed simulation steps keep speed and collisions identical at 30 / 60 / 120Hz.
+        while (this.accumulator + 0.000001 >= CONFIG.fixedStep) {
+          this.accumulator = Math.max(0, this.accumulator - CONFIG.fixedStep);
+          this.update(CONFIG.fixedStep, this.time);
+        }
         this.draw();
-        requestAnimationFrame((nextTime) => this.loop(nextTime));
+        requestAnimationFrame(this.boundLoop);
       }
     }
 
