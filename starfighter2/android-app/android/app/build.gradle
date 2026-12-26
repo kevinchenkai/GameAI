@@ -29,6 +29,7 @@ android {
         debug {
             applicationIdSuffix '.debug'
         }
+        // Built unsigned. pack.sh signs it, so the key and its password never reach Gradle.
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

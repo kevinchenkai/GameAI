@@ -2,7 +2,7 @@
 
 用 Capacitor 9.2.1 把 H5 生产构建装进 APK，离线运行。方案、验收标准和决策见 [android-apk.md](../docs/design/android-apk.md)。
 
-**当前进度：B 步。** 两个 perf 包都已通过小米真机验收（[第一轮](../docs/replay/APK_01.md)、[全屏版第二轮](../docs/replay/APK_02.md)）。`1.4-b2` 处理了代码复核意见，待真机复测。正式签名和 release 包稍后配置，在此之前 `pack.sh` 拒绝打 release。
+**当前进度：C 步。** 两个 perf 包都已通过小米真机验收（[第一轮](../docs/replay/APK_01.md)、[全屏版第二轮](../docs/replay/APK_02.md)）。正式密钥已生成（2026-12-25）。首个正式包版本是 `1.4-b3`，网页为 `starfighter2-m1-v1.4`，真机验收后再发给朋友。
 
 ## 打包
 
@@ -23,9 +23,30 @@ H5 改动还没提交时，用 `--web worktree` 打测试包，只支持 debug �
 | --- | --- | --- |
 | `perf` | `mobi.ismayday.starfighter2.perf` | 真机测试，自动带 `?perf=1`，不可调试 |
 | `debug` | `mobi.ismayday.starfighter2.debug` | 开发，可用 `chrome://inspect` 调试 |
-| `release` | `mobi.ismayday.starfighter2` | 正式分发，C 步配置签名后开放 |
+| `release` | `mobi.ismayday.starfighter2` | 正式分发，见下节 |
 
 SDK 默认在 `~/Library/Android/sdk`，可用 `ANDROID_HOME` 和 `JAVA_HOME` 覆盖。
+
+## 正式签名
+
+密钥已由 KK 在自己的终端生成，只做一次，不要重新生成：
+
+```sh
+./new-key.sh
+```
+
+- 密钥文件在 `~/Keys/starfighter2-android/release.p12`，不入库。换位置时用 `SF2_KEYSTORE` 指定完整路径。
+- 密码存在 macOS 钥匙串的 `starfighter2-android-key` 条目，不写进文件。
+- 证书指纹写入 `signing.sha256`，是公开信息，要入库。
+- **密钥文件和密码都要在这台 Mac 以外各备份一份。** 丢失任何一样，就不能再给已安装的朋友覆盖升级。
+
+打正式包：
+
+```sh
+./pack.sh --web starfighter2-m1-v1.4 --type release
+```
+
+只接受带发布清单的 H5 发布标签，`version.json` 的版本要与标签一致，`android-app/` 不能有未提交的改动。开始时系统会弹窗询问是否允许读取密码，点“允许”，不要点“始终允许”。指纹不符时不会产出 APK。
 
 ## 与 H5 的契约
 
@@ -48,5 +69,17 @@ SDK 默认在 `~/Library/Android/sdk`，可用 `ANDROID_HOME` 和 `JAVA_HOME` �
 | `android/app/src/main/java/…/Sf2Shell.java` | 返回键、常亮、手势排除、保存回放 |
 | `android/app/src/main/java/…/MainActivity.java` | 全屏与音量键 |
 | `webview.html` | 系统 WebView 过旧或游戏无法加载时的提示页 |
-| `icon/` | 图标定稿原图和生成脚本，改图后运行 `python3 icon/build.py`（需要 Pillow、numpy、opencv） |
+| `icon/` | 图标定稿原画 `source.png`、出图提示词和生成脚本，用法见下节 |
 | `version.json` | 版本号，每次对外发包都要递增 |
+
+## 图标与启动图
+
+当前为第二版「破环突袭」。`icon/source.png` 是定稿原画，不要改动或重新压缩。重建：
+
+```sh
+brew install webp        # 提供 cwebp，只需一次
+npm ci
+node icon/build.mjs
+```
+
+脚本用本机 Chrome 离线渲染，直接覆盖 `res/` 里的 8 个资源：5 档 `ic_launcher_foreground.webp`、图标背景、单色主题图标和 `splash_ship.webp`。遮罩预览在 `out/icon-preview.png`。不要手改这 8 个文件，也不要在图标 XML 里再加 inset 或底板。

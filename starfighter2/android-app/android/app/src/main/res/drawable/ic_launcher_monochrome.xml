@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 由 icon/build.py 从定稿轮廓生成，不要手改。 -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M60.3,73.5 L53.9,70.6 L53.6,73.4 L49.2,84.1 L57.6,75.5 L58.6,75.1 Z M45.0,66.5 L38.0,63.3 L37.7,66.4 L33.3,76.9 L41.8,68.5 L42.7,68.2 Z M79.3,71.9 L79.2,70.9 L70.5,53.2 L70.5,49.1 L70.1,47.0 L69.3,47.1 L67.5,48.6 L67.1,48.4 L68.3,44.5 L68.0,40.3 L70.8,26.5 L70.3,26.6 L60.8,36.9 L57.4,39.5 L54.8,43.0 L54.5,42.7 L54.5,40.0 L54.2,39.5 L53.8,39.5 L49.5,42.8 L28.6,49.2 L27.7,50.2 L25.2,55.1 L25.1,56.4 L25.7,57.2 L34.9,58.4 L38.7,60.7 L38.4,61.7 L46.8,65.6 L47.4,66.4 L46.9,67.1 L46.3,67.1 L46.3,69.5 L47.1,70.7 L48.6,71.4 L50.1,71.2 L52.5,69.5 L52.5,69.1 L53.2,68.6 L61.4,72.3 L62.7,71.2 L66.4,72.7 L74.2,78.8 L76.0,77.8 Z M69.6,53.5 L65.3,63.4 L60.6,62.9 L65.0,53.7 Z M60.2,54.1 L55.3,65.0 L52.2,63.7 L56.5,53.4 Z M52.8,45.3 L48.7,55.6 L44.0,55.5 L48.5,45.4 Z M63.9,39.4 L65.2,40.5 L65.8,42.4 L65.7,45.1 L65.0,47.6 L63.3,50.7 L61.6,52.5 L60.2,53.2 L58.9,53.2 L57.6,52.1 L57.0,50.2 L57.0,48.2 L57.8,45.0 L59.5,41.9 L61.0,40.3 L62.6,39.4 Z" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="21.763955" android:translateY="24.137161" android:scaleX="0.049441786" android:scaleY="0.049441786">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M1017,70 Q963,247 877,489 L943,455 L928,607 L1109,908 L1027,1036 L780,929 L746,990 L604,915 L630,855 L517,908 L454,879 L437,786 L404,847 L267,777 L299,716 L65,628 L146,483 L484,395 L618,303 L605,392 Q800,163 1017,70 Z M836,280 C930,268 848,500 744,553 C690,581 636,545 659,480 C687,401 779,289 836,280 Z M527,455 L600,491 L512,647 L438,610 Z M798,577 L872,614 L790,772 L715,735 Z M276,815 L372,864 L179,1040 Z M611,962 L710,1012 L473,1193 Z"/>
+    </group>
 </vector>

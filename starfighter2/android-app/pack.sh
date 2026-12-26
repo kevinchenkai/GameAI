@@ -2,6 +2,7 @@
 # ./pack.sh --web starfighter2-m1-v1.3 --type perf
 # 从指定提交重建 H5，校验后打成 APK。不使用现有 dist/，不推送、不上传、不部署。
 # --web worktree 改用工作区里未提交的 H5，只能打 debug 和 perf 测试包。
+# --type release 只接受 H5 发布标签，并从钥匙串读取签名密码，系统会弹窗请你确认。
 set -Eeuo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 here="$PWD"
@@ -20,7 +21,13 @@ while (($#)); do
 done
 [[ -n "$web" ]] || fail '缺少 --web <标签、提交或 worktree>'
 [[ "$type" =~ ^(debug|perf|release)$ ]] || fail '--type 只能是 debug、perf 或 release'
-[[ "$type" != release ]] || fail '正式签名尚未配置，见 docs/design/android-apk.md 的 C 步'
+name="$(node -p 'require("./version.json").versionName')"
+code="$(node -p 'require("./version.json").versionCode')"
+if [[ "$type" == release ]]; then
+  [[ "$web" =~ ^starfighter2-m[0-9]+-v([0-9.]+)$ ]] && git show-ref --verify --quiet "refs/tags/$web" ||
+    fail 'release 只接受 H5 发布标签，例如 starfighter2-m1-v1.3'
+  [[ "$name" == "${BASH_REMATCH[1]}-b"* ]] || fail "version.json 的 $name 与 $web 不是同一个版本"
+fi
 
 export JAVA_HOME="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
@@ -36,11 +43,13 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/sf2-apk.XXXXXX")"
 hashes() { (cd "$1" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f"; done); }
 no_links() { local links; links="$(find "$@" -type l)"; [[ -z "$links" ]] || fail "不接受符号链接：$links"; }
 # 会入库的壳文件，不含说明文档。开始和结束各算一次，中途有人改动就作废。
-shell_digest() { git ls-files -coz --exclude-standard -- . ':!*.md' | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-64; }
+shell_digest() {
+  git ls-files -coz --exclude-standard -- . ':!*.md' |
+    while IFS= read -r -d '' f; do [[ ! -e "$f" ]] || printf '%s\0' "$f"; done | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-64
+}
 
 repo="$(git rev-parse --show-toplevel)"
 if [[ "$web" == worktree ]]; then
-  [[ "$type" != release ]] || fail 'release 必须从已提交的版本构建'
   commit="$(git rev-parse HEAD)"
 else
   commit="$(git rev-parse --verify --quiet "$web^{commit}")" || fail "找不到提交 $web"
@@ -48,8 +57,27 @@ fi
 shell_commit="$(git rev-parse HEAD)"
 dirty="$(git status --porcelain -- .)"
 [[ -z "$dirty" ]] || shell_commit+='-dirty'
+[[ -z "$dirty" || "$type" != release ]] || fail "release 要求 android-app/ 没有未提交的改动：
+$dirty"
 no_links android/app/src
 shell_before="$(shell_digest)"
+tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+
+# 先确认密钥可用，再开始构建。密码只传给 keytool 和 apksigner，不经过 Gradle。
+pw='' want_cert=''
+if [[ "$type" == release ]]; then
+  step '读取签名密钥'
+  keystore="${SF2_KEYSTORE:-$HOME/Keys/starfighter2-android/release.p12}"
+  [[ -f signing.sha256 && -f "$keystore" ]] || fail "缺少 signing.sha256 或 $keystore，见 README 的“正式签名”"
+  want_cert="$(<signing.sha256)"
+  [[ "$want_cert" =~ ^[0-9a-f]{64}$ ]] || fail 'signing.sha256 内容无效'
+  echo '系统会弹窗询问是否允许读取密码，请输入 Mac 登录密码并点“允许”。'
+  pw="$(security find-generic-password -a starfighter2 -s starfighter2-android-key -w)" || fail '没有从钥匙串取得密码'
+  cert="$(SF2_PW="$pw" "$JAVA_HOME/bin/keytool" -exportcert -keystore "$keystore" -alias starfighter2 -storepass:env SF2_PW 2>/dev/null |
+    shasum -a 256 | cut -c1-64)" || fail '打不开密钥，密码或文件不对'
+  [[ "$cert" == "$want_cert" ]] || fail "密钥指纹 $cert 与 signing.sha256 不一致"
+  echo "指纹一致 $cert"
+fi
 
 step "重建 H5  $web  $commit"
 mkdir "$tmp/h5"
@@ -129,14 +157,19 @@ fi
 rm -rf "android/app/build/outputs/apk/$type"
 task="assemble$(tr '[:lower:]' '[:upper:]' <<<"${type:0:1}")${type:1}"
 (cd android && ./gradlew --console=plain ":app:$task")
-built="android/app/build/outputs/apk/$type/app-$type.apk"
+unsigned=''; [[ "$type" != release ]] || unsigned=-unsigned
+built="android/app/build/outputs/apk/$type/app-$type$unsigned.apk"
 [[ -s "$built" ]] || fail "没有生成 $built"
 # 以下只检查这一份，通过后发布的也是它。
 apk="$tmp/app.apk"
-cp "$built" "$apk"
+if [[ "$type" == release ]]; then
+  SF2_PW="$pw" "$tools/apksigner" sign --ks "$keystore" --ks-key-alias starfighter2 --ks-pass env:SF2_PW --in "$built" --out "$apk" ||
+    fail '签名失败'
+else
+  cp "$built" "$apk"
+fi
 
 step '解包检查'
-tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 mkdir "$tmp/apk"
 unzip -q "$apk" 'assets/*' -d "$tmp/apk"
 empty="$(shasum -a 256 </dev/null | cut -d' ' -f1)"
@@ -163,8 +196,6 @@ node -e '
 "$tools/aapt2" dump badging "$apk" >"$tmp/badging"
 "$tools/aapt2" dump permissions "$apk" >"$tmp/permissions"
 suffix=".$type"; [[ "$type" != release ]] || suffix=''
-name="$(node -p 'require("./version.json").versionName')"
-code="$(node -p 'require("./version.json").versionCode')"
 grep -qF "package: name='mobi.ismayday.starfighter2$suffix' versionCode='$code' versionName='$name'" "$tmp/badging" ||
   { head -1 "$tmp/badging"; fail '包名或版本不符'; }
 permissions="$(sed -n "s/^uses-permission: name='\\([^']*\\)'.*/\\1/p" "$tmp/permissions")"
@@ -174,6 +205,9 @@ else ! grep -q application-debuggable "$tmp/badging" || fail "$type 包不应可
 "$tools/apksigner" verify --verbose --print-certs "$apk" >"$tmp/cert" || { cat "$tmp/cert"; fail '签名无效'; }
 cert="$(sed -n 's/.*certificate SHA-256 digest: //p' "$tmp/cert" | head -1)"
 [[ -n "$cert" ]] || fail '读不到证书指纹'
+grep -qx 'Number of signers: 1' "$tmp/cert" || fail '签名者应只有一个'
+[[ "$type" != release || "$cert" == "$want_cert" ]] || fail "签名证书 $cert 不是正式证书"
+"$tools/zipalign" -c -P 16 4 "$apk" >/dev/null || fail 'APK 没有对齐'
 
 [[ "$(shell_digest)" == "$shell_before" ]] || fail '打包期间壳的源文件有变动，请重新打包'
 
