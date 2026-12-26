@@ -1,0 +1,149 @@
+starfighter2/android-app/android/app/build.gradle
+  s_bad1cc58a822f4::t_45ca3e73d0e378 3-5,19-20,29-31,35-41,51
+  s_bad1cc58a822f4::t_b61406dff2ff4e 1-2,6-18,21-28,32-34,42-50,52-67
+starfighter2/android-app/android/app/src/perf/res/values/strings.xml
+  s_bad1cc58a822f4::t_45ca3e73d0e378 1-5
+starfighter2/android-app/webview.html
+  s_bad1cc58a822f4::t_9457c93b8bc24a 15-16
+  s_bad1cc58a822f4::t_3e66d164849eac 1-14,17-18
+starfighter2/android-app/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+  s_bad1cc58a822f4::t_45ca3e73d0e378 1-2,6
+  s_bad1cc58a822f4::t_1e33d156582d87 3-5
+starfighter2/android-app/pack.sh
+  s_bad1cc58a822f4::t_0f876f85a46cca 1-2,5-12,14,17-18,20,22-29,41,48,53-55,69-71,93,96-97,100-104,110,125,128-131,137-139,145-148,162-169,172-177,180,184-185,189-192,194,197,202
+  s_bad1cc58a822f4::t_6e02cc282d9749 3-4,21,42-47,56,58-59,64-66,181
+  s_bad1cc58a822f4::t_9457c93b8bc24a 13,15-16,19,30-40,49-52,57,60-63,67-68,72-79,81-92,94-95,98-99,105-109,111-124,126-127,132-136,140-144,149-161,170-171,178-179,182-183,186-188,193,195-196,198-201,203
+  s_bad1cc58a822f4::t_303de950720b09 80
+starfighter2/android-app/android/app/src/main/java/mobi/ismayday/starfighter2/Sf2Shell.java
+  s_bad1cc58a822f4::t_3e66d164849eac 1-2,4-5,7-9,11-18,20-37,39-49,55,57-61,63-64,76-78,80-84,87-90,103-125,129-131,134-136,144,146-155,157,159,164-167,169,177-192,196,199-200,211-214,221-222,225-226,233-238,240-251,254-255,258-261,268-269,271,275-279,285,287,307-308,313-314,319-320,325,331-338,340-344,346-358
+  s_bad1cc58a822f4::t_e5ff8c36956591 3,6,10,19,38,50-54,56,62,65-75,79,85-86,91-102,126-128,132-133,137-143,145,156,158,160-163,168,170-176,193-195,197-198,201-210,215-220,223-224,227-232,239,252-253,256-257,262-267,270,272-274,280-284,286,288-306,309-312,315-318,321-324,326-330,339,345
+starfighter2/android-app/icon/build.py
+  s_bad1cc58a822f4::t_07697df192a500 47,49-60
+  s_bad1cc58a822f4::t_1e33d156582d87 1-46,48,61-76
+starfighter2/docs/replay/APK_01.md
+  s_bad1cc58a822f4::t_b9818d107eb3b1 1-29
+starfighter2/android-app/android/app/src/main/AndroidManifest.xml
+  s_bad1cc58a822f4::t_45ca3e73d0e378 1-45
+starfighter2/android-app/android/app/src/main/res/drawable/ic_launcher_monochrome.xml
+  s_bad1cc58a822f4::t_07697df192a500 6
+  s_bad1cc58a822f4::t_1e33d156582d87 1-5,7
+starfighter2/src/style.css
+  s_bad1cc58a822f4::t_9457c93b8bc24a 818-820
+starfighter2/android-app/android/app/src/main/res/drawable/ic_launcher_background.xml
+  s_bad1cc58a822f4::t_1e33d156582d87 1-15
+starfighter2/android-app/README.md
+  s_bad1cc58a822f4::t_9fec5933722b4c 5,20-21,37,50
+  s_bad1cc58a822f4::t_6e02cc282d9749 16,18-19,51
+  s_bad1cc58a822f4::t_952b1c5be0a8e8 1-4,6-15,17,22-36,38-49,52
+starfighter2/android-app/version.json
+  s_bad1cc58a822f4::t_aaec7ffc8f2308 1
+starfighter2/docs/design/review-android-apk.md
+  s_6e37e18992794a::t_aa2f353f2add15 1-60
+starfighter2/android-app/android/app/src/main/res/values/colors.xml
+  s_bad1cc58a822f4::t_45ca3e73d0e378 1-5
+starfighter2/README.md
+  s_bad1cc58a822f4::t_a5734658c58861 15
+starfighter2/android-app/android/app/src/main/java/mobi/ismayday/starfighter2/MainActivity.java
+  s_bad1cc58a822f4::t_b61406dff2ff4e 1-2,4-5,9-14,17-18,33-34
+  s_bad1cc58a822f4::t_3e66d164849eac 3,6-8,15-16,19-32
+starfighter2/android-app/android/app/src/main/res/values/styles.xml
+  s_bad1cc58a822f4::t_45ca3e73d0e378 1-14,16-18
+  s_bad1cc58a822f4::t_1e33d156582d87 15
+starfighter2/docs/design/review-android-apk-code-r2.md
+  s_6e37e18992794a::t_1a7bf2837d18fc 52-53
+  s_6e37e18992794a::t_49dc7d78a74149 1-51
+starfighter2/docs/replay/APK_02.md
+  s_bad1cc58a822f4::t_a5734658c58861 1-19
+starfighter2/android-app/android/app/src/main/assets/shell.js
+  s_bad1cc58a822f4::t_3e66d164849eac 1-3,5-12,14,16-17,19-20,33-64,70-89,91-96
+  s_bad1cc58a822f4::t_e5ff8c36956591 4,13,15,18,21-32,65-69,90
+starfighter2/android-app/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+  s_bad1cc58a822f4::t_45ca3e73d0e378 1-2,6
+  s_bad1cc58a822f4::t_1e33d156582d87 3-5
+starfighter2/docs/design/android-apk.md
+  s_bad1cc58a822f4::t_c0debb9074128d 1-2,9,12-13,15,17,21,23-27,29,37-40,46,49-53,56-59,62,68-69,74-80,85-86,88,94,96,99-101,105,120-123,131-133,140-142,148,152,177-179,181-183,196,198,201-202,204,208,210,214-215,220,222-226,232,236,241,244-245,247,251,253,270-274,281,283,285,287,289,291,293,303,339-342,346
+  s_bad1cc58a822f4::t_9fec5933722b4c 3,6,82-83,91-92,97,102,112-113,116,118-119,170,172-173,184,186,188,191-193,195,279,320-338
+  s_bad1cc58a822f4::t_a544285330c8bc 4-5,10,14,16,18-20,22,28,30-36,41-45,47-48,54-55,60-61,63,65-67,70-73,81,84,87,89-90,93,95,98,103-104,106-111,114-115,117,124-130,134-139,143-147,149,153,157-165,167-169,171,174-176,185,187,189-190,194,197,199-200,203,205-207,209,211-213,216-219,221,227-231,233,235,237-240,242-243,246,248-250,252,254-269,275-278,280,282,284,286,288,290,292,294-302,304-319,343-345
+  s_bad1cc58a822f4::t_9a85254736a220 11,150-151,154-156,166,180,234
+  s_bad1cc58a822f4::t_9457c93b8bc24a 64
+  s_bad1cc58a822f4::t_2b3c16b78b78cc 7-8
+starfighter2/eslint.config.js
+  s_bad1cc58a822f4::t_45ca3e73d0e378 4
+starfighter2/android-app/.gitignore
+  s_bad1cc58a822f4::t_9457c93b8bc24a 1-13
+starfighter2/android-app/android/capacitor.settings.gradle
+  s_bad1cc58a822f4::t_b61406dff2ff4e 1-4
+starfighter2/android-app/android/app/src/main/res/values/strings.xml
+  s_bad1cc58a822f4::t_b61406dff2ff4e 1-7
+starfighter2/android-app/android/app/capacitor.build.gradle
+  s_bad1cc58a822f4::t_b61406dff2ff4e 1-18
+starfighter2/android-app/contract.mjs
+  s_bad1cc58a822f4::t_0f876f85a46cca 1-50,54-66,72-76,83-91,93-94,98-114,116-150,158-162,164,167-171,186-189,192-208,210,225-238
+  s_bad1cc58a822f4::t_483eab1c1c3cb9 51-53,67-71,77-82,92,95-97,115,151-157,163,165-166,172-185,190-191,209,211-224
+starfighter2/docs/design/review-android-apk-code-r1.md
+  s_bad1cc58a822f4::t_c99574de24b14c 1-92
+starfighter2/android-app/android/.gitignore
+  s_bad1cc58a822f4::t_5aa96b3d53d359 1-101
+starfighter2/android-app/android/app/.gitignore
+  s_bad1cc58a822f4::t_d60f416fbfeda0 1-2
+starfighter2/android-app/android/app/proguard-rules.pro
+  s_bad1cc58a822f4::t_79eda4fbfb1fe4 1-21
+starfighter2/android-app/android/app/src/main/res/xml/file_paths.xml
+  s_bad1cc58a822f4::t_25333c4339e0a2 1-5
+starfighter2/android-app/android/build.gradle
+  s_bad1cc58a822f4::t_c243014b21cb10 1-29
+starfighter2/android-app/android/gradle.properties
+  s_bad1cc58a822f4::t_69f53dfbde92f2 1-22
+starfighter2/android-app/android/gradle/wrapper/gradle-wrapper.properties
+  s_bad1cc58a822f4::t_f6e1c389d8b3ef 1-10
+starfighter2/android-app/android/gradlew
+  s_bad1cc58a822f4::t_1308674695d2e0 1-248
+starfighter2/android-app/android/gradlew.bat
+  s_bad1cc58a822f4::t_2516cbdc25933a 1-112
+starfighter2/android-app/android/settings.gradle
+  s_bad1cc58a822f4::t_b1bc44a91b116d 1-3
+starfighter2/android-app/android/variables.gradle
+  s_bad1cc58a822f4::t_b34a29fa45f0f5 1-17
+starfighter2/android-app/capacitor.config.json
+  s_bad1cc58a822f4::t_26df3523b21bca 1-16
+starfighter2/android-app/package-lock.json
+  s_bad1cc58a822f4::t_e1f4c3fc017f34 1-1185
+starfighter2/android-app/package.json
+  s_bad1cc58a822f4::t_d39a89cdc0cf76 1-16
+starfighter2/docs/design/review-android-apk-gemini.md
+  s_4eab6fd0b04281::t_93b28d7f08ce02 1-132
+starfighter2/docs/design/review-android-apk-code-r2-gemini.md
+  s_bad1cc58a822f4::t_5d7ae790edde27 1-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "e4577068db64bfbcfb564672ef2a826ceac3a5ae",
+  "prompts": {},
+  "sessions": {
+    "s_4eab6fd0b04281": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c86044eb-5a69-4c93-abcc-e3054b29fe26",
+        "model": "unknown"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    },
+    "s_6e37e18992794a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b043-0f54-71f0-ae39-f2182997ca06",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    },
+    "s_bad1cc58a822f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2767756-346f-4a1e-bbfe-8214b97852f5",
+        "model": "unknown"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
