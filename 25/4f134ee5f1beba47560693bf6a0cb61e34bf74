@@ -1,0 +1,32 @@
+index.html
+  s_4eab6fd0b04281::t_7f032b794e0b44 6,18,27,347,355,362,377,379,382-385,469,549-550,554-560
+  s_4eab6fd0b04281::t_47fc6aa1f63fe3 561
+scripts/build-home-images.cjs
+  s_4eab6fd0b04281::t_7f032b794e0b44 8-10,16-17,19-20,28-30,32,34-35,42-45
+images/promo/home-v3/README.md
+  s_4eab6fd0b04281::t_7f032b794e0b44 3-5
+images/promo/home-v2/README.md
+  s_4eab6fd0b04281::t_7f032b794e0b44 6-7
+images/promo/home-v4/README.md
+  s_4eab6fd0b04281::t_7f032b794e0b44 1-57
+AGENTS.md
+  s_4eab6fd0b04281::t_7f032b794e0b44 15,19,45
+README.md
+  s_4eab6fd0b04281::t_7f032b794e0b44 5,33,35,37,39-44,87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "254f134ee5f1beba47560693bf6a0cb61e34bf74",
+  "prompts": {},
+  "sessions": {
+    "s_4eab6fd0b04281": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c86044eb-5a69-4c93-abcc-e3054b29fe26",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
