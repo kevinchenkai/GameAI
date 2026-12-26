@@ -15,17 +15,17 @@
   <meta property="og:url" content="https://g.ismayday.mobi/" />
   <meta property="og:title" content="Codex Games | AI Native Game Studio" />
   <meta property="og:description" content="Six small worlds, six ways to escape. Original AI Native browser games by Seta Chen, crafted with Codex." />
-  <meta property="og:image" content="https://g.ismayday.mobi/images/promo/home-v4/studio-share.jpg" />
+  <meta property="og:image" content="https://g.ismayday.mobi/images/promo/home-v5/studio-share.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Codex Games: six game worlds from space battles to a cozy garden." />
+  <meta property="og:image:alt" content="Codex Games: six floating islands, one for each game, around a glowing crystal at dusk." />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Codex Games | AI Native Game Studio" />
   <meta name="twitter:description" content="Six small worlds, six ways to escape. Original AI Native browser games crafted with Codex." />
-  <meta name="twitter:image" content="https://g.ismayday.mobi/images/promo/home-v4/studio-share.jpg" />
-  <meta name="twitter:image:alt" content="Codex Games: six game worlds from space battles to a cozy garden." />
+  <meta name="twitter:image" content="https://g.ismayday.mobi/images/promo/home-v5/studio-share.jpg" />
+  <meta name="twitter:image:alt" content="Codex Games: six floating islands, one for each game, around a glowing crystal at dusk." />
   <script>
     (() => {
       const root = document.documentElement;
@@ -122,7 +122,7 @@
     }
     .stage-brand {
       position: absolute; top: clamp(16px, 3vw, 30px); left: clamp(18px, 3.2vw, 34px);
-      display: none; pointer-events: none; text-shadow: 0 2px 18px rgba(4, 12, 18, 0.7);
+      pointer-events: none; text-shadow: 0 2px 18px rgba(4, 12, 18, 0.7);
     }
     .stage-brand strong { display: block; font-size: clamp(26px, 4.4vw, 54px); font-weight: 800; line-height: 1; }
     .stage-brand span {
@@ -140,15 +140,12 @@
     .stage-toggle[aria-pressed="true"]::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
     .supports-3d .stage-toggle { display: inline-flex; }
     .stage::after {
-      content: ""; position: absolute; inset: 0 0 auto; height: 38%; pointer-events: none; opacity: 0;
-      background: linear-gradient(rgba(8, 16, 22, 0.62), rgba(8, 16, 22, 0)); transition: opacity 900ms ease;
+      content: ""; position: absolute; inset: 0 0 auto; height: 38%; pointer-events: none;
+      background: linear-gradient(rgba(8, 16, 22, 0.62), rgba(8, 16, 22, 0));
     }
     .stage-toggle, .stage-brand { z-index: 1; }
-    .is-3d .stage::after { opacity: 1; }
     .is-3d .stage-canvas { opacity: 1; }
     .is-3d .stage .studio-art img { opacity: 0; }
-    .is-3d .stage-brand { display: block; animation: stage-in 900ms ease both; }
-    @keyframes stage-in { from { opacity: 0; transform: translateY(6px); } }
     .world-bar { display: none; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
     .is-3d .world-bar { display: flex; }
     .world-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -278,7 +275,7 @@
       .intro-copy { grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
       .intro-line { font-size: 21px; }
       .catalog-note { display: none; }
-      .can-3d .stage { aspect-ratio: 4 / 3; }
+      .stage { aspect-ratio: 4 / 3; }
       .world-bar { flex-direction: column; align-items: stretch; }
       .world-play { justify-content: center; }
     }
@@ -291,7 +288,7 @@
       .lang-toggle button { min-width: 40px; padding-inline: 8px; }
       .intro-line { font-size: 20px; }
       .lead { font-size: 14px; }
-      .can-3d .stage { aspect-ratio: 1 / 1; }
+      .stage { aspect-ratio: 1 / 1; }
       .stage-brand strong { font-size: 24px; }
       .stage-brand span { margin-top: 5px; font-size: 9px; }
       .world-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -344,7 +341,9 @@
       <h1 id="page-title" class="sr-only">Codex Games</h1>
       <div class="stage" id="stage">
         <picture class="studio-art">
-          <img id="studio-image" src="images/promo/home-v4/studio-hero-1200.webp" srcset="images/promo/home-v4/studio-hero-600.webp 600w, images/promo/home-v4/studio-hero-1200.webp 1200w, images/promo/home-v4/studio-hero-1600.webp 1600w" sizes="(max-width: 599px) calc(100vw - 32px), (max-width: 759px) calc(100vw - 40px), (max-width: 1264px) calc(100vw - 64px), 1200px" width="1600" height="840" alt="Codex Games: space battles, a quiet companion, a wuxia tavern, a journey west, a growing garden, and colorful tile puzzles." fetchpriority="high" decoding="async" />
+          <source media="(max-width: 599px)" srcset="images/promo/home-v5/studio-hero-square-720.webp 720w, images/promo/home-v5/studio-hero-square-1080.webp 1080w" sizes="calc(100vw - 32px)" width="1080" height="1080" />
+          <source media="(max-width: 759px)" srcset="images/promo/home-v5/studio-hero-tall-1440.webp" width="1440" height="1080" />
+          <img id="studio-image" src="images/promo/home-v5/studio-hero-1200.webp" srcset="images/promo/home-v5/studio-hero-1200.webp 1200w, images/promo/home-v5/studio-hero-1800.webp 1800w" sizes="(max-width: 1264px) calc(100vw - 64px), 1200px" width="1200" height="630" alt="Six floating islands at dusk: a starfighter launch pad, a cozy living room, a wuxia tavern, a journey west, a flower garden, and a toy tile puzzle." fetchpriority="high" decoding="async" />
         </picture>
         <div class="stage-canvas" id="stage-canvas"></div>
         <p class="stage-brand" aria-hidden="true"><strong>Codex Games</strong><span>AI Native Game Studio</span></p>
@@ -605,14 +604,15 @@
       loading = true;
       toggle.setAttribute("aria-pressed", "true");
       try {
-        const { createStage } = await import("./home-3d/stage.js");
+        const { createStage } = await import("./home-3d/stage.js?v=3");
         const tier = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760 ? "low" : "high";
         const created = await createStage({
           host,
           tier,
           assets: {
             sky: tier === "low" ? "images/promo/home-3d/sky-backdrop-v1-1024.webp" : "images/promo/home-3d/sky-backdrop-v1-1600.webp",
-            tiles: "images/promo/home-3d/stack-tiles-v1-512.webp"
+            geometry: "images/promo/home-3d/islands/archipelago-v1.bin",
+            atlas: name => `images/promo/home-3d/islands/${name}-v1-${tier === "low" ? 1024 : 2048}.webp`
           },
           onPick(index) {
             if (index === current) window.location.href = tabs[index].dataset.href;

@@ -9,7 +9,10 @@ production server's 30-day image cache.
 | `star-fighter-2.jpg` | 1536 x 1024 | 480 and 960 WebP |
 | `studio-hero.jpg` | 1600 x 840 | 600, 1200 and 1600 WebP, `studio-share.jpg` (1200 x 630) |
 
-Rebuild with `node scripts/build-home-images.cjs` (requires Sharp).
+The `studio-*` files were replaced on the same day by `../home-v5/`. They stay so that
+links already shared keep their preview.
+
+Rebuild the cover with `node scripts/build-home-images.cjs` (requires Sharp).
 
 `studio-hero.jpg` is the v3 collage with only the top-left panel replaced. The new
 panel art was masked in locally; the other five panels were not regenerated.

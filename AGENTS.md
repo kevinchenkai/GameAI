@@ -21,7 +21,7 @@
 | [`eve/`](./eve/) | Eve | 见 `eve/docs/` | 暂无，先读 `eve/docs/` |
 | [`h3/`](./h3/) | MiniMax-H3 作品展示页 | 静态 HTML + Python 构建 | 暂无，先读 [README.md](./h3/README.md) |
 | `index.html`、`home-3d/` | Codex Games 站点首页与 3D Hero | HTML + three.js | — |
-| `scripts/` | 公共部署 / 工具脚本 | — | — |
+| `scripts/` | 公共部署 / 工具脚本；[`scripts/home-3d/`](./scripts/home-3d/) 是首页 3D 浮岛的 Blender 源码与烘焙流程 | — | 首页 3D 先读 [README.md](./scripts/home-3d/README.md) |
 | [`references/`](./references/) | 外部优秀项目参考（只读，不部署） | — | [README.md](./references/README.md)，做玩法 / 特效 / 性能 / 测试前按任务查表。含 submodule，克隆后运行 `git submodule update --init` |
 
 **开工前先读对应子项目的 `AGENTS.md` 和 `CLAUDE.md`（有哪个读哪个）**。部分工具只自动加载其中一种，另一种须主动打开；子项目规范与本文件冲突时，以子项目为准。

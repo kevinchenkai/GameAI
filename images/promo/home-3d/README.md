@@ -12,8 +12,7 @@ replacing art.
   twilight sky used as `scene.background` (cover-fitted). 1024 for the low tier.
   Source: 1774 x 887 PNG.
 - `stack-tiles-v1-512.webp`: 2x2 atlas of StackPop tile faces (paw, bell,
-  watering can, grass). The stage samples each cell with a 2% inset to avoid
-  bleed. Source: 1254 x 1254 PNG.
+  watering can, grass), sampled with a small inset to avoid bleed. Source: 1254 x 1254 PNG.
 
 ## Prompts (summary)
 
@@ -25,5 +24,10 @@ replacing art.
   casual-game icon per cell readable at 64 px, consistent upper-left lighting.
   No text or frames.
 
-The island, six worlds and all lighting are procedural geometry in
-`home-3d/stage.js`; there are no model files.
+## Islands (2026-12-25)
+
+`islands/archipelago-vN.bin` holds all geometry (meshopt-compressed) and
+`islands/<world>-vN-{2048,1024}.webp` the baked light and colour; 1024 is for the
+low tier. They are generated from `scripts/home-3d/` with Blender; see its README.
+`stack-tiles-v1-512.webp` is now an input of that bake and is no longer loaded by
+the page.

@@ -6,7 +6,8 @@ const sharp = require("sharp");
 // Rebuild web-sized variants from the versioned JPEG masters, not game assets.
 const assetDir = path.resolve(__dirname, "../images/promo/home-v2");
 const games = ["soulmate", "wulin-tavern", "journey-ludo", "garden-match", "stackpop"];
-// Star Fighter 2 cover, studio banner and social preview.
+// Star Fighter 2 cover. The studio banner and social preview come from
+// scripts/home-3d/poster.mjs, which photographs the 3D scene.
 const currentDir = path.resolve(__dirname, "../images/promo/home-v4");
 const studioDir = path.resolve(__dirname, "../images/promo/home-v3");
 const brandDir = path.resolve(__dirname, "../images/brand");
@@ -25,7 +26,6 @@ async function build() {
     }
   }
   const studioAssets = [
-    { dir: currentDir, name: "studio-hero", widths: [600, 1200, 1600] },
     { dir: studioDir, name: "creation-flow-en", widths: [800, 1600] },
     { dir: studioDir, name: "creation-flow-cn", widths: [800, 1600] }
   ];
@@ -39,10 +39,6 @@ async function build() {
       console.log(path.relative(process.cwd(), destination));
     }
   }
-  await sharp(path.join(currentDir, "studio-hero.jpg"))
-    .resize(1200, 630)
-    .jpeg({ quality: 90 })
-    .toFile(path.join(currentDir, "studio-share.jpg"));
   const logoName = "codex-games-v2";
   const logo = path.join(brandDir, `${logoName}.png`);
   await sharp(logo).resize(96, 96).webp({ lossless: true }).toFile(path.join(brandDir, `${logoName}-96.webp`));
