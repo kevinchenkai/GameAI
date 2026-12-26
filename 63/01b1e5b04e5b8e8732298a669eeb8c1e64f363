@@ -1,0 +1,23 @@
+starfighter2/README.md
+  s_ca316eacaa078e::t_e63b99c497ec4f 5,7,14,78-79
+starfighter2/docs/design/fullscreen.md
+  s_ca316eacaa078e::t_e63b99c497ec4f 3,45
+starfighter2/docs/releases/M1.4.sha256
+  s_ca316eacaa078e::t_e63b99c497ec4f 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "6301b1e5b04e5b8e8732298a669eeb8c1e64f363",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
