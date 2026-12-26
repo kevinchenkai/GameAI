@@ -9,6 +9,23 @@
 [hidden] {
   display: none !important;
 }
+/* The markup holds the Chinese copy. Do not flash it at English players while the scripts load. */
+html[lang='en']:not([data-ready]) :is([data-t], [data-t] *) {
+  visibility: hidden;
+}
+#boot-error {
+  width: min(90vw, 340px);
+  text-align: center;
+}
+#boot-message {
+  margin: 20px 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#retry {
+  color: var(--mint);
+  min-width: 140px;
+}
 body {
   margin: 0;
   height: 100vh;
@@ -81,6 +98,10 @@ header {
 #level {
   color: #b6cee0;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   padding-left: 6px;
   font-size: 13px;
   font-weight: 600;
@@ -518,6 +539,12 @@ section button:disabled,
 }
 header:has(#sound[aria-pressed='false']) #music {
   color: var(--muted);
+}
+/* The hangar has an extra language button. The mission is also shown above the ship. */
+@container (max-width: 479px) {
+  [data-screen='title'] #level {
+    display: none;
+  }
 }
 @container (max-width: 380px) {
   #level:has(+ #listen:not([hidden])) {

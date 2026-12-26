@@ -24,6 +24,7 @@ try {
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
+    locale: 'zh-CN',
   })
   const shot = async (name: string) => {
     if (mode !== 'none') run.write(name + '.png', await page.screenshot())

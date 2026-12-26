@@ -1,7 +1,7 @@
 // Exercise the production build and check the actual downloaded files in Node.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { chromium, webkit, type Page } from 'playwright-core'
+import { chromium, webkit, type Browser, type Page } from 'playwright-core'
 import { preview } from 'vite'
 import { runReplay } from '../../src/sim'
 import type { Replay } from '../../src/contract'
@@ -88,13 +88,152 @@ async function interruptGraphics(page: Page) {
   })
 }
 
+// Every visible word, label and tooltip must follow the chosen language, and nothing may be cut off.
+async function readPage(page: Page) {
+  return page.evaluate(() => {
+    const words: string[] = [document.title]
+    const cut: string[] = []
+    for (const node of document.querySelectorAll<HTMLElement>('main, main *')) {
+      if (!node.getClientRects().length || node.id === 'lang') continue
+      words.push(node.getAttribute('aria-label') ?? '', node.title)
+      const own = [...node.childNodes].filter((n) => n.nodeType === 3 && n.textContent!.trim())
+      if (!own.length) continue
+      words.push(...own.map((n) => n.textContent!))
+      const box = node.closest('button, #panel, #strip, #desktop-controls, #level, header, #hud > div')
+      const limit = (box ?? document.body).getBoundingClientRect()
+      // Measure the text itself. The skewed brand mark extends beyond the header by design.
+      const range = document.createRange()
+      for (const part of own) {
+        range.selectNodeContents(part)
+        const text = range.getBoundingClientRect()
+        if (text.left < Math.max(0, limit.left) - 1 || text.right > Math.min(innerWidth, limit.right) + 1)
+          cut.push(node.id + ':' + part.textContent)
+      }
+    }
+    return { lang: document.documentElement.lang, han: words.filter((w) => /[\u3400-\u9fff]/.test(w)), cut }
+  })
+}
+
+async function checkBoot(browser: Browser, base: string) {
+  const phone = { locale: 'en-US', viewport: { width: 320, height: 568 } }
+  const page = await browser.newPage(phone)
+  try {
+    // Hold a valid module until the untranslated markup is present.
+    let release!: () => void
+    const delayed = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route('**/assets/index-*.js', async (route) => {
+      await delayed
+      await route.continue()
+    }, { times: 1 })
+    try {
+      await page.goto(base, { waitUntil: 'commit' })
+      await page.waitForSelector('#start', { state: 'attached' })
+      assert(await page.locator('#start').isHidden())
+      assert(await page.locator('#boot-error').isHidden())
+      assert.doesNotMatch(await page.title(), /[\u3400-\u9fff]/)
+    } finally {
+      release()
+    }
+    await page.waitForSelector('html[data-ready] #start')
+  } finally {
+    await page.close()
+  }
+
+  for (const [lang, file, retry, start] of [
+    ['en', 'index', 'Retry', 'Launch'],
+    ['zh', 'three-core', '重新加载', '开始突袭'],
+  ]) {
+    // A fresh context prevents WebKit from reusing a previously loaded module.
+    const page = await browser.newPage(phone)
+    try {
+      const url = base + '?level=m0&lang=' + lang
+      // Block both modulepreload and any subsequent import retry until the user reloads.
+      const pattern = '**/assets/' + file + '-*.js'
+      await page.route(pattern, (route) => route.abort())
+      await page.goto(url)
+      await page.unroute(pattern)
+      assert(await page.locator('main').isHidden(), file + ' unavailable')
+      assert(await page.locator('#boot-error').isVisible())
+      assert.equal(await page.locator('#retry').innerText(), retry)
+      assert.match(await page.locator('#boot-message').innerText(), lang === 'en' ? /connection/ : /网络/)
+      await page.locator('#retry').click()
+      await page.waitForSelector('html[data-ready] #start')
+      assert.equal(page.url(), url)
+      assert.equal(await page.locator('#start').innerText(), start)
+      assert.match(await page.locator('#mission-name').innerText(), /60 s/)
+      assert(await page.locator('#boot-error').isHidden())
+    } finally {
+      await page.close()
+    }
+  }
+}
+
+async function checkEnglish(browser: Browser, base: string, errors: string[]) {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+    acceptDownloads: true,
+    locale: 'en-US',
+  })
+  const page = await context.newPage()
+  page.on('pageerror', (e) => errors.push(e.message))
+  const english = async (where: string) =>
+    assert.deepEqual(await readPage(page), { lang: 'en', han: [], cut: [] }, where)
+  await page.goto(base + '?guide=0&perf=1')
+  await page.waitForSelector('#space[data-units=blender]')
+  await english('hangar')
+  for (let i = 0; i < 11; i++) {
+    await page.locator('#next').tap()
+    await english('model ' + i)
+  }
+  await page.locator('#lang').tap()
+  assert.equal(await page.locator('#start').textContent(), '开始突围')
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'zh-CN')
+  await page.reload()
+  assert.equal(await page.locator('#start').textContent(), '开始突围', 'choice survives a reload')
+  await page.goto(base + '?guide=0&perf=1&lang=en')
+  assert.equal(await page.locator('#start').textContent(), 'Launch', '?lang= wins over the saved choice')
+  await page.locator('#lang').tap()
+  assert.equal(new URL(page.url()).searchParams.get('lang'), 'zh')
+  await page.locator('#lang').tap()
+  assert.equal(new URL(page.url()).searchParams.get('lang'), 'en')
+  for (const [width, height] of [[402, 874], [430, 932], [768, 1024]]) {
+    await page.setViewportSize({ width, height })
+    await english('hangar ' + width)
+    await page.locator('#mission').tap()
+    await english('60s hangar ' + width)
+    assert.match(await page.locator('#mission-name').innerText(), /60 s/)
+    await page.locator('#mission').tap()
+  }
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.locator('#start').tap()
+  await page.waitForFunction(() => document.querySelector('progress')!.value > 0.003)
+  await english('playing')
+  assert(await page.locator('#lang').isHidden())
+  await page.locator('#pause').tap()
+  await english('paused')
+  await download(page)
+  await page.goto(base + '?replay=pressure&at=56&perf=1&lang=en')
+  await page.locator('main[data-screen=result]').waitFor()
+  await english('result')
+  await context.close()
+}
+
 async function check(base: string, engine: 'chrome' | 'webkit') {
   const browser =
     engine === 'chrome'
       ? await chromium.launch({ channel: 'chrome' })
       : await webkit.launch({ executablePath: process.env.WEBKIT_PATH })
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true })
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      acceptDownloads: true,
+      locale: 'zh-CN',
+    })
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     const tracks: string[] = []
@@ -287,6 +426,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
       hasTouch: true,
       isMobile: true,
       acceptDownloads: true,
+      locale: 'zh-CN',
     })
     phone.on('pageerror', (e) => errors.push(e.message))
     const phoneTracks: string[] = []
@@ -407,8 +547,10 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await phone.waitForSelector('#music[data-status=playing]')
     await interruptGraphics(phone)
     await phone.close()
+    await checkBoot(browser, base)
+    await checkEnglish(browser, base, errors)
     assert.deepEqual(errors, [])
-    console.log(engine, 'production play, pause/resize, resume, restart, music and downloads OK')
+    console.log(engine, 'production play, pause/resize, resume, restart, music, downloads and English OK')
   } finally {
     await browser.close()
   }

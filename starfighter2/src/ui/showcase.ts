@@ -1,15 +1,17 @@
+import { t, type CopyKey } from './i18n'
+
 const lineup = [
-  { id: 'swift', label: '我方 · 雨燕', size: 2.9 },
-  { id: 'drone', label: '敌方 · 无人机', size: 5.6 },
-  { id: 'dart', label: '敌方 · 快机', size: 5.9 },
-  { id: 'manta', label: '蝠翼 · 三向散射', size: 4.7 },
-  { id: 'pike', label: '枪骑 · 定向突进', size: 4.8 },
-  { id: 'bastion', label: '双砧 · 向外侧绕开', size: 4.25 },
-  { id: 'turret', label: '敌方 · 浮升炮台', size: 5.1 },
-  { id: 'mine', label: '敌方 · 浮雷', size: 7.5 },
-  { id: 'core', label: '敌方 · 供能器', size: 5.6 },
-  { id: 'gunship', label: '敌方 · 炮舰 A', size: 1.85 },
-  { id: 'gunshipB', label: '敌方 · 炮舰 B', size: 1.6 },
+  { id: 'swift', size: 2.9 },
+  { id: 'drone', size: 5.6 },
+  { id: 'dart', size: 5.9 },
+  { id: 'manta', size: 4.7 },
+  { id: 'pike', size: 4.8 },
+  { id: 'bastion', size: 4.25 },
+  { id: 'turret', size: 5.1 },
+  { id: 'mine', size: 7.5 },
+  { id: 'core', size: 5.6 },
+  { id: 'gunship', size: 1.85 },
+  { id: 'gunshipB', size: 1.6 },
 ] as const
 
 // Only a viewer. The selection never enters the simulation or a replay.
@@ -24,7 +26,9 @@ export function bindShowcase() {
     pitch = 0
   const select = (step: number) => {
     index = (index + step + lineup.length) % lineup.length
-    name.textContent = lineup[index].label
+    const key: CopyKey = `craft.${lineup[index].id}`
+    name.dataset.t = key
+    name.textContent = t(key)
     turn = pitch = 0
   }
   select(0)

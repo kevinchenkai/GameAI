@@ -3,6 +3,7 @@ import type { FrameMeter } from '../engine/frames'
 import type { Flight } from '../engine/session'
 import type { Tier } from '../engine/vfx'
 import { button, element, label } from './dom'
+import { t } from './i18n'
 
 export function formatScore(value: number) {
   return String(value).padStart(6, '0')
@@ -22,7 +23,7 @@ export function showPanel(
   label(
     'phase',
     rank
-      ? (flight.watching ? 'REPLAY' : '断环突围') + '  /  LV.' + rank
+      ? (flight.watching ? 'REPLAY' : t('operation')) + '  /  LV.' + rank
       : flight.watching
         ? 'REPLAY'
         : demo
@@ -32,25 +33,25 @@ export function showPanel(
   label(
     'headline',
     next === 'paused'
-      ? '已暂停'
+      ? t('paused')
       : flight.watching
-        ? '回放结束'
+        ? t('replayOver')
         : demo
-          ? '演示完成'
+          ? t('demoOver')
           : s.status === 'won'
-            ? '突袭成功'
-            : '机体损毁',
+            ? t('won')
+            : t('lost'),
   )
   const result = s.result
   const all = perf?.all
   element('metrics').hidden = !all || all.count < 20
   if (all && all.count >= 20) {
-    const describe = (sample: typeof all) => sample.fps + ' FPS · P95 ' + sample.p95Ms + ' ms'
-    const lines = ['全段 ' + describe(all)]
-    if (perf?.pressure && perf.pressure.count >= 20) lines.push('压力 ' + describe(perf.pressure))
+    const lines = [t('perfAll', all.fps, all.p95Ms)]
+    if (perf?.pressure && perf.pressure.count >= 20)
+      lines.push(t('perfPressure', perf.pressure.fps, perf.pressure.p95Ms))
     if (perf?.longest) {
-      const tier = quality !== undefined ? ' · ' + ['低', '中', '高'][quality] + '档' : ''
-      lines.push('≥50 ms ' + perf.cadence.atLeast50 + ' 帧 · 最长 ' + perf.longest.ms + ' ms' + tier)
+      const tier = quality !== undefined ? ' · ' + t(`tier.${quality}`) : ''
+      lines.push(t('perfSlow', perf.cadence.atLeast50, perf.longest.ms) + tier)
     }
     label('metrics', lines.join('\n'))
   }
@@ -67,14 +68,14 @@ export function showPanel(
     element('flawless').hidden = demo || result.result !== 'won' || result.hitsTaken !== 0
     element('record').hidden = !newRecord
   } else {
-    const remaining = '剩余 ' + ((s.levelLength - s.tick) / TICK_HZ).toFixed(1) + ' 秒'
+    const remaining = t('secondsLeft', ((s.levelLength - s.tick) / TICK_HZ).toFixed(1))
     const detail = rank || flight.watching || (flight.sim.init.levelId === 'm0' && s.tick >= 35 * TICK_HZ)
-    label('stats', '得分  ' + formatScore(s.score) + '\n' + (detail ? remaining : hint))
+    label('stats', t('pausedStats', formatScore(s.score), detail ? remaining : hint))
   }
   label(
     'continue',
-    next === 'paused' ? '继续飞行' : flight.watching ? '再看一次' : demo ? '开始突袭' : '再次出击',
+    t(next === 'paused' ? 'resume' : flight.watching ? 'watchAgain' : demo ? 'startShort' : 'flyAgain'),
   )
   button('save').disabled = s.tick === 0
-  label('save', perf ? '导出回放与性能' : '导出回放')
+  label('save', t(perf ? 'savePerf' : 'save'))
 }

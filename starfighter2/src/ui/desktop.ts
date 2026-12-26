@@ -1,5 +1,6 @@
 import { TICK_HZ, type EntityView, type InputIntent, type SimEvent, type SimSnapshot } from '../contract'
 import { canDestroy } from '../engine/feedback'
+import { t } from './i18n'
 
 // Only the outcome of this tick can tell an empty press from a lock acquired and spent together.
 export class DesktopFeedback {
@@ -23,10 +24,10 @@ export class DesktopFeedback {
         if (event.t === 'damage' && event.by === 'lock') remaining += event.hp
       }
       const brokeCore = events.some((event) => event.t === 'coreBreak')
-      this.last = brokeCore ? '拆核成功' : remaining ? '已命中 · 还差 ' + remaining + ' 锁' : '齐射命中'
+      this.last = brokeCore ? t('coreBroken') : remaining ? t('hitRemaining', remaining) : t('salvoHit')
       this.until = s.tick + TICK_HZ
     } else if (input.fire === 'key') {
-      this.last = '尚未锁定 · 主炮自动开火'
+      this.last = t('noLock')
       this.until = s.tick + TICK_HZ
     }
   }
@@ -39,7 +40,7 @@ export class DesktopFeedback {
     const { lockTotal, lockCap } = s.player
     if (!lockTotal) {
       const prompt = s.tick < this.until ? this.last : ''
-      return { state: 'idle', status: prompt || '准星扫过目标锁定', prompt }
+      return { state: 'idle', status: prompt || t('aimIdle'), prompt }
     }
     let count = 0,
       ready = 0,
@@ -49,7 +50,7 @@ export class DesktopFeedback {
     for (const e of s.entities) {
       if (!e.targetable || !e.locks || e.hp <= 0) continue
       count++
-      name = e.kind === 'core' ? '供能器' : e.kind === 'turret' ? '炮台' : '浮雷'
+      name = t(e.kind === 'core' ? 'target.core' : e.kind === 'turret' ? 'target.turret' : 'target.mine')
       if (canDestroy(e)) {
         ready++
         if (e.kind === 'core') core = true
@@ -57,21 +58,21 @@ export class DesktopFeedback {
       missing += e.hp - e.locks
     }
     if (lockTotal >= lockCap) {
-      return { state: 'full', status: '满锁 · 即将自动齐射', prompt: '满锁 · 即将自动齐射' }
+      return { state: 'full', status: t('fullAuto'), prompt: t('fullAuto') }
     }
     if (ready) {
       const status = core
-        ? '可拆核清弹'
+        ? t('breakReady')
         : count === 1
-          ? name + '可击毁'
-          : '可击毁 ' + ready + '/' + count + ' 个目标'
-      return { state: 'ready', status, prompt: status + ' · 空格齐射' }
+          ? t('killReady', name)
+          : t('killsReady', ready, count)
+      return { state: 'ready', status, prompt: t('pressSpace', status) }
     }
     if (missing > lockCap - lockTotal) {
-      const status = '距满锁还差 ' + (lockCap - lockTotal) + ' 锁'
-      return { state: 'building', status, prompt: status + ' · 持续瞄准' }
+      const status = t('toFull', lockCap - lockTotal)
+      return { state: 'building', status, prompt: t('keepAiming', status) }
     }
-    const status = (count === 1 ? name : '全部击毁') + '还差 ' + missing + ' 锁'
-    return { state: 'building', status, prompt: status + ' · 持续瞄准' }
+    const status = count === 1 ? t('targetNeeds', name, missing) : t('allNeed', missing)
+    return { state: 'building', status, prompt: t('keepAiming', status) }
   }
 }

@@ -3,6 +3,7 @@ import { chargeHistory, weaponLights, chargeLevel, ceased, sliding } from './wea
 import { BEAM_TICKS, burstDelay, previewSettings } from '../engine/vfx'
 import { canDestroy, effectDelay, effectLifetime, warningRadius } from '../engine/feedback'
 import { armorTier } from './gunship'
+import { t as copy } from '../ui/i18n'
 import { MathUtils } from 'three'
 import {
   PIKE_WARNING_TICKS,
@@ -255,7 +256,7 @@ export function createOverlay(
         if (age >= BEAM_TICKS && age < 10) lights.collapse(cut, age - BEAM_TICKS)
         if (age >= BEAM_TICKS) {
           ctx.globalAlpha = Math.min(1, (20 - age) / 7)
-          tag('截断', cut.x, cut.y - 48 - age, '#e9b4ff')
+          tag(copy('cut'), cut.x, cut.y - 48 - age, '#e9b4ff')
           ctx.globalAlpha = 1
         }
       }
@@ -403,7 +404,7 @@ export function createOverlay(
               }
             if (age >= 8)
               tag(
-                '+' + e.shards + ' 碎晶 +' + e.score,
+                copy('shardGain', e.shards, e.score),
                 px < W / 2 ? px + 80 : px - 80,
                 py - 28 - age * 0.5,
                 aqua,
@@ -450,7 +451,7 @@ export function createOverlay(
                 ctx.restore()
               }
             }
-            if (age < 8) tag('拆核 +' + e.bonus, e.x, e.y + 38 - 22 * u, aqua)
+            if (age < 8) tag(copy('coreBonus', e.bonus), e.x, e.y + 38 - 22 * u, aqua)
             break
           }
           if (enhanced && e.t === 'kill') {
@@ -475,7 +476,7 @@ export function createOverlay(
             line(e.x + dx * k, e.y + dy * k, e.x + dx * (k + 0.18), e.y + dy * (k + 0.18), color, 2)
           }
           if (e.t === 'kill' || e.t === 'coreBreak') {
-            const label = e.t === 'kill' ? '+' + e.score : '拆核 +' + e.bonus
+            const label = e.t === 'kill' ? '+' + e.score : copy('coreBonus', e.bonus)
             const width = e.t === 'kill' ? 48 : 82
             let left = MathUtils.clamp(e.x - width / 2, 6, W - width - 6)
             const base = Math.max(18, e.y - 14 - 30 * u)
@@ -847,12 +848,12 @@ export function createOverlay(
       ctx.fillRect(left, top, width, height)
       if (count) {
         trace?.('clearCount', count)
-        if (!gain) text(full ? '满锁' : '拆核', left + 6, top + 15, aqua)
-        text(count + ' 发待清', left + 6, top + 33, '#a0eed8')
+        if (!gain) text(copy(full ? 'fullLock' : 'breakCore'), left + 6, top + 15, aqua)
+        text(copy('toClear', count), left + 6, top + 33, '#a0eed8')
       }
       if (gain) {
         trace?.('gain', gain)
-        text((s.levelId === 'm1b' ? '合击 +' : '+1 → +') + gain, left + 6, top + 15, aqua)
+        text(s.levelId === 'm1b' ? copy('combo', gain) : '+1 → +' + gain, left + 6, top + 15, aqua)
         const span = tau / p.lockCap
         ctx.globalAlpha = 0.35 + 0.6 * breath
         ring(x, y, r + 4, aqua, 3, -Math.PI / 2 + p.lockTotal * span + 0.09, span - 0.18)

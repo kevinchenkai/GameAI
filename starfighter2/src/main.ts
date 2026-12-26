@@ -5,8 +5,9 @@ import { formatScore, showPanel } from './ui/panel'
 import { flagshipPrompt } from './ui/flagship'
 import { DesktopFeedback } from './ui/desktop'
 import { bindShowcase } from './ui/showcase'
+import { currentLang, setLang, SWITCH, t, teachingPrompt, translatePage, type CopyKey } from './ui/i18n'
 import { TICK_HZ, type LevelId, type Replay, type SimInit } from './contract'
-import { PROMPTS, UPGRADES } from './sim'
+import { UPGRADES } from './sim'
 import { Effects } from './audio/effects'
 import { BattleMusic } from './audio/music'
 import { StepClock } from './engine/clock'
@@ -16,6 +17,7 @@ import { Controls } from './input/controls'
 import { createRange } from './render/range'
 import { createOverlay } from './render/overlay'
 
+translatePage()
 const vfx = previewSettings(location.search)
 let previousSubmitMs: number | undefined
 let previousFrame = 0,
@@ -34,7 +36,7 @@ const touch =
   (navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches)
 const desktop = new DesktopFeedback()
 const deck = element('desktop-controls')
-const hint = touch ? '拖动准星锁住舰腹，抬指齐射' : 'WASD / 方向键移动 · 主炮自动开火 · 空格齐射'
+const hint = () => t(touch ? 'hintTouch' : 'hintDesktop')
 const progress = document.querySelector('progress')!
 const requested = params.get('level')
 const longLevel = requested === 'm1' ? 'm1' : 'm1b'
@@ -43,8 +45,7 @@ const defaultInit: SimInit = {
   levelId: requested === 'gunship-01' || requested === 'm0' ? requested : longLevel,
 }
 const scoreKey = () => 'sf2.best.' + defaultInit.levelId
-const weapons = ['', '交替', '速射', '双发', '翼炮']
-const sectors = ['断环入口', '交叉火网', '旗舰突围']
+const weapon = (rank: number) => t(`weapon.${rank}` as CopyKey)
 const measure = params.has('perf')
 const baseline = measure && params.get('baseline') === '1' ? new IdleBaseline() : undefined
 let sampling = false
@@ -83,7 +84,7 @@ const range = (() => {
   try {
     return createRange(canvas, vfx)
   } catch (reason) {
-    element('intro').textContent = '无法启动 3D 画面，请检查浏览器的 WebGL 2 支持。'
+    element('intro').textContent = t('noWebgl')
     element('tools').hidden = true
     throw reason
   }
@@ -98,13 +99,13 @@ function updateSound() {
   button('music').setAttribute('aria-pressed', String(music.enabled))
   displayedMusic = music.status
   button('music').dataset.status = displayedMusic
-  button('music').setAttribute('aria-label', music.status === 'unavailable' ? '重试背景音乐' : '背景音乐')
+  button('music').setAttribute('aria-label', t(music.status === 'unavailable' ? 'musicRetry' : 'music'))
   const needsTap = status === 'pending' && screen !== 'title'
   button('sound').setAttribute('aria-pressed', String(sound.enabled))
   button('sound').dataset.status = status
   element('listen').hidden =
     screen !== 'title' && screen !== 'paused' && !needsTap && status !== 'unavailable'
-  label('listen', status === 'unavailable' ? '重试音效' : needsTap ? '点按启声' : '试听音效')
+  label('listen', t(status === 'unavailable' ? 'soundRetry' : needsTap ? 'soundTap' : 'soundTest'))
   element('level').hidden = !element('listen').hidden && screen !== 'title'
 }
 function soundTip(message: string) {
@@ -120,10 +121,10 @@ function setSound(on: boolean) {
     sound.enabled = true
     sound.unlock('preview')
     prefetchMusic()
-    soundTip(sound.status === 'unavailable' ? '声音启动失败，点按重试' : '正在试听齐射音效')
+    soundTip(t(sound.status === 'unavailable' ? 'soundFailed' : 'soundTesting'))
   } else {
     sound.mute()
-    soundTip('全部声音已关闭')
+    soundTip(t('soundOff'))
   }
   try {
     localStorage.setItem('sf2.audio', on ? 'on' : 'off')
@@ -158,36 +159,33 @@ function updateHud() {
   if (rank) {
     const sector = Math.min(2, Math.floor(seconds / 60))
     const flagship = core && s.entities.find((e) => e.id === core.parent)
-    label(
-      'level',
-      (flight.watching ? '回放 · ' : '') +
-        (flagship
-          ? level === 'm1b' && core
-            ? '旗舰 · 核心 ' + core.hp + '/' + core.lockHp
-            : '旗舰 ' + Math.ceil((100 * flagship.hp) / flagship.hpMax) + '%'
-          : '0' + (sector + 1) + '  /  ' + sectors[sector]),
-    )
-    label('power', weapons[rank])
+    const stage = flagship
+      ? level === 'm1b' && core
+        ? t('flagshipCore', core.hp, core.lockHp!)
+        : t('flagshipHull', Math.ceil((100 * flagship.hp) / flagship.hpMax))
+      : '0' + (sector + 1) + '  /  ' + t(`sector.${sector + 1}` as CopyKey)
+    label('level', flight.watching ? t('replayLevel', stage) : stage)
+    label('power', weapon(rank))
     label('rank', 'Lv.' + rank)
     element('weapon').toggleAttribute('data-upgraded', upgraded)
   }
-  let prompt = p.lockTotal ? (touch ? '抬指齐射' : '松开左键或按空格齐射') : '准星扫过浮雷、炮台或供能器'
-  if (screen === 'result') prompt = '本次飞行结束'
-  else if (flight.watching) prompt = '回放中'
-  else if (level === 'stub-gunship-01') prompt = '自动演示 · 舰腹锁定'
-  else if (overlay.teaching && (touch || p.lockTotal)) prompt = '移开准星，锁定会保留'
-  else if (level === 'm0' && seconds >= 35) prompt = touch ? '剩余时间' : '主炮自动开火 · 锁定后空格齐射'
-  else if (s.prompt) prompt = PROMPTS[s.prompt][touch ? 'touch' : 'desktop']
-  else if (seconds >= 20 && seconds < 25 && (level === 'm0' || rank)) prompt = '空心弹正在上浮，变实后躲避'
+  let prompt = t(p.lockTotal ? (touch ? 'liftFire' : 'releaseFire') : 'sweep')
+  if (screen === 'result') prompt = t('flightOver')
+  else if (flight.watching) prompt = t('watching')
+  else if (level === 'stub-gunship-01') prompt = t('demoPrompt')
+  else if (overlay.teaching && (touch || p.lockTotal)) prompt = t('locksHold')
+  else if (level === 'm0' && seconds >= 35) prompt = t(touch ? 'timeLeft' : 'autoThenSpace')
+  else if (s.prompt) prompt = teachingPrompt(s.prompt, touch) ?? prompt
+  else if (seconds >= 20 && seconds < 25 && (level === 'm0' || rank)) prompt = t('hollow')
   else if (rank && !p.lockTotal && seconds >= 4) {
     const next = UPGRADES[rank - 1]
     const kills = p.defeated ?? 0
-    if (seconds >= 157 && seconds < 160) prompt = '旗舰接近 · 锁住左舷供能器'
+    if (seconds >= 157 && seconds < 160) prompt = t('flagshipNear')
     else if (next && kills >= next.kills)
-      prompt = weapons[next.level] + '就绪 · ' + Math.ceil(next.earliest - seconds) + ' 秒后升级'
+      prompt = t('upgradeReady', weapon(next.level), Math.ceil(next.earliest - seconds))
     else if (next)
-      prompt = '击毁 ' + kills + '/' + next.kills + ' · ' + Math.ceil(next.guaranteed - seconds) + ' 秒内升级'
-    else prompt = '翼炮已展开 · 主炮自动开火'
+      prompt = t('upgradeKills', kills, next.kills, Math.ceil(next.guaranteed - seconds))
+    else prompt = t('wingsOut')
   }
   if (!deck.hidden) {
     const cue = desktop.describe(s)
@@ -198,17 +196,17 @@ function updateHud() {
       deck.toggleAttribute('data-precise', controls.precise)
   }
   if (!flight.watching && rank && upgraded && screen === 'playing' && !p.lockTotal)
-    prompt = '火力升级  /  Lv.' + rank + ' ' + weapons[rank]
+    prompt = t('upgraded', rank, weapon(rank))
   if (!flight.watching && level === 'm1b' && screen === 'playing') {
-    if (overlay.danger) prompt = '先躲弹'
+    if (overlay.danger) prompt = t('danger')
     else if (core) prompt = flagshipPrompt(s, core, touch, flight.sim.tuning) || prompt
-    else if (overlay.clearNow) prompt = (touch ? '抬指' : '空格') + '齐射 · 拆核清弹'
+    else if (overlay.clearNow) prompt = t(touch ? 'breakTouch' : 'breakKey')
     else if (vfx.guide && overlay.hintBox?.gain) {
       prompt =
         p.lockTotal === 1 && s.entities.some((e) => e.kind === 'turret' && e.locks)
-          ? '两座炮台 · 各锁两格合击'
-          : '移开保锁 · 再锁 ' + (p.lockCap - p.lockTotal) + ' 格可合击'
-    } else if (seconds >= 157 && seconds < 159 && !p.lockTotal) prompt = '左舷核心 8 格 · 可分次击破'
+          ? t('turretCombo')
+          : t('holdCombo', p.lockCap - p.lockTotal)
+    } else if (seconds >= 157 && seconds < 159 && !p.lockTotal) prompt = t('coreParts')
   }
   label('prompt', prompt)
   label('time', ((s.levelLength - s.tick) / TICK_HZ).toFixed(1) + 's')
@@ -237,35 +235,30 @@ function show(next: typeof screen, newRecord = false) {
   element('intro').hidden = next !== 'title'
   element('panel').hidden = next !== 'paused' && next !== 'result'
   element('hud').hidden = element('strip').hidden = next === 'title'
-  element('tools').hidden = next !== 'title'
+  element('tools').hidden = button('lang').hidden = next !== 'title'
   button('pause').disabled = next !== 'playing'
   element('error').hidden = true
   const demo = flight.sim.init.levelId === 'stub-gunship-01'
   deck.hidden = touch || flight.watching || demo || next === 'result'
   if (next === 'title') {
-    label('target-state', '瞄准叠锁，锁数越多倍率越高')
+    label('target-state', t('aimTip'))
     deck.dataset.state = 'idle'
     deck.removeAttribute('data-precise')
   }
   const long = defaultInit.levelId === 'm1' || defaultInit.levelId === 'm1b'
-  const title = long
-    ? defaultInit.levelId === 'm1b'
-      ? '断环突围 B · 180 s'
-      : '断环突围 A · 180 s'
-    : defaultInit.levelId === 'm0'
-      ? '断环突袭 · 60 s'
-      : '首舰演练 · 24.5 s'
-  label('level', flight.watching ? '飞行回放' : demo ? '齐射演示' : long ? '三阶段  /  四级火力' : title)
+  const mission = defaultInit.levelId
+  const title = t(`mission.${mission === 'm1b' || mission === 'm1' || mission === 'm0' ? mission : 'drill'}`)
+  label('level', flight.watching ? t('flightReplay') : demo ? t('demo') : long ? t('longSummary') : title)
   label('mission-name', title)
-  label('mission', long ? '切换 60s' : '切换 180s')
-  label('start', long ? '开始突围' : '开始突袭')
+  label('mission', t(long ? 'to60' : 'to180'))
+  label('start', t(long ? 'startLong' : 'startShort'))
   label('best', formatScore(best))
   if (next === 'paused' || next === 'result') {
     showPanel(
       flight,
       next,
       newRecord,
-      hint,
+      hint(),
       measure ? meter.report() : null,
       vfx.enabled ? vfx.quality.tier : undefined,
     )
@@ -350,7 +343,7 @@ function frame(now: number) {
     if (!document.hidden) baseline.sample(now)
     if (baseline.result) {
       sampling = false
-      label('baseline', '空场 ' + baseline.result.fps + ' FPS · P95 ' + baseline.result.p95Ms + ' ms')
+      label('baseline', t('baselineDone', baseline.result.fps, baseline.result.p95Ms))
       startAfterSample?.()
     }
   } else if (screen === 'playing' || screen === 'title' || dirty) {
@@ -406,7 +399,7 @@ function frame(now: number) {
 }
 
 function changeDepth() {
-  label('depth', layered ? '纵深开' : '纵深关')
+  label('depth', t(layered ? 'depthOn' : 'depthOff'))
   button('depth').setAttribute('aria-pressed', String(layered))
   dirty = true
 }
@@ -427,7 +420,7 @@ function playData(data: unknown, startSeconds = 0) {
     replayStart = startSeconds
     flight.seek(checked.replay, Math.min(checked.replay.ticks - 1, Math.round(startSeconds * TICK_HZ)))
   }
-  if (checked.warnings.length) error('回放版本与当前版本不同')
+  if (checked.warnings.length) error(t('replayVersion'))
 }
 function download() {
   // Optional local measurements describe this playback device, never the recorded pilot.
@@ -525,6 +518,20 @@ on('home', () => {
   show('title')
   prefetchMusic()
 })
+on('lang', () => {
+  setLang(SWITCH[currentLang()].to)
+  try {
+    localStorage.setItem('sf2.lang', currentLang())
+  } catch {
+    /* Storage is optional. */
+  }
+  const url = new URL(location.href)
+  if (url.searchParams.has('lang')) {
+    url.searchParams.set('lang', currentLang())
+    history.replaceState(null, '', url)
+  }
+  showHangar()
+})
 on('depth', () => {
   layered = !layered
   changeDepth()
@@ -539,11 +546,7 @@ on('music', () => {
   if (music.enabled && sound.enabled && screen === 'playing' && sound.status !== 'ready') sound.unlock()
   updateSound()
   soundTip(
-    !music.enabled
-      ? '背景音乐已关闭'
-      : !sound.enabled
-        ? '音乐已开启，当前为总静音'
-        : '战斗音乐 · 巴赫 BWV 847',
+    t(!music.enabled ? 'musicOff' : !sound.enabled ? 'musicMuted' : 'musicTitle'),
   )
   try {
     localStorage.setItem('sf2.music', music.enabled ? 'on' : 'off')
@@ -567,7 +570,7 @@ file.onchange = async () => {
     if (selected.size > 1_000_000) throw Error()
     playData(JSON.parse(await selected.text()))
   } catch {
-    error('无法校验回放，请选择完整的 SF2 JSON 文件')
+    error(t('badReplay'))
   }
 }
 // Three.js restores its GPU objects. Keep the clock stopped until the player resumes.
@@ -624,9 +627,19 @@ window.addEventListener('keydown', (e) => {
   }
 })
 
-label('hint', hint)
-changeDepth()
-show('title')
+// Static copy first. The labels that depend on state then replace their defaults.
+function showHangar() {
+  translatePage()
+  const other = SWITCH[currentLang()]
+  label('lang', other.text)
+  button('lang').lang = other.tag
+  button('lang').setAttribute('aria-label', other.label)
+  label('hint', hint())
+  changeDepth()
+  if (baseline?.result) label('baseline', t('baselineDone', baseline.result.fps, baseline.result.p95Ms))
+  show('title')
+}
+showHangar()
 if (baseline) {
   void range.ready.then(() => {
     if (screen !== 'title') return
@@ -649,14 +662,14 @@ if (sample && /^[a-z0-9_-]+$/i.test(sample)) {
         try {
           playData(data, Number(params.get('at')))
         } catch {
-          error('无法校验示例回放')
+          error(t('badSample'))
         }
       }
       if (sampling) startAfterSample = start
       else start()
     })
     .catch(() => {
-      if (screen === 'title') error('未找到可用的示例回放')
+      if (screen === 'title') error(t('noSample'))
     })
 }
 if (import.meta.env.DEV) {
