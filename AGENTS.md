@@ -12,11 +12,11 @@
 |---|---|---|---|
 | [`Tavern/`](./Tavern/) | 武林小馆 Wulin Tavern | Phaser 3 + TS + Node API | [CLAUDE.md](./Tavern/CLAUDE.md) |
 | [`soulmate/`](./soulmate/) | Soulmate | 原生 HTML/JS + Node + SQLite | [CLAUDE.md](./soulmate/CLAUDE.md) ⚠️ 另有 [AGENTS.md](./soulmate/AGENTS.md) |
-| [`starfighter/`](./starfighter/) | Star Fighter | 单文件 HTML5 Canvas | [CLAUDE.md](./starfighter/CLAUDE.md) |
+| [`starfighter/`](./starfighter/) | Star Fighter 初代（首页入口已由 2 代接替，旧地址保留） | 单文件 HTML5 Canvas | [CLAUDE.md](./starfighter/CLAUDE.md) |
 | [`journey/`](./journey/) | 西游记飞行棋 Journey Ludo | Godot 4.x | [CLAUDE.md](./journey/CLAUDE.md) |
 | [`garden/`](./garden/) | Garden Match 三消 🚧 开发中 | Phaser 3 + TS + Vite | [CLAUDE.md](./garden/CLAUDE.md) |
 | [`stack/`](./stack/) | StackPop 萌宠叠叠消 | Phaser 3 + TS + Vite | [CLAUDE.md](./stack/CLAUDE.md) |
-| [`starfighter2/`](./starfighter2/) | Star Fighter 2 断环突袭 🚧 开发中 | Three.js + TS + Vite | 暂无，先读 [README.md](./starfighter2/README.md) |
+| [`starfighter2/`](./starfighter2/) | Star Fighter 2（首页名“星际突击队 2”） | Three.js + TS + Vite | 暂无，先读 [README.md](./starfighter2/README.md) |
 | [`apec26/`](./apec26/) | APEC26 深圳城市旅行指南 | 静态 H5 + 微信小程序 | 先读 [README.md](./apec26/README.md) |
 | [`eve/`](./eve/) | Eve | 见 `eve/docs/` | 暂无，先读 `eve/docs/` |
 | [`h3/`](./h3/) | MiniMax-H3 作品展示页 | 静态 HTML + Python 构建 | 暂无，先读 [README.md](./h3/README.md) |
@@ -42,7 +42,7 @@
 
 ```
 /www/wwwroot/g.ismayday.mobi/     ← 站点根（Codex Games 首页 index.html）
-├── starfighter/     ├── soulmate/
+├── starfighter/     ├── starfighter2/    ├── soulmate/
 ├── tavern/          ├── journey/
 ├── garden/          ← Garden Match，开发中，首次发布时创建
 ├── images/promo/    ← 首页自用素材（如 journey-ludo-cover.jpg）

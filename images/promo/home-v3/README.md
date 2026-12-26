@@ -1,5 +1,8 @@
 # Homepage v3 artwork
 
+Since 2026-12-25 the page uses the studio banner from `../home-v4/`. The v3 banner
+master is its source; the creation flow illustrations here remain in use.
+
 ## Integration
 
 - Reuses the accepted six-game Codex Games collage as an uncropped opening banner.

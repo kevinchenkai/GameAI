@@ -2,7 +2,7 @@
 
 GameAI is an AI-native game creation project built around Codex. It explores how coding agents can support end-to-end browser game development, from concept and worldbuilding to gameplay design, art direction, implementation, and iteration.
 
-The repository currently contains six original browser game projects presented through the Codex Games hub: **Wulin Tavern**, **Soulmate**, **Star Fighter**, **Journey Ludo**, **Garden Match**, and **StackPop**. Each game represents a different mood and design direction, while sharing the same broader goal: turning small creative ideas into playable AI-assisted game experiences.
+The repository currently contains six original browser game projects presented through the Codex Games hub: **Wulin Tavern**, **Soulmate**, **Star Fighter 2**, **Journey Ludo**, **Garden Match**, and **StackPop**. Each game represents a different mood and design direction, while sharing the same broader goal: turning small creative ideas into playable AI-assisted game experiences.
 
 The two most recent projects, Garden Match and StackPop, were built through a **multi-agent workflow**: one agent implements while a second independently reviews and accepts against quantified gates, with the human making product decisions and verifying on real devices.
 
@@ -30,15 +30,18 @@ Players enter a private room, talk with a companion, tap photos, ask for a hug, 
 - Focus: Companion interaction, mobile experience, emotional rhythm
 - Source: [`soulmate/`](./soulmate/)
 
-### Star Fighter
+### Star Fighter 2
 
-**Star Fighter** is a neon arcade shooter about movement, pressure, power-ups, and boss fights.
+**Star Fighter 2** is a portrait 3D space shooter about lock-on salvos and a three-minute breakout from a shattered orbital ring.
 
-Players pilot a fighter through deep space, dodge incoming fire, collect upgrades, survive escalating enemy waves, and use Omega Blast when the battlefield becomes overwhelming. The project emphasizes immediate action, readable combat, and replayable arcade flow.
+Players steer the Swift with one finger while the main guns fire automatically. Sweep the reticle over targets to lock on, then let go to release a salvo; cracking a gunship core also clears the bullets that ship has in flight. Kills upgrade the guns, a flagship arrives near the end, and surviving 180 seconds completes the run. A 60-second mode, keyboard and mouse controls, and Chinese and English interfaces are included.
 
-- Live: [Star Fighter](https://g.ismayday.mobi/starfighter)
-- Focus: Arcade action, boss pressure, power-up progression
-- Source: [`starfighter/`](./starfighter/)
+- Live: [Star Fighter 2](https://g.ismayday.mobi/starfighter2/)
+- Focus: Lock-on combat, readable bullets, deterministic simulation and replays
+- Stack: Three.js + TypeScript + Vite (requires WebGL 2)
+- Source: [`starfighter2/`](./starfighter2/) - [README](./starfighter2/README.md)
+
+The original [Star Fighter](https://g.ismayday.mobi/starfighter/) is no longer featured on the hub but stays playable; its source is in [`starfighter/`](./starfighter/).
 
 ### Journey Ludo
 
@@ -81,7 +84,8 @@ Twenty levels are all verified solvable by an exhaustive solver, and the shuffle
 |---|---|
 | [`Tavern/`](./Tavern/) | Wulin Tavern (HTML5) |
 | [`soulmate/`](./soulmate/) | Soulmate (HTML5) |
-| [`starfighter/`](./starfighter/) | Star Fighter (HTML5) |
+| [`starfighter2/`](./starfighter2/) | Star Fighter 2 (Three.js + TS) |
+| [`starfighter/`](./starfighter/) | Star Fighter, original version (HTML5) |
 | [`journey/`](./journey/) | Journey Ludo (Godot 4) |
 | [`garden/`](./garden/) | Garden Match (Phaser 3 + TS) |
 | [`stack/`](./stack/) | StackPop (Phaser 3 + TS) |

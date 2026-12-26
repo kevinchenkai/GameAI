@@ -3,7 +3,8 @@
 Created on 2026-10-02 for the Codex Games hub with the built-in image generation
 tool. These are promotional illustrations, not gameplay screenshots. Game art
 in the individual projects remains unchanged. This directory holds the current
-six game covers and social preview, not a retired set of homepage artwork.
+game covers, not a retired set of homepage artwork. Since 2026-12-25 the Star
+Fighter cover and `studio-share.jpg` are superseded by `../home-v4/`.
 
 ## Files
 

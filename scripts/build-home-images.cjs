@@ -5,16 +5,19 @@ const sharp = require("sharp");
 
 // Rebuild web-sized variants from the versioned JPEG masters, not game assets.
 const assetDir = path.resolve(__dirname, "../images/promo/home-v2");
-const games = ["star-fighter", "soulmate", "wulin-tavern", "journey-ludo", "garden-match", "stackpop"];
+const games = ["soulmate", "wulin-tavern", "journey-ludo", "garden-match", "stackpop"];
+// Star Fighter 2 cover, studio banner and social preview.
+const currentDir = path.resolve(__dirname, "../images/promo/home-v4");
 const studioDir = path.resolve(__dirname, "../images/promo/home-v3");
 const brandDir = path.resolve(__dirname, "../images/brand");
 
 async function build() {
   await fs.mkdir(assetDir, { recursive: true });
-  for (const game of games) {
+  const covers = [...games.map(game => [assetDir, game]), [currentDir, "star-fighter-2"]];
+  for (const [dir, game] of covers) {
     for (const width of [480, 960]) {
-      const destination = path.join(assetDir, `${game}-${width}.webp`);
-      await sharp(path.join(assetDir, `${game}.jpg`))
+      const destination = path.join(dir, `${game}-${width}.webp`);
+      await sharp(path.join(dir, `${game}.jpg`))
         .resize(width, Math.round(width * 2 / 3), { fit: "cover" })
         .webp({ quality: 82, effort: 6 })
         .toFile(destination);
@@ -22,20 +25,24 @@ async function build() {
     }
   }
   const studioAssets = [
-    { name: "studio-hero", widths: [600, 1200, 1600] },
-    { name: "creation-flow-en", widths: [800, 1600] },
-    { name: "creation-flow-cn", widths: [800, 1600] }
+    { dir: currentDir, name: "studio-hero", widths: [600, 1200, 1600] },
+    { dir: studioDir, name: "creation-flow-en", widths: [800, 1600] },
+    { dir: studioDir, name: "creation-flow-cn", widths: [800, 1600] }
   ];
-  for (const { name, widths } of studioAssets) {
+  for (const { dir, name, widths } of studioAssets) {
     for (const width of widths) {
-      const destination = path.join(studioDir, `${name}-${width}.webp`);
-      await sharp(path.join(studioDir, `${name}.jpg`))
+      const destination = path.join(dir, `${name}-${width}.webp`);
+      await sharp(path.join(dir, `${name}.jpg`))
         .resize({ width })
         .webp({ quality: 85, effort: 6 })
         .toFile(destination);
       console.log(path.relative(process.cwd(), destination));
     }
   }
+  await sharp(path.join(currentDir, "studio-hero.jpg"))
+    .resize(1200, 630)
+    .jpeg({ quality: 90 })
+    .toFile(path.join(currentDir, "studio-share.jpg"));
   const logoName = "codex-games-v2";
   const logo = path.join(brandDir, `${logoName}.png`);
   await sharp(logo).resize(96, 96).webp({ lossless: true }).toFile(path.join(brandDir, `${logoName}-96.webp`));
