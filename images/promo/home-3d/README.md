@@ -26,8 +26,8 @@ replacing art.
 
 ## Islands (2026-12-25)
 
-`islands/archipelago-vN.bin` holds all geometry (meshopt-compressed) and
-`islands/<world>-vN-{2048,1024}.webp` the baked light and colour; 1024 is for the
+`islands/archipelago-vN.bin` holds all geometry (meshopt-compressed, then gzipped) and
+`islands/<world>-vN-{1600,1024}.webp` the baked light and colour; 1024 is for the
 low tier. They are generated from `scripts/home-3d/` with Blender; see its README.
 `stack-tiles-v1-512.webp` is now an input of that bake and is no longer loaded by
 the page.

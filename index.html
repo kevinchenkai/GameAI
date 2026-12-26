@@ -147,7 +147,7 @@
     .is-3d .stage-canvas { opacity: 1; }
     .is-3d .stage .studio-art img { opacity: 0; }
     .world-bar { display: none; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
-    .is-3d .world-bar { display: flex; }
+    .can-3d .world-bar { display: flex; }
     .world-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .world-tab {
       display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 7px 13px;
@@ -604,15 +604,15 @@
       loading = true;
       toggle.setAttribute("aria-pressed", "true");
       try {
-        const { createStage } = await import("./home-3d/stage.js?v=3");
+        const { createStage } = await import("./home-3d/stage.js?v=4");
         const tier = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760 ? "low" : "high";
         const created = await createStage({
           host,
           tier,
           assets: {
             sky: tier === "low" ? "images/promo/home-3d/sky-backdrop-v1-1024.webp" : "images/promo/home-3d/sky-backdrop-v1-1600.webp",
-            geometry: "images/promo/home-3d/islands/archipelago-v1.bin",
-            atlas: name => `images/promo/home-3d/islands/${name}-v1-${tier === "low" ? 1024 : 2048}.webp`
+            geometry: "images/promo/home-3d/islands/archipelago-v2.bin",
+            atlas: name => `images/promo/home-3d/islands/${name}-v2-${tier === "low" ? 1024 : 1600}.webp`
           },
           onPick(index) {
             if (index === current) window.location.href = tabs[index].dataset.href;

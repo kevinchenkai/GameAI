@@ -20,7 +20,7 @@ unlit (no lights, no shadow maps) in `home-3d/stage.js`.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P build.py -- soul --preview /tmp/soul.png --spp 40
 # Final bake of everything, then pack with a NEW version suffix
 ./bake_all.sh /tmp/islands 2048 192
-node pack.mjs /tmp/islands ../../images/promo/home-3d/islands v2
+node pack.mjs /tmp/islands ../../images/promo/home-3d/islands v3
 ```
 
 - Images are cached for 30 days: never overwrite a published version. Bump the suffix and

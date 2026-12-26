@@ -55,11 +55,11 @@ const smooth = (current, target, rate, dt) => current + (target - current) * (1 
 const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const wrap = a => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
 
-// archipelago-*.bin: u32 header length, JSON header, meshopt-compressed buffers (see pack.mjs).
+// archipelago-*.bin, gzipped: u32 header length, JSON header, meshopt-compressed buffers (see pack.mjs).
 async function loadGeometry(url) {
-  const [response] = await Promise.all([fetch(url), MeshoptDecoder.ready]);
+  const [response] = await Promise.all([fetch(url, { priority: "low" }), MeshoptDecoder.ready]);
   if (!response.ok) throw new Error(`${response.status} ${url}`);
-  const buffer = await response.arrayBuffer();
+  const buffer = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   const headerLength = new DataView(buffer).getUint32(0, true);
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, headerLength)));
   const body = new Uint8Array(buffer, 4 + headerLength);
