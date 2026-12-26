@@ -1,0 +1,31 @@
+starfighter2/docs/design/acceptance-m1.md
+  s_45e8329e074419::t_5a2775feaf4e5f 1-121
+starfighter2/README.md
+  s_ca316eacaa078e::t_2fa7448ae3cf2a 9
+starfighter2/docs/M1_FINAL.md
+  s_ca316eacaa078e::t_addb901ac03945 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "82732b153f012f304e09b02da9904cc5dbb1e0fc",
+  "prompts": {},
+  "sessions": {
+    "s_45e8329e074419": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fa7885db-d59d-4529-8f67-88c63a5e8d7c",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    },
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
