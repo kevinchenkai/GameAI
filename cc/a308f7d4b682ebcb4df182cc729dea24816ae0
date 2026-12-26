@@ -1,0 +1,75 @@
+starfighter2/src/render/breakup.ts
+  s_bad1cc58a822f4::t_af05527376bf69 35,491
+starfighter2/docs/design/fullscreen.md
+  s_bad1cc58a822f4::t_a9b457c7cfc7a7 1-2,4-30,40-45
+  s_ca316eacaa078e::t_4df16b8d3155da 3,31-39
+starfighter2/src/render/projection.ts
+  s_bad1cc58a822f4::t_af05527376bf69 1,4,30,32-36,45-52,60-61,65-66
+starfighter2/tools/art/browser.ts
+  s_bad1cc58a822f4::t_b13781dd7ab6a1 236-241,331-336,351-352
+  s_bad1cc58a822f4::t_f71fc2e6d2b12b 367,626-627
+  s_ca316eacaa078e::t_9c079b9a7362db 6-7,173-197,200-202,253,258-261,620-622,628
+  s_ca316eacaa078e::t_4df16b8d3155da 198-199,256-257,262-274
+starfighter2/src/render/orbit.ts
+  s_bad1cc58a822f4::t_7db4f4b9b6269d 19
+  s_bad1cc58a822f4::t_af05527376bf69 69,72,75-77,245
+starfighter2/src/render/channel.ts
+  s_ca316eacaa078e::t_ab422e83d31087 195-197
+  s_ca316eacaa078e::t_13ff9ae3567592 132,144,172-176,180,187-191,193-194,202-203
+starfighter2/src/main.ts
+  s_ca316eacaa078e::t_4df16b8d3155da 17,604,606
+  s_bad1cc58a822f4::t_af05527376bf69 485
+starfighter2/src/render/units.ts
+  s_bad1cc58a822f4::t_af05527376bf69 160,168
+starfighter2/src/render/range.ts
+  s_ca316eacaa078e::t_6a117f7e731046 397-401,403-404,407-408,426,455
+  s_ca316eacaa078e::t_4df16b8d3155da 31,295
+  s_bad1cc58a822f4::t_af05527376bf69 292,296,302,414,438,469,503,522
+starfighter2/src/render/plasma.ts
+  s_bad1cc58a822f4::t_af05527376bf69 19,29
+starfighter2/tests/engine/bleed.test.ts
+  s_bad1cc58a822f4::t_b13781dd7ab6a1 1-109
+  s_ca316eacaa078e::t_31f9cc66297be2 110-138
+starfighter2/src/render/overlay.ts
+  s_bad1cc58a822f4::t_aa38550bf851e7 470-473,641-646
+  s_ca316eacaa078e::t_4df16b8d3155da 6,139
+  s_ca316eacaa078e::t_6a117f7e731046 1044-1045
+  s_bad1cc58a822f4::t_7db4f4b9b6269d 87-91,96-99,101-136,655,1078
+starfighter2/src/render/debris.ts
+  s_bad1cc58a822f4::t_af05527376bf69 63,77-78,81,116
+  s_bad1cc58a822f4::t_7db4f4b9b6269d 8,19
+starfighter2/README.md
+  s_ca316eacaa078e::t_4df16b8d3155da 14,77-78
+starfighter2/src/render/bleed.ts
+  s_bad1cc58a822f4::t_af05527376bf69 1-8,19-39,51-54,56-58,60-75,77-78,88,95-96,101-103
+  s_ca316eacaa078e::t_4df16b8d3155da 9-18
+  s_ca316eacaa078e::t_44d5dffa9fdd05 40-50,55,59,76,79-87,89-94,97-100
+starfighter2/src/input/controls.ts
+  s_bad1cc58a822f4::t_af05527376bf69 53-54,71
+starfighter2/src/style.css
+  s_bad1cc58a822f4::t_aa38550bf851e7 810-899
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "cca308f7d4b682ebcb4df182cc729dea24816ae0",
+  "prompts": {},
+  "sessions": {
+    "s_bad1cc58a822f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2767756-346f-4a1e-bbfe-8214b97852f5",
+        "model": "unknown"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    },
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
