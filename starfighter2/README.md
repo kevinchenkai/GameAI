@@ -2,14 +2,14 @@
 
 默认 180 秒竖屏太空射击，机库可切换到原版 60 秒。拖动战机，主炮自动攻击飞行层敌机。用机头前方的准星扫过下层目标，移开后仍能保锁，抬指齐射。击毁炮舰供能器时会清掉该舰的在途弹。空心弹在上浮，转为实心后才会造成伤害。
 
-**M1.2 断环突围 · B 版**。三段连续飞行，每分钟分别有 25、43、49 架飞行层敌机（含炮舰）。击毁空中或地面目标可更早升级雨燕，依次获得速射、双管齐发和外扩翼炮。无需额外按键，受击不掉级，重开回到一级。最后一艘旗舰在第 159 秒出现，左舷核心有 8 格血。回扫核心可补锁，两轮四锁可拆核，也能分多次打掉。坚持到 180 秒即成功。游戏使用原有战斗录音循环，A、B 和 M0 各自保存最高分。
+**M1 正式版 · 断环突围**（M1.2 工程收尾，B 版）。三段连续飞行，每分钟分别有 25、43、49 架飞行层敌机（含炮舰）。击毁空中或地面目标可更早升级雨燕，依次获得速射、双管齐发和外扩翼炮。无需额外按键，受击不掉级，重开回到一级。最后一艘旗舰在第 159 秒出现，左舷核心有 8 格血。回扫核心可补锁，两轮四锁可拆核，也能分多次打掉。坚持到 180 秒即成功。游戏使用原有战斗录音循环，A、B 和 M0 各自保存最高分。
 
 第二分钟起加入 3 种新敌机。蝠翼从中央射出三向弹，枪骑按箭头所示方向直冲，双砧发射两列平行弹，优先向外侧绕开。在机库点击左右箭头可查看战机，拖动可旋转。
 
-- [M1 工程收尾与真机验收](docs/M1_FINAL.md) · [最终并行复核任务](docs/design/m1-final-opus-brief.md)
+- [M1 正式版冻结记录与真机验收](docs/M1_FINAL.md) · [发布文件校验清单](docs/releases/M1.sha256) · [项目验收任务](docs/design/m1-acceptance-brief.md)
 - [M1.2 加载、画质恢复与手机复测](docs/design/m1-2.md) · [Opus 并行复核任务](docs/design/m1-2-opus-brief.md)
 - [炮舰拆核性能专项与真机对照](docs/design/gunship-perf.md) · [第六轮 Opus 复核任务](docs/design/m1-06-opus-brief.md)
-- [M1 第一轮手机试玩](docs/replay/M1_01.md) · [第二轮手机试玩与性能复核](docs/replay/M1_02.md) · [第三轮 iPhone 试玩](docs/replay/M1_03.md) · [第四轮小米自动画质](docs/replay/M1_04.md) · [第五、六轮 iPhone 拆核对照](docs/replay/M1_06.md) · [第七轮 iPhone 低电量模式](docs/replay/M1_07.md) · [第八轮 iPhone 恢复 60 FPS](docs/replay/M1_08.md) · [第九轮小米全歼](docs/replay/M1_09.md)
+- [M1 第一轮手机试玩](docs/replay/M1_01.md) · [第二轮手机试玩与性能复核](docs/replay/M1_02.md) · [第三轮 iPhone 试玩](docs/replay/M1_03.md) · [第四轮小米自动画质](docs/replay/M1_04.md) · [第五、六轮 iPhone 拆核对照](docs/replay/M1_06.md) · [第七轮 iPhone 低电量模式](docs/replay/M1_07.md) · [第八轮 iPhone 恢复 60 FPS](docs/replay/M1_08.md) · [第九轮小米全歼](docs/replay/M1_09.md) · [第十轮 iPhone 最终验收](docs/replay/M1_10.md)
 - [M1.1 旗舰与四锁收益](docs/design/m1-1.md) · [Opus 并行复核](docs/design/m1-1-opus-brief.md)
 - [M1 敌机图鉴](docs/tech/m1-wings.png) · [Blender 源文件](art/blender/wings-v1.blend) · [重新导出](docs/design/m1-180.md#三种新敌机)
 - [M1 关卡、升级和分工](docs/design/m1-180.md) · [独立复核说明](docs/design/m1-opus-brief.md)
