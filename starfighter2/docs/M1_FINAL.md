@@ -1,6 +1,6 @@
 # M1 断环突围 · 正式版冻结记录
 
-小米战斗性能已通过，[Claude 复核](design/review-m1-final.md)未发现代码阻塞。[第十轮 iPhone](replay/M1_10.md) 已通过最终构建的三项验收，M1 正式版已冻结，等待独立项目验收。默认 180 秒 B 版，保留 A 和 60 秒 M0。没有改变玩法、升级时机、音画资源、回放格式和模拟版本。
+小米战斗性能已通过，[Claude 复核](design/review-m1-final.md)未发现代码阻塞。[第十轮 iPhone](replay/M1_10.md) 已通过最终构建的三项验收，M1 正式版已冻结，[独立项目验收通过](design/acceptance-m1.md)。验收范围涵盖工程质量、约定玩法和两台已测手机的表现。新手难度仍需首玩数据。默认 180 秒 B 版，保留 A 和 60 秒 M0。没有改变玩法、升级时机、音画资源、回放格式和模拟版本。
 
 [玩法与资源](design/m1-180.md) · [模拟契约](CONTRACTS.md) · [第七轮低电量模式](replay/M1_07.md) · [第八轮正常模式](replay/M1_08.md) · [Opus 复核指令](design/m1-final-opus-brief.md)
 
