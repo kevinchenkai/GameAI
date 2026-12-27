@@ -28,11 +28,21 @@ npm run lint
 npm test
 npm run build
 cd dist
-resources=(assets/*.js assets/*.css assets/*.glb assets/bwv847-*.mp3 replays/{i1,i2,locker,pressure}.json)
+resources=(assets/*.js assets/*.css assets/*.glb assets/*.webp assets/bwv847-*.mp3 replays/{i1,i2,locker,pressure}.json)
 files=("${resources[@]}" index.html)
 for file in "${files[@]}"; do
   [[ -s "$file" && -f "$file" && ! -L "$file" ]] || fail "构建产物缺失或无效 $file"
 done
+# Reject unexpected output before any network activity, including on local checks.
+node --input-type=module - "${files[@]}" <<'NODE'
+import { readdirSync } from 'node:fs'
+const allowed = new Set(process.argv.slice(2))
+for (const entry of readdirSync('.', { recursive: true, withFileTypes: true })) {
+  if (entry.isDirectory()) continue
+  const file = (entry.parentPath + '/' + entry.name).replace(/^\.\//, '')
+  if (!allowed.has(file)) throw Error('构建产物未列入发布清单 ' + file)
+}
+NODE
 [[ "$check" == 0 ]] || { echo '本地检查通过'; exit 0; }
 
 ssh_args=(-o BatchMode=yes -o ConnectTimeout=12)

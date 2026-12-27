@@ -1,6 +1,6 @@
 # M1 第六轮与拆核性能复核
 
-复核人：Claude Opus 5.6，2026-12-24。对象是 [M1_06](../replay/M1_06.md) 和 [gunship-perf](gunship-perf.md)，数据来自第四、五、六轮真机导出的诊断摘要，得分与场上事件由回放重算。
+复核人：Claude Opus 5.6，2026-12-24。对象是 [M1_06](../replay/m1/M1_06.md) 和 [gunship-perf](gunship-perf.md)，数据来自第四、五、六轮真机导出的诊断摘要，得分与场上事件由回放重算。
 
 **拆核当帧的长帧已消除，这一条成立。窗口里另有一类长帧，第五轮已经存在，这次优化没有处理它。第三舰之后的掉帧从降档前开始，降档后仍在继续，现有数据无法确定原因。**
 
@@ -232,7 +232,7 @@ t4774、4790、4793、4872 的整帧最大值都不超过 6.6 ms，没有突变�
 ## 复现
 
 ```sh
-R=docs/replay/sf2-m1b-10800
+R=docs/replay/m1/sf2-m1b-10800
 npx tsx tools/sim/m106-review.ts frames $R-4.json $R-5.json $R-6.json
 npx tsx tools/sim/m106-review.ts tiers $R-5.json $R-6.json
 npx tsx tools/sim/m106-review.ts ships $R-5.json $R-6.json

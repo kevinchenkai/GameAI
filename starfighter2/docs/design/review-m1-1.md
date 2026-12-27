@@ -156,12 +156,12 @@ A：`m1`，模拟 0.4.1，指纹 `f226cf5d`。B：`m1b`，模拟 0.5.0，指纹 
 ## 复现
 
 ```sh
-K=docs/replay/sf2-m1-10800-1.json    # 仅在本地，测试不依赖它
+K=docs/replay/m1/sf2-m1-10800-1.json    # 仅在本地，测试不依赖它
 npx tsx tools/sim/m11-review.ts replay $K      # 第 1 节
 npx tsx tools/sim/m11-review.ts flagship       # 第 2 节
 npx tsx tools/sim/m11-review.ts hold $K        # 第 4 节逐次对照
 npx tsx tools/sim/m11-review.ts rules          # 第 4 节三种规则，约 20 秒
-npx tsx tools/sim/m11-review.ts upgrade docs/replay/sf2-m*.json --only now,soft    # 第 5 节，每组约 15 秒
+npx tsx tools/sim/m11-review.ts upgrade docs/replay/m1/sf2-m*.json --only now,soft    # 第 5 节，每组约 15 秒
 npx vitest run tests/sim/m11-review.test.ts    # 25 项
 ```
 
@@ -225,6 +225,6 @@ t8410 的 950 里，450 是合击本身，另外 500 是没有浪费那两把核
 `soft` 升级方案仍只在内存对照中，没有改动正式参数。
 
 ```sh
-npx tsx tools/sim/m11-review.ts hints docs/replay/sf2-m1-10800-1.json    # 提示逐 tick 核对，含撤离与击毁
+npx tsx tools/sim/m11-review.ts hints docs/replay/m1/sf2-m1-10800-1.json    # 提示逐 tick 核对，含撤离与击毁
 npx vitest run tests/sim/m11-review.test.ts                              # 30 项
 ```

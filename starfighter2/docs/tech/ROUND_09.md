@@ -4,7 +4,7 @@
 
 **KK 已选音效 B 版，Audio V2 和 VFX V3 已在本地启动。** 第九轮先解决两处遮挡，验证手机外放能否分清危险、致死锁和满锁。随后用首玩数据决定四锁教学和关卡节奏。现网仍为第八轮。
 
-[第八轮复盘](../replay/ROUND_08.md) · [Claude 独立评审](../design/review-round-08.md) · [音画提案与试听样片](AUDIO_VFX_PROPOSAL.md) · [M1 草案](../design/m1-gameplay-proposal.md)
+[第八轮复盘](../replay/m0/ROUND_08.md) · [Claude 独立评审](../design/review-round-08.md) · [音画提案与试听样片](AUDIO_VFX_PROPOSAL.md) · [M1 草案](../design/m1-gameplay-proposal.md)
 
 ## 为什么优先测保锁
 

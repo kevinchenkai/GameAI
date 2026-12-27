@@ -1,3 +1,5 @@
+export { STAGES, isStage } from './data/stages'
+export { H1, isH1, gatePositions } from './data/h1'
 // 模拟层对外入口。渲染、UI、工具只从这里导入。
 export { createSim } from './create'
 export { UPGRADES } from './systems/upgrade'

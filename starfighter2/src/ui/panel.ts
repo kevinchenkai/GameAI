@@ -20,15 +20,16 @@ export function showPanel(
   const s = flight.sim.snapshot
   const demo = flight.sim.init.levelId === 'stub-gunship-01'
   const rank = s.player.weaponLevel
+  const level = flight.sim.init.levelId
   label(
     'phase',
     rank
-      ? (flight.watching ? 'REPLAY' : t('operation')) + '  /  LV.' + rank
+      ? (flight.watching ? 'REPLAY' : level === 'ice' || level === 'corona' ? t(`stage.${level}`) : t('operation')) + '  /  LV.' + rank
       : flight.watching
         ? 'REPLAY'
         : demo
           ? 'DEMO'
-          : 'MISSION  /  01',
+          : level === 'm0' ? t('stage.m0') : 'MISSION  /  01',
   )
   label(
     'headline',

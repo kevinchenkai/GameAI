@@ -2,7 +2,7 @@
 
 **Claude Opus-5.5 · 2026-12-19 · 评审稿，待 KK 裁决**
 
-依据：[美术交接](../ART_HANDOFF.md)、[第三轮](../replay/ROUND_03.md)、[第二轮](../replay/ROUND_02.md)、[联合设计](../DESIGN_JOINT.md)、[接口约定](../CONTRACTS.md)、三份真人回放、公开 `pressure` 回放、纯主炮机器人回放，以及第三轮截图。本文的数字都来自用 `runReplay` 逐帧重放后的统计（复现方法见附录）。本轮没有改动代码、模拟层、接口或 Codex 的文档。
+依据：[美术交接](../ART_HANDOFF.md)、[第三轮](../replay/m0/ROUND_03.md)、[第二轮](../replay/m0/ROUND_02.md)、[联合设计](../DESIGN_JOINT.md)、[接口约定](../CONTRACTS.md)、三份真人回放、公开 `pressure` 回放、纯主炮机器人回放，以及第三轮截图。本文的数字都来自用 `runReplay` 逐帧重放后的统计（复现方法见附录）。本轮没有改动代码、模拟层、接口或 Codex 的文档。
 
 ---
 

@@ -1,3 +1,4 @@
+import { roleScore } from '../h1'
 import type { ManualFire, VolleyCause, VolleyHit } from '../../contract'
 import { CATALOG } from '../data/catalog'
 import { dist2 } from '../core/math'
@@ -53,6 +54,7 @@ export function resolveVolley(w: World, manual: ManualFire | null) {
   p.lockList.length = 0
   p.lockTotal = 0
   p.sinceNewLock = p.sinceFirstLock = p.fullTimer = -1
+  const broken: Entity[] = []
   for (const e of targets) {
     const dmg = e.locks
     e.locks = 0
@@ -62,7 +64,38 @@ export function resolveVolley(w: World, manual: ManualFire | null) {
     e.hitFlash = 6
     if (e.flagship && e.hp > 0) e.coreHit = { tick: w.tick, amount: dmg }
     w.emit({ t: 'damage', tick: w.tick, x: e.x, y: e.y, id: e.id, amount: dmg, by: 'lock', hp: Math.max(0, e.hp) })
-    if (e.hp <= 0) killByLock(w, e, n)
+    if (e.hp <= 0) {
+      if (e.h1?.role === 'socket') broken.push(e)
+      else killByLock(w, e, n)
+    }
+  }
+  // Settle the volley before despawning the parent. Both bonuses survive a simultaneous kill.
+  if (broken.length) finishSockets(w, broken, n)
+}
+
+function finishSockets(w: World, broken: Entity[], mult: number) {
+  const ship = w.find(broken[0].parent)
+  if (!ship?.h1) throw new Error('H1 socket without hull')
+  const other = w.entities.find(e => e.kind==='core' && e.parent===ship.id && !e.dead && e.hp>0)
+  const bonus = w.tuning.coreBonus
+  for (const core of broken.sort((a,b) => a.x-b.x)) {
+    w.score += bonus
+    w.coresBroken++
+    w.emit({ t:'coreBreak', tick:w.tick, x:core.x, y:core.y, core:core.id, ship:ship.id, bonus, shipDown:!other })
+    cancelBulletsOf(w,core.h1?.side ? core.id : ship.id)
+    w.despawn(core,'killed')
+  }
+  if (!other) {
+    const score = roleScore(ship.h1.role)*mult
+    w.kills++
+    w.score += score
+    w.emit({t:'kill',tick:w.tick,x:ship.x,y:ship.y,id:ship.id,kind:'gunship',by:'lock',score,mult})
+    w.despawn(ship,'killed')
+  } else if (w.level.h1?.id==='h1-sealed' && other.h1) {
+    const t=w.level.h1.offset+w.tick
+    const first=broken[0].h1?.side===-1 ? 9360 : 9432
+    const until=first+180*Math.ceil((t-first)/180)+18
+    if (until<10560) other.h1.sealedUntil=until
   }
 }
 
@@ -71,7 +104,13 @@ function killByLock(w: World, e: Entity, mult: number) {
     breakCore(w, e, mult)
     return
   }
-  const score = CATALOG.kinds[e.kind].score * mult
+  if (e.h1?.group && (w.level.id==='h1-anchors' || w.level.id==='ice')) {
+    const group = e.h1.group
+    for (const unit of w.entities)
+      if (unit.h1?.role==='shutter' && unit.h1.group===group) unit.h1.stopped=true
+    cancelBulletsOf(w,e.id,group)
+  }
+  const score = (e.h1 ? roleScore(e.h1.role) : CATALOG.kinds[e.kind].score) * mult
   w.score += score
   w.kills++
   w.emit({ t: 'kill', tick: w.tick, x: e.x, y: e.y, id: e.id, kind: e.kind, by: 'lock', score, mult })
@@ -97,10 +136,10 @@ export function breakCore(w: World, core: Entity, mult: number) {
   w.despawn(ship, 'killed') // 级联移除供能器
 }
 
-export function cancelBulletsOf(w: World, owner: number) {
+export function cancelBulletsOf(w: World, owner: number, group?: number) {
   const points: Array<{ x: number; y: number }> = []
   for (const b of w.entities) {
-    if (b.dead || b.owner !== owner || (b.kind !== 'bullet' && b.kind !== 'flak')) continue
+    if (b.dead || (group ? b.gateGroup !== group : b.owner !== owner) || (b.kind !== 'bullet' && b.kind !== 'flak')) continue
     points.push({ x: b.x, y: b.y })
     w.despawn(b, 'cancelled')
   }

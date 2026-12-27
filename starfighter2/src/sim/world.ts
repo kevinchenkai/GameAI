@@ -25,6 +25,9 @@ const BAND_CODE: Record<Band, number> = { far: 0, plane: 1, below: 2 }
 
 /** 模拟内部实体。对外以 EntityView 暴露（多出的字段渲染层不应读取）。 */
 export class Entity implements EntityView {
+  declare h1?: import('../contract').H1Unit
+  declare gateGroup?: number
+  declare echoPoint?: EntityView['echoPoint']
   rot = 0
   dash?: EntityView['dash']
   parent: EntityId = 0
@@ -128,8 +131,8 @@ export class World {
       lockCap: t.lockCap, lockTotal: 0, autoFireIn: -1,
       shotTimer: 0, barrel: 0, lockList: [], sinceNewLock: -1, sinceFirstLock: -1, fullTimer: -1, sinceRelease: -1,
     }
-    if (level.id === 'm1' || level.id === 'm1b') {
-      this.player.weaponLevel = 1
+    if (level.h1 || level.id === 'm1' || level.id === 'm1b') {
+      this.player.weaponLevel = level.h1?.rank ?? 1
       this.player.defeated = 0
       this.player.upgradedAt = 0
     }
@@ -249,6 +252,12 @@ export class World {
     for (const e of this.entities) {
       const c = Object.assign(Object.create(Entity.prototype) as Entity, e)
       c.behavior = { ...e.behavior }
+      if (e.echoPoint) c.echoPoint = { ...e.echoPoint }
+      if (e.h1) c.h1 = {
+        ...e.h1,
+        aim: e.h1.aim && { ...e.h1.aim },
+        lure: e.h1.lure && { ...e.h1.lure },
+      }
       map.set(e, c)
       w.entities.push(c)
     }
@@ -268,6 +277,7 @@ export class World {
     h.num(p.x).num(p.y).num(p.bank).int(p.hull).int(p.invuln).int(p.lockTotal)
       .int(p.shotTimer).int(p.barrel).int(p.sinceNewLock).int(p.fullTimer).int(p.sinceFirstLock)
     if (p.weaponLevel) h.int(p.weaponLevel).int(p.upgradedAt ?? 0)
+    if (this.level.h1) h.str(this.level.id).int(this.nextId)
     for (const e of p.lockList) h.int(e.id)
     h.str(this.prompt ?? '')
     h.int(this.score).int(this.shards).int(this.cancels).int(this.coresBroken).int(this.kills).int(this.cursor)
@@ -278,6 +288,16 @@ export class World {
         .int(e.hp).int(e.locks).int(e.lockTimer).int(e.age).num(e.trans).int(e.fireTimer)
         .bool(e.harmful).bool(e.targetable)
       // v0.2 新增的行为状态只对新种类参与哈希，旧关卡（gunship-01）的哈希保持不变。
+      if (this.level.h1) {
+        h.int(e.owner).int(e.parent).int(e.gateGroup ?? 0).bool(e.shootable)
+        const a = e.h1
+        if (a) {
+          h.str(a.role).int(a.born).num(a.origin).int(a.group).int(a.side).int(a.sealedUntil)
+            .int(a.warnAt).int(a.fireAt).bool(a.stopped).bool(!!a.aim)
+          if (a.aim) h.num(a.aim.x).num(a.aim.y)
+          if (a.lure) h.num(a.lure.x).num(a.lure.y).int(a.lure.approach)
+        }
+      }
       if (e.dash) h.num(e.dash.vx).num(e.dash.vy).int(e.dash.inTicks)
       if (e.behavior.type === 'turret') h.int(e.behavior.onField)
       else if (e.behavior.type === 'flak') h.int(e.transKind)

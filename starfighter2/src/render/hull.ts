@@ -29,6 +29,8 @@ export function hullFinish() {
   rect(24, 36, 49, 26, 195)
   rect(28, 43, 18, 5, 103)
   for (let i = 0; i < 4; i++) rect(31 + i * 11, 95, 6, 16, 119)
+  // Scored metal at the panel seams. Mipmaps filter out small marks at distance.
+  for (let i = 0; i < 42; i++) rect(4 + (i*37)%114, 2 + (i*17)%124, 1 + i%6, 1, i%3 ? 142 : 231)
   const map = new CanvasTexture(sheet)
   const flash = { value: new Vector4() }
   function coat(m: MeshStandardMaterial) {
@@ -51,6 +53,10 @@ export function hullFinish() {
       shader.fragmentShader =
         'varying vec2 reflection;\n' +
         shader.fragmentShader.replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          roughnessFactor = clamp(roughnessFactor + .19 - .36*texture2D(map, vMapUv).r, .22, .88);`,
+        ).replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
         // Cool skylight on the rim of the deck, local reflected light from a breakup.

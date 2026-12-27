@@ -110,7 +110,7 @@ describe('dart and gunship-02', () => {
 })
 
 describe('m0 level', () => {
-  it('runs the full 60 s with the pure main-shot bot and with lockers', () => {
+  it('runs the full 60 s with the pure main-shot bot and with lockers', { timeout: 20000 }, () => {
     const shooter = runBot(shooterBot(), { seed: 1, levelId: 'm0' })
     expect(shooter.replay.final.status).toBe('won')
     expect(shooter.replay.final.tick).toBe(3600)

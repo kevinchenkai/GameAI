@@ -1,6 +1,6 @@
 # M1 最终工程复核
 
-复核人：Claude Opus 5.6，2026-12-24。对象是 [M1_07](../replay/M1_07.md)、[M1_08](../replay/M1_08.md) 和当前主干。复核期间 Codex 落地了翼炮预热、30 FPS 识别和诊断字段，本文以 23:33 之后的代码为准。
+复核人：Claude Opus 5.6，2026-12-24。对象是 [M1_07](../replay/m1/M1_07.md)、[M1_08](../replay/m1/M1_08.md) 和当前主干。复核期间 Codex 落地了翼炮预热、30 FPS 识别和诊断字段，本文以 23:33 之后的代码为准。
 
 **没有发现代码层面的封板阻塞项。** 封板前还差两步：用最终构建在 iPhone 上确认一局，并确认 Codex 的构建和浏览器回归对应最终代码。第八轮之后的三项改动都没有上过手机。
 
@@ -133,7 +133,7 @@ M1_07 有一处小误差：t7200 窗口最大为 34 ms，不是 35 ms。
 ## 复现
 
 ```sh
-R=docs/replay/sf2-m1b-10800
+R=docs/replay/m1/sf2-m1b-10800
 npx tsx tools/sim/m1-final-review.ts compat
 npx tsx tools/sim/m1-final-review.ts cadence $R-7.json $R-8.json
 npx tsx tools/sim/m1-final-review.ts spikes $R-7.json $R-8.json

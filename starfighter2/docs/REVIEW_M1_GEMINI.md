@@ -4,7 +4,7 @@
 
 > 本文基于 M1 + M1.1 + M1.2 当前工作区状态（`m0` 模拟 `0.2.0`、`m1` 模拟 `0.4.1`、`m1b` 模拟 `0.5.0`、接口 `0.6.0`）整理，全程只读审核。已实跑 `npm run typecheck`、`npm run lint`、`npm test`，**32 个测试文件 / 348 项单测全部通过**。当前工作区所有 M1 改动仍处于未提交状态；本文遵守既有冻结边界，不改动任何源码、测试或契约。
 
-参考基线：[M1 联合方案](./design/m1-180.md) · [M1.1 八血旗舰](./design/m1-1.md) · [M1.2 加载与性能优化](./design/m1-2.md) · [Opus M1 复核](./design/review-m1-180.md) · [Opus M1.1 复核](./design/review-m1-1.md) · [Opus M1.2 复核](./design/review-m1-2.md) · [M1 首轮](./replay/M1_01.md) · [第二轮](./replay/M1_02.md) · [第三轮](./replay/M1_03.md)
+参考基线：[M1 联合方案](./design/m1-180.md) · [M1.1 八血旗舰](./design/m1-1.md) · [M1.2 加载与性能优化](./design/m1-2.md) · [Opus M1 复核](./design/review-m1-180.md) · [Opus M1.1 复核](./design/review-m1-1.md) · [Opus M1.2 复核](./design/review-m1-2.md) · [M1 首轮](replay/m1/M1_01.md) · [第二轮](replay/m1/M1_02.md) · [第三轮](replay/m1/M1_03.md)
 
 ---
 
@@ -19,7 +19,7 @@
 ## 二、M1 轮核心亮点与已验证闭环
 
 1. **三类新敌机克制且高性价比**：蝠翼（三向弹隙）、枪骑（42 tick 固定向量突进预警）、双砧（双列直弹迫使外绕）职责清晰，[m1-wings.png](./tech/m1-wings.png) 与既有冷钢/紫信号视觉体系高度统一，三机合并 GLB（`src/assets/wings-v1.glb`）仅 **96 KB / 1,512 三角面**。
-2. **真机 60 FPS 已获实锤**：小米浏览器（[M1_02.md](./replay/M1_02.md)：60.0 FPS / P95 16.7 ms）与 iPhone Safari（[M1_03.md](./replay/M1_03.md)：59.8 FPS / P95 17 ms）均跑通完整 180 秒关卡，排除了 M0 时期对 3D 算力瓶颈的担忧。
+2. **真机 60 FPS 已获实锤**：小米浏览器（[M1_02.md](replay/m1/M1_02.md)：60.0 FPS / P95 16.7 ms）与 iPhone Safari（[M1_03.md](replay/m1/M1_03.md)：59.8 FPS / P95 17 ms）均跑通完整 180 秒关卡，排除了 M0 时期对 3D 算力瓶颈的担忧。
 3. **M1.1 八血旗舰与版本隔离严密**：`m0`（`0.2.0`）、`m1`（`0.4.1`，`f226cf5d`）、`m1b`（`0.5.0`，`774acad3`）各自独立校验与保存最高分；八格常驻刻度、裂纹延续、17 KB 内嵌破甲音（`src/audio/crystal-fracture.wav`）和撤离提示兜底（[flagship.ts](../src/ui/flagship.ts)）打磨得很完整。
 4. **M1.2 精准闭环第三轮 iPhone 暴露的三大问题**：
    - **雨燕冷启与挂载**：[swift.ts](../src/render/swift.ts) 与 [range.ts](../src/render/range.ts#L164-L260) 补齐了高优先级预取、`renderer.compileAsync`、安全窗口（零锁且 180 px 内无威胁）挂载与全链路启动时间戳（`startup` / `playerAdoptedAt`）。

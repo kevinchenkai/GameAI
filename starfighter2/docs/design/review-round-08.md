@@ -2,7 +2,7 @@
 
 **Claude 编写，2026-12-19。** 本轮只做评审和设计。没有修改 M0 规则、模拟接口、渲染代码和线上版本，没有部署，也没有提交。我只在自己负责的 `tests/sim/readability.test.ts` 里补了一条第八轮口径的回归测试。
 
-资料：[第八轮复盘](../replay/ROUND_08.md) · [fireIn 联调](../tech/FIRE_IN.md) · [炮舰解体](../tech/GUNSHIP_DEBRIS.md) · [第七轮评审](review-round-07.md) · [M1 玩法提案](m1-gameplay-proposal.md)
+资料：[第八轮复盘](../replay/m0/ROUND_08.md) · [fireIn 联调](../tech/FIRE_IN.md) · [炮舰解体](../tech/GUNSHIP_DEBRIS.md) · [第七轮评审](review-round-07.md) · [M1 玩法提案](m1-gameplay-proposal.md)
 
 ```sh
 npm run sim:read -- tests/fixtures/replays/sf2-m0-3600.json tests/fixtures/replays/sf2-m0-3600-{2,3,4,5,6,7,8}.json      # 八轮真人汇总

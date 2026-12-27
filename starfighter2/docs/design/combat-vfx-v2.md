@@ -2,7 +2,7 @@
 
 **Claude 编写，2026-12-19。** 本轮只做评审和设计。游戏代码、模拟层、`m0` 关卡和接口 0.2.0 都没有改动，也没有部署或提交。
 
-资料：[第六轮复盘](../replay/ROUND_06.md) · [炮舰 V2 联调](../tech/GUNSHIP_V2.md) · [炮舰建模规范](gunship-v2.md) · [战斗可读性评审](art-readability.md) · [雨燕 V2](../tech/SWIFT_V2.md)
+资料：[第六轮复盘](../replay/m0/ROUND_06.md) · [炮舰 V2 联调](../tech/GUNSHIP_V2.md) · [炮舰建模规范](gunship-v2.md) · [战斗可读性评审](art-readability.md) · [雨燕 V2](../tech/SWIFT_V2.md)
 
 数据来源：六份真人回放、Codex 的四锁模拟回放 `round-06/simulated-hold.json`、`public/replays/pressure.json`，以及 `idle`、`shooter`、`locker-greedy` 三个机器人（种子 1）。统计用 `npm run sim:read` 和临时脚本得出，脚本未入库。本文中的数字都可以用下面的命令复现。
 

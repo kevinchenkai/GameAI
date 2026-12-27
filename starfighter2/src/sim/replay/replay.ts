@@ -1,7 +1,9 @@
 import {
-  CONTRACT_VERSION, HASH_INTERVAL, MAX_REPLAY_TICKS, type InputIntent, type Replay, type ReplayCheck,
+  CONTRACT_VERSION, H1_CONTRACT, H2_CONTRACT, HASH_INTERVAL, MAX_REPLAY_TICKS, type InputIntent, type Replay, type ReplayCheck,
   type ReplayMeta, type ReplayMismatch, type RunStats, type Sim, type SimInit,
 } from '../../contract'
+import { isStage } from '../data/stages'
+import { isH1 } from '../data/h1'
 import { normalizeInput } from '../input'
 import { LEVELS } from '../data/levels'
 import { DEFAULT_TUNING } from '../data/tuning'
@@ -50,8 +52,8 @@ export class ReplayRecorder {
     return {
       format: 'sf2-replay',
       version: 1,
-      contract: CONTRACT_VERSION,
-      sim: simulationVersion(this.init.levelId),
+      contract: isStage(this.init.levelId) ? H2_CONTRACT : isH1(this.init.levelId) ? H1_CONTRACT : CONTRACT_VERSION,
+      sim: simulationVersion(this.init.levelId, this.init.h2Revision ?? this.init.h1Revision),
       init: JSON.parse(JSON.stringify(this.init)) as SimInit,
       ticks: this.inputs.length,
       inputs: encodeInputs(this.inputs),
@@ -86,6 +88,18 @@ export function validateReplay(data: unknown): string[] {
   const init = r.init
   if (!isObj(init)) errors.push('缺少 init')
   else {
+    if (isStage(init.levelId)) {
+      if (r.contract !== H2_CONTRACT || (r.sim !== 'h2.1' && r.sim !== 'h2.2' && r.sim !== simulationVersion(init.levelId)) ||
+        init.h1Revision !== undefined ||
+        (init.h2Revision !== undefined && ((init.h2Revision !== 'h2.1' && init.h2Revision !== 'h2.2') || init.h2Revision !== r.sim)))
+        errors.push('H2 回放版本不匹配')
+    } else if (r.contract === H2_CONTRACT || r.sim === 'h2.1' || r.sim === 'h2.2' || r.sim === 'h2.3' || init.h2Revision !== undefined) errors.push('H2 关卡不匹配')
+    else if (isH1(init.levelId)) {
+      if (r.contract !== H1_CONTRACT || (r.sim !== 'h1.1' && r.sim !== simulationVersion(init.levelId)) ||
+        (init.h1Revision !== undefined && (init.h1Revision !== 'h1.1' || init.h1Revision !== r.sim))) {
+        errors.push('H1 回放版本不匹配')
+      }
+    }
     if (!Number.isFinite(init.seed)) errors.push('init.seed 不是有限数')
     if (init.levelId !== 'stub-gunship-01' && !(typeof init.levelId === 'string' && hasKey(LEVELS, init.levelId))) {
       errors.push(`未知关卡 ${String(init.levelId)}`)
@@ -141,6 +155,14 @@ function sameStats(a: RunStats | null, b: RunStats | null): boolean {
   })
 }
 
+// The first H1 files carried the revision only in the header. Keep their original timings on takeover.
+function replayInit(replay: Replay): SimInit {
+  if (isStage(replay.init.levelId) && (replay.sim === 'h2.1' || replay.sim === 'h2.2')) return { ...replay.init, h2Revision: replay.sim }
+  return isH1(replay.init.levelId) && replay.sim === 'h1.1'
+    ? { ...replay.init, h1Revision: 'h1.1' }
+    : replay.init
+}
+
 export interface RunReplayOptions {
   /** 只重放到该 tick（调试跳转）。默认重放全部输入。 */
   untilTick?: number
@@ -161,12 +183,13 @@ export function runReplay(replay: Replay, opts: RunReplayOptions = {}): RunRepla
   const structural = validateReplay(replay)
   if (structural.length) throw new ReplayFormatError(structural.join('；'))
   const warnings: string[] = []
-  if (!COMPATIBLE_CONTRACTS.includes(replay.contract)) warnings.push(`contract ${replay.contract} ≠ ${CONTRACT_VERSION}`)
-  const version = simulationVersion(replay.init.levelId)
+  if (!isStage(replay.init.levelId) && !isH1(replay.init.levelId) && !COMPATIBLE_CONTRACTS.includes(replay.contract)) warnings.push(`contract ${replay.contract} ≠ ${CONTRACT_VERSION}`)
+  const init = replayInit(replay)
+  const version = simulationVersion(init.levelId, init.h2Revision ?? init.h1Revision)
   if (replay.sim !== version && !(version === '0.2.0' && replay.sim === '0.1.0'))
     warnings.push(`sim ${replay.sim} ≠ ${version}`)
   const inputs = decodeInputs(replay.inputs, MAX_REPLAY_TICKS)
-  const sim = createSim(replay.init)
+  const sim = createSim(init)
   const until = Math.min(inputs.length, opts.untilTick ?? inputs.length)
   const mismatches: ReplayMismatch[] = []
   for (let i = 0; i < until; i++) {
@@ -198,8 +221,9 @@ export function jumpTo(replay: Replay, tick: number) {
   const structural = validateReplay(replay)
   if (structural.length) throw new ReplayFormatError(structural.join('；'))
   const inputs = decodeInputs(replay.inputs, MAX_REPLAY_TICKS)
-  const sim = createSim(replay.init)
-  const recorder = createRecorder(replay.init, replay.meta)
+  const init = replayInit(replay)
+  const sim = createSim(init)
+  const recorder = createRecorder(init, replay.meta)
   const n = Math.min(tick, inputs.length)
   for (let i = 0; i < n && sim.snapshot.status === 'playing'; i++) recorder.step(sim, inputs[i])
   return { sim, recorder }

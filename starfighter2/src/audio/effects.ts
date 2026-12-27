@@ -2,7 +2,7 @@ import fractureUrl from './crystal-fracture.wav?inline'
 import { layerSound, type ExtraCue } from './layers'
 import { BEAM_TICKS, burstDelay } from '../engine/vfx'
 import { canDestroy, isCandidate, chargeLevel, CHARGE_TICKS } from '../engine/feedback'
-import type { EntityView, SimEvent } from '../contract'
+import type { EntityView, LevelId, SimEvent } from '../contract'
 
 // One-shot sound design: duration, start/end frequency of a transient, noise mix,
 // peak level. Pre-render once per context so the cannon only allocates a source.
@@ -100,6 +100,11 @@ function mediaRoute(active: boolean) {
 }
 
 type Sound = Cue | ExtraCue | 'fracture'
+export type WarmCue = { cue: Cue | ExtraCue; samples: Float32Array; rate: number }
+export function synthesize(cue: WarmCue['cue'], rate: number, layered = true) {
+  const base = cue in presets ? renderCue(cue as Cue, rate) : undefined
+  return layered ? layerSound(cue, rate, base) : base!
+}
 const priority: Sound[] = [
   'cannon',
   'impact',
@@ -138,6 +143,7 @@ export class Effects {
   private lastSolid = -10
   private tickEvents: readonly SimEvent[] = []
   private wash?: AudioBufferSourceNode
+  private level?: LevelId
   private charging?: { id: number; source?: AudioBufferSourceNode }
   stop() {
     this.tickEvents = []
@@ -154,21 +160,23 @@ export class Effects {
     this.lastSolid = -10
     this.lastImpact = -3
   }
-  beginTick(events: readonly SimEvent[], entities: readonly EntityView[] = [], air = true, clearNow = false) {
+  beginTick(events: readonly SimEvent[], entities: readonly EntityView[] = [], air = true, clearNow = false, level?: LevelId) {
     this.clearNow = clearNow
     this.tickEvents = events
     // Lock events can precede the warning transition within the same tick.
     for (const e of events) if (e.t === 'flakSolid') this.lastSolid = e.tick
     if (!this.v2 || this.status !== 'ready') return
     const ctx = this.ctx!
-    if (!air && this.wash) {
+    if ((!air || this.level !== level) && this.wash) {
       this.wash.stop()
       this.wash = undefined
     }
+    this.level = level
     if (air && !this.wash) {
       const source = ctx.createBufferSource()
       source.loop = true
-      source.buffer = this.clip('engine')
+      source.buffer = this.clip(level === 'ice' ? 'riftAir' : level === 'corona' ? 'mirrorAir' :
+        level === 'm1b' || level === 'm1' ? 'dockAir' : 'engine')
       source.connect(this.master!)
       source.start()
       this.wash = source
@@ -185,6 +193,7 @@ export class Effects {
     private readonly changed: () => void = () => {},
     private readonly enhanced = false,
     private readonly v2 = false,
+    private readonly prepared?: ReadonlyMap<WarmCue['cue'], WarmCue>,
   ) {}
 
   get activeContext() {
@@ -206,20 +215,23 @@ export class Effects {
     this.changed()
   }
 
-  unlock(intent: 'resume' | 'preview' | 'launch' = 'resume') {
+  unlock(intent: 'resume' | 'preview' | 'launch' = 'resume', trace?: { mark(name: string): void }) {
     if (!this.enabled) return
     this.failed = false
     if (intent === 'preview') this.requestedMedia = true
     if (this.requestedMedia) mediaRoute(true)
     try {
       if (!this.ctx || this.ctx.state === 'closed') {
+        trace?.mark('contextRequest')
         const ctx = new AudioContext()
+        trace?.mark('contextCreated')
         const master = ctx.createGain()
         master.connect(ctx.destination)
         this.master = master
         this.ctx = ctx
         this.stop()
         this.clips.clear()
+        trace?.mark('graphConnected')
         if (ctx.decodeAudioData) {
           // One short embedded recording. Keep impact available while the context is starting.
           void fetch(fractureUrl)
@@ -230,16 +242,22 @@ export class Effects {
             })
             .catch(() => {})
         }
-        if (this.v2)
+        if (this.v2 && !this.prepared)
           for (const name of ['engine', 'shipBurst', 'charge', 'cancel', 'coreBreak'] as const)
             this.clip(name)
         ctx.onstatechange = () => this.changed()
+        trace?.mark('clipsRequested')
       }
       const ctx = this.ctx
       this.master!.gain.value = 0.83
-      if (ctx.state !== 'running') void ctx.resume().catch(() => this.changed())
+      trace?.mark('beforeResume')
+      if (ctx.state !== 'running') {
+        void ctx.resume().then(() => trace?.mark('resumeResolved')).catch(() => this.changed())
+      } else trace?.mark('alreadyRunning')
+      trace?.mark('resumeReturned')
       // Start inside the same gesture, even when resume() is still pending.
       if (intent !== 'resume') this.trigger(intent === 'preview' ? 'volley' : 'launch')
+      trace?.mark('cueScheduled')
     } catch {
       this.failed = true
       if (this.requestedMedia) mediaRoute(false)
@@ -250,7 +268,8 @@ export class Effects {
   play(event: SimEvent, entities: readonly EntityView[] = [], cap = 4, playerX?: number, withMusic = false) {
     if (this.status !== 'ready') return
     if (this.v2 && event.t === 'kill' && event.kind === 'gunship') {
-      this.trigger('shipBurst', 1, 1, burstDelay(event))
+      const pitch = this.level === 'ice' ? 1.16 : this.level === 'corona' ? .81 : 1
+      this.trigger('shipBurst', pitch, 1, burstDelay(event))
       return
     }
     if (
@@ -312,9 +331,11 @@ export class Effects {
     let clip = this.clips.get(cue)
     if (!clip) {
       if (cue === 'fracture') return this.clip('impact')
-      const base = cue in presets ? renderCue(cue as Cue, ctx.sampleRate) : undefined
-      const samples = this.v2 ? layerSound(cue, ctx.sampleRate, base) : base!
-      clip = ctx.createBuffer(1, samples.length, ctx.sampleRate)
+      // If a worker is unavailable or late, build just this cue on demand.
+      const warm = this.prepared?.get(cue)
+      const rate = warm?.rate ?? (cue.endsWith('Air') ? 16000 : ctx.sampleRate)
+      const samples = warm?.samples ?? synthesize(cue, rate, this.v2)
+      clip = ctx.createBuffer(1, samples.length, rate)
       clip.getChannelData(0).set(samples)
       this.clips.set(cue, clip)
     }

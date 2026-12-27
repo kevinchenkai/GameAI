@@ -23,6 +23,19 @@ export function loadGunships() {
   return new GLTFLoader().loadAsync(asset).then((gltf) => prepareGunships(gltf.scene))
 }
 
+// Insert the command deck before all removable plates, sharing the armour shader
+// and the same four draws as the external-core escort. Never mutate that escort.
+export function commandVariant(escort: Group, crown: Mesh) {
+  const model = escort.clone()
+  const armor = model.getObjectByName('Armor') as Mesh<BufferGeometry>
+  const base = armor.geometry
+  const extra = crown.geometry.index!.count
+  const merged = mergeGeometries([crown.geometry, base])
+  merged.userData.ends = base.userData.ends.map((count: number) => count + extra)
+  armor.geometry = merged
+  return model
+}
+
 export function prepareGunships(scene: Group) {
   scene.rotation.x = Math.PI / 2
   scene.updateMatrixWorld(true)

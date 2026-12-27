@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Star Fighter 2 · 冰彗裂谷</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{width:1240px;margin:auto;padding:36px 40px;background:#070d1e;color:#edf3ff;font:16px "PingFang SC",sans-serif}
+header,footer,aside,section{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:26px}
+h1{font:italic 900 31px/1 "Arial Black",sans-serif;letter-spacing:-1px;margin:0}
+em,b{color:#8de4db}
+header span{color:#b2c5ed;font-size:21px;letter-spacing:4px}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+article{position:relative;height:420px;border:1px solid #304063;background:linear-gradient(#a3caff08 1px,transparent 1px) center / 28px 28px,linear-gradient(90deg,#a3caff08 1px,transparent 1px) center / 28px 28px,radial-gradient(ellipse at 50% 42%,#243356,#0b142b 79%)}
+aside,footer,small{font:600 13px Menlo,monospace;letter-spacing:1.4px;color:#90a6ce}
+aside{padding:18px}
+canvas{display:block;width:100%;filter:drop-shadow(0 9px 6px #04071a94)}
+section{margin:4px 18px 0;font-size:23px;letter-spacing:3px;font-weight:600}
+small{color:#c5b1fa}
+p{margin:10px 18px;color:#bbcaeb;letter-spacing:1.6px;font-size:15px}
+footer{margin-top:22px}
+body.gray canvas{filter:grayscale(1)}
+</style>
+<header><h1>STAR FIGHTER <em>2</em></h1><span>冰彗裂谷　/　敌方图鉴</span></header>
+<main></main>
+<footer><b>02 &nbsp; ICEFALL RIFT</b><span>BLENDER &nbsp; / &nbsp; THREE.JS &nbsp; · &nbsp; H2.2</span></footer>
+<script type="module">
+import { Scene, OrthographicCamera, WebGLRenderer, DirectionalLight, AmbientLight } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { iceFleet } from '../../src/h1/ice-fleet'
+import asset from '../../src/assets/ice-v1.glb?url'
+if(new URLSearchParams(location.search).has('gray')) document.body.classList.add('gray')
+const fleet=iceFleet((await new GLTFLoader().loadAsync(asset)).scene)
+const renderer=new WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+renderer.setSize(552,530)
+const scene=new Scene()
+const key=new DirectionalLight(0xd3dcff,2.7)
+key.position.set(-3,6,5)
+scene.add(fleet.root,key,new AmbientLight(0xc0d4ff,1.55))
+const rows=[
+  ['skim','雪燕','掠过冰谷，留意侧翼',51],
+  ['crook','折刃','机头转向，纵移避开横切',53],
+  ['shutter','闸翼','三齿出弹，开甲后可击毁',68],
+  ['mooring','冰锚','双锁拆除，清掉关联弹排',49]
+]
+for(const [i,[role,label,tip,w]] of rows.entries()){
+  const camera=new OrthographicCamera(-w/2,w/2,w*.48,-w*.48,1,500)
+  camera.position.z=250
+  fleet.begin()
+  fleet.place({h1:{role,origin:0,warnAt:100,sealedUntil:60},trans:1,x:0,y:0,px:role==='skim'?-2:0,py:0},role==='mooring'?87:100,1)
+  fleet.finish()
+  fleet.root.rotation.set(-.22,0,role==='crook'?-.32:0)
+  fleet.root.position.y=role==='mooring' ? 8 : 0
+  renderer.render(scene,camera)
+  const tri=renderer.info.render.triangles
+  const panel=document.createElement('article')
+  panel.innerHTML='<aside><b>0'+(i+1)+'</b>'+tri+' TRI</aside><canvas width="552" height="530"></canvas><section>'+label+'<small>'+role.toUpperCase()+'</small></section><p>'+tip+'</p>'
+  panel.querySelector('canvas').getContext('2d').drawImage(renderer.domElement,0,0)
+  document.querySelector('main').append(panel)
+}
+</script>
+</html>

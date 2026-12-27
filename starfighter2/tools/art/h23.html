@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Star Fighter 2 · H2.3 敌方图鉴</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{width:1200px;margin:0 auto;padding:38px 40px 24px;color:#e4e9ff;background:#080e20;font:16px "PingFang SC",sans-serif}
+header,footer,article div{display:flex;align-items:center;justify-content:space-between}
+header{padding-bottom:22px}
+h1{margin:0;font:italic 900 31px/1 "Arial Black",sans-serif;letter-spacing:-1px}
+header span{font-weight:600;letter-spacing:4px}
+b,em{color:#94ded7}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+article{--shade:#272041;background:linear-gradient(#9eb3ff08 1px,transparent 1px) center / 28px 28px,linear-gradient(90deg,#9eb3ff08 1px,transparent 1px) center / 28px 28px,radial-gradient(ellipse at 50% 40%,var(--shade),#0b1125 80%);border:1px solid #333459;position:relative;overflow:hidden}
+article:first-child{--shade:#1d3353}
+article:nth-child(-n+2){grid-column:span 2}
+article div{padding:16px 17px 0}
+canvas{width:100%;display:block;filter:drop-shadow(0 8px 6px #050617ab)}
+h2{font-size:21px;margin:0 17px;letter-spacing:2px}
+small{margin-left:12px;color:#ccb3f4}
+p{margin:7px 17px 19px;font-size:15px;color:#b4c3e4;letter-spacing:1px}
+footer,small,article div{font:600 13px Menlo,monospace;color:#b4b8dc;letter-spacing:1.4px}
+footer{margin-top:22px}
+body.gray{filter:grayscale(1)}
+</style>
+<header><h1>STAR FIGHTER <em>2</em></h1><span>冰彗裂谷　／　日冕回声</span></header>
+<main></main>
+<footer><b>H2.3　 /　 FLEET GUIDE</b><span>BLENDER　 /　 THREE.JS</span></footer>
+<script type="module">
+import {Scene,OrthographicCamera,WebGLRenderer,DirectionalLight,AmbientLight} from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {stageFleet} from '../../src/h1/ice-fleet'
+import ice from '../../src/assets/ice-v2.glb?url'
+import corona from '../../src/assets/corona-v1.glb?url'
+if(new URLSearchParams(location.search).has('gray')) document.body.classList.add('gray')
+const renderer=new WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
+const scene=new Scene(), key=new DirectionalLight(0xd3dcff,2.7)
+key.position.set(-3,6,5)
+scene.add(key,new AmbientLight(0xc0d4ff,1.55))
+const rows=[
+  ['breaker','破冰犁','看亮起的炮槽换线，分两轮拆掉中央核心',452],
+  ['eclipse','冕蚀','左右分侧供能，先拆一侧就能停掉对应炮组',384],
+  ['glider','镜鳐','镜帆翻面后沿来路折返',57],
+  ['scribe','录针','首发后离开原位，留意补弹',50],
+  ['chord','合弦','双炮瞄向同一个旧位置',100],
+  ['relay','回声桩','拆除后，升起的弹仍有危险',59],
+]
+for(const [stage,url] of [['ice',ice],['corona',corona]]){
+  const fleet=stageFleet((await new GLTFLoader().loadAsync(url)).scene,stage)
+  scene.add(fleet.root)
+  for(const [i,[role,label,tip,w]] of rows.entries()){
+    if((i===0)!==(stage==='ice')) continue
+    const width=i<2?550:267,h=w*223/width
+    renderer.setSize(2*width,446,false)
+    const camera=new OrthographicCamera(-w/2,w/2,h/2,-h/2,1,500)
+    camera.position.z=250
+    const unit=(role,x,y,side=0)=>({id:1,parent:role==='socket'?1:0,band:role==='socket'?'below':'plane',h1:{role,origin:0,warnAt:100,fireAt:118,sealedUntil:0,side},trans:1,x,y,px:x,py:y})
+    const parts=[unit(role,0,0)]
+    if(!i)parts.push(unit('socket',0,52))
+    if(i===1)for(const d of [-1,1])parts.push(unit('socket',92*d,42,d))
+    fleet.begin()
+    for(const e of parts) fleet.place(e,role==='relay'?115:100,1,parts)
+    fleet.finish()
+    fleet.root.rotation.x=i<2?0:-.22
+    fleet.root.position.y=i===1?17:i===0?6:role==='relay'?-2:0
+    renderer.render(scene,camera)
+    const a=document.createElement('article')
+    a.innerHTML='<div><b>'+(i?'03':'02')+' / '+(i<2?'CAPITAL':i===5?'GROUND':'FLIGHT')+'</b>'+renderer.info.render.triangles+' TRI</div><canvas width="'+(2*width)+'" height="446"></canvas><h2>'+label+'<small>'+role.toUpperCase()+'</small></h2><p>'+tip+'</p>'
+    a.querySelector('canvas').getContext('2d').drawImage(renderer.domElement,0,0)
+    document.querySelector('main').append(a)
+  }
+  fleet.dispose()
+}
+renderer.dispose()
+</script>
+</html>

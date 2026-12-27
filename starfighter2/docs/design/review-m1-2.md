@@ -152,13 +152,13 @@ Claude Opus 5.6 · 2026-12-24 · 种子 1 · 接口 0.6.0
 ## 复现
 
 ```sh
-K="docs/replay/sf2-m1-10800-1.json docs/replay/sf2-m1b-10800-2.json docs/replay/sf2-m1b-10800-3.json"
+K="docs/replay/m1/sf2-m1-10800-1.json docs/replay/m1/sf2-m1b-10800-2.json docs/replay/m1/sf2-m1b-10800-3.json"
 npx tsx tools/sim/m12-review.ts verify $K
 npx tsx tools/sim/m12-review.ts cadence $K
 npx tsx tools/sim/m12-review.ts phase $K --pace soft    # 或 --pace now
 npx tsx tools/sim/m12-review.ts pilots                  # 约 1 分钟，可用 --pace 拆开并行
 npx tsx tools/sim/m12-review.ts near $K
-npx tsx tools/sim/m12-review.ts skip docs/replay/sf2-m1b-10800-3.json 6275 6285
+npx tsx tools/sim/m12-review.ts skip docs/replay/m1/sf2-m1b-10800-3.json 6275 6285
 npx vitest run tests/sim/m12-review.test.ts
 ```
 

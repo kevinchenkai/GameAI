@@ -6,11 +6,13 @@ import {
   type SimEvent,
   type SimInit,
 } from '../contract'
-import { createRecorder, createSim, jumpTo, runReplay } from '../sim'
+import { isStage, isH1, createRecorder, createSim, jumpTo, runReplay } from '../sim'
 
 // runReplay performs shared structural checks before expanding the input stream.
-export function verifyReplay(data: unknown) {
+export function verifyReplay(data: unknown, scope: 'classic' | 'campaign' = 'classic') {
   const replay = data as Replay
+  if (scope === 'classic' && isStage(replay?.init?.levelId)) throw Error('H2 → h2.html')
+  if (isH1(replay?.init?.levelId)) throw Error('H1 → h1.html')
   const result = runReplay(replay)
   if (!result.ok) throw Error(result.errors[0] ?? '回放哈希不一致')
   if (!result.inputs.length) throw Error('回放没有可播放的输入')
@@ -83,5 +85,6 @@ export class Flight {
     this.stats = new FlightStats()
     this.stats.observe(prefix)
     this.events.length = 0
+    return prefix
   }
 }

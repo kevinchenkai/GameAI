@@ -1,6 +1,6 @@
 # Star Fighter 2 · M1 正式版项目验收
 
-Claude Opus 5.6，请独立验收已冻结的 M1 正式版。上次工程复核之后新增了第九轮小米和第十轮 iPhone 的实测记录。请先读 [冻结记录](../M1_FINAL.md)、[前次复核](review-m1-final.md)、[小米复盘](../replay/M1_09.md) 和 [iPhone 复盘](../replay/M1_10.md)。
+Claude Opus 5.6，请独立验收已冻结的 M1 正式版。上次工程复核之后新增了第九轮小米和第十轮 iPhone 的实测记录。请先读 [冻结记录](../M1_FINAL.md)、[前次复核](review-m1-final.md)、[小米复盘](../replay/m1/M1_09.md) 和 [iPhone 复盘](../replay/m1/M1_10.md)。
 
 ## 验收范围
 

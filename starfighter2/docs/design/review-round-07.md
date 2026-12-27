@@ -2,7 +2,7 @@
 
 **Claude 编写，2026-12-19。** 本轮按 KK 的批准把接口升到 0.3.0，新增 `EntityView.fireIn`，并扩展了回放分析工具。AI、移动、开火节奏、碰撞、计分和关卡参数都没有改动，所有旧回放逐位一致。没有修改 Codex 的文件，也没有部署或提交。
 
-资料：[第七轮复盘](../replay/ROUND_07.md) · [特效 V2 联调](../tech/COMBAT_VFX_V2.md) · [第六轮评审与特效规范](combat-vfx-v2.md) · [接口 §7.1](../CONTRACTS.md)
+资料：[第七轮复盘](../replay/m0/ROUND_07.md) · [特效 V2 联调](../tech/COMBAT_VFX_V2.md) · [第六轮评审与特效规范](combat-vfx-v2.md) · [接口 §7.1](../CONTRACTS.md)
 
 ```sh
 npm run sim:read -- tests/fixtures/replays/sf2-m0-3600.json tests/fixtures/replays/sf2-m0-3600-{2,3,4,5,6,7}.json            # 七轮汇总

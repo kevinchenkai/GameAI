@@ -42,3 +42,22 @@ export function isCandidate(e: EntityView) {
 export const CHARGE_TICKS = 30
 export const chargeLevel = (n: number) =>
   n >= 1 && n <= CHARGE_TICKS ? (CHARGE_TICKS + 1 - n) / CHARGE_TICKS : 0
+
+// Centre of the 28 x 22 label. Reserve the same rectangle for captions and drawing.
+export function multiplier(x: number, y: number, r: number, ice: boolean) {
+  return {
+    x: x > FIELD_W - r - 44 ? x - r - 25 : x + r + 21,
+    y: Math.min(FIELD_H - 14, Math.max(14, y + (ice ? 32 : 0))),
+  }
+}
+
+export function beamOpacity(entities: readonly Readonly<EntityView>[], px: number, py: number, a: number) {
+  let d2 = 88 ** 2
+  for (const e of entities) {
+    if (!e.harmful || (e.kind !== 'bullet' && e.kind !== 'flak')) continue
+    const dx = e.px + a * (e.x - e.px) - px
+    const dy = e.py + a * (e.y - e.py) - py
+    d2 = Math.min(d2, dx * dx + dy * dy)
+  }
+  return .3 + .7 * Math.max(0, (d2 - 32 ** 2) / (88 ** 2 - 32 ** 2))
+}

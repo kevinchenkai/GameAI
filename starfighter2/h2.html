@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#060e1d" />
+    <link rel="icon" href="data:," />
+    <title>Star Fighter 2 · H2.5</title>
+    <!-- sf2-boot -->
+  </head>
+  <body>
+    <div id="boot-error" hidden><p role="alert" id="boot-message"></p><button></button></div>
+    <main data-stages data-scene="ice">
+      <div class="sky"></div>
+      <section><canvas id="space"></canvas><canvas id="marks"></canvas></section>
+      <div id="lobby">
+        <header>
+          <b class="brand"><i></i>STAR FIGHTER <b>II</b></b
+          ><button id="sound"></button><button id="lang"></button>
+        </header>
+        <div class="hero">
+          <small class="kicker">H2.5 &nbsp; / &nbsp; FLIGHT LAB</small>
+          <h1 id="title"></h1>
+        </div>
+        <nav></nav>
+        <div id="variants"><button id="a"></button><button id="b"></button><span id="solo"></span></div>
+        <button class="primary" id="launch"></button>
+        <footer><span id="guide"></span><button id="open"></button></footer>
+        <input type="file" id="file" accept=".json,application/json" hidden />
+        <output role="alert"></output>
+      </div>
+      <div id="hud" hidden>
+        <header>
+          <div><small id="clip"></small><strong id="hull"></strong></div>
+          <div class="nums"><small id="time"></small><strong id="score"></strong></div>
+          <button id="pause">Ⅱ</button>
+        </header>
+        <div id="progress"></div>
+        <footer><span id="weapon"></span><span id="tick"></span></footer>
+      </div>
+      <div id="panel" hidden>
+        <div class="line"><b id="result"></b><button id="fold"></button></div>
+        <div id="summary"></div>
+        <input type="range" id="seek" min="0" step="1" />
+        <div id="actions">
+          <button id="resume" class="primary"></button><button id="retry"></button>
+          <button id="watch"></button><button id="compare"></button> <button id="save"></button
+          ><button id="home"><span id="back"></span></button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/h1/main.ts"></script>
+  </body>
+</html>

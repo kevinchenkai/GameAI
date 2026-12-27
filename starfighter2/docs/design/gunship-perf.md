@@ -2,7 +2,7 @@
 
 ## 优化前的手机表现
 
-[第四轮小米](../replay/M1_04.md)在高档约 91 FPS，六次击毁当帧均出现 32.8–32.9 ms 的局部峰值。其中三次没有清弹，排查重点因此放到每次击毁都要执行的舰体解体。
+[第四轮小米](../replay/m1/M1_04.md)在高档约 91 FPS，六次击毁当帧均出现 32.8–32.9 ms 的局部峰值。其中三次没有清弹，排查重点因此放到每次击毁都要执行的舰体解体。
 
 第五轮 iPhone Safari 自动模式全程中档，平均 60 FPS，帧间隔 P95 为 18 ms。六次拆核中有五次的局部峰值落在击毁当帧。两台手机都运行优化前的版本。
 
@@ -35,12 +35,12 @@
 npm run art:ships
 npm run art:ships -- --shooter
 npm run art:ships -- --legacy
-npm run art:ships -- docs/replay/sf2-m1b-10800-4.json
+npm run art:ships -- docs/replay/m1/sf2-m1b-10800-4.json
 ```
 
 前三条用内置机器人，最后一条需要本地回放。命令先验证回放，再检查击毁当帧有残骸且无新程序链接。四组 Chrome 共 72 个击毁样本通过。逐帧指标保存在仓库外缓存的 `metrics.json`，不保存截图。同步读回仅用于测试页。
 
-优化版发布后，在同一台 iPhone 用 `?perf=1` 复测，尽量保持相同画质和浏览器环境。导出回放，按 `diagnostics.frames.transitions` 中 `kind=gunship` 的 `intervalMs` 检查击毁帧到下一帧的间隔，中断造成的空值单列。再核对 `gunshipBursts` 窗口峰值，留意延后的主爆和首次加载。旧版仅有窗口统计，避免把第五轮 t6248 的峰值归给 t6232。[第五、六轮 iPhone 实测](../replay/M1_06.md)已完成。
+优化版发布后，在同一台 iPhone 用 `?perf=1` 复测，尽量保持相同画质和浏览器环境。导出回放，按 `diagnostics.frames.transitions` 中 `kind=gunship` 的 `intervalMs` 检查击毁帧到下一帧的间隔，中断造成的空值单列。再核对 `gunshipBursts` 窗口峰值，留意延后的主爆和首次加载。旧版仅有窗口统计，避免把第五轮 t6248 的峰值归给 t6232。[第五、六轮 iPhone 实测](../replay/m1/M1_06.md)已完成。
 
 ## 第六轮后续 · 连锁爆炸和第 80 秒
 
@@ -49,7 +49,7 @@ npm run art:ships -- docs/replay/sf2-m1b-10800-4.json
 ### 同输入对照
 
 ```sh
-npm run art:ships -- --medium docs/replay/sf2-m1b-10800-6.json
+npm run art:ships -- --medium docs/replay/m1/sf2-m1b-10800-6.json
 ```
 
 桌面 Chrome 159，402 × 714 视口，渲染 DPR 2，固定中档。六次击毁分别采样 T−6 至 T+30，再连续覆盖 t4700–4900。每版跑三遍，重叠帧只计一次，每版 1158 个样本。下表为每帧 WebGL `bufferSubData` 的总更新字节中位数，涵盖整个 3D 场景。首次分配、纹理和浏览器内部拷贝未计入。

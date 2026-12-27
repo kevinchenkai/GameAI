@@ -19,6 +19,7 @@ import {
   Vector4,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { DockPhase } from './dock'
 import { FieldProjection } from './projection'
 
 // One periodic turbulence map, shared by the planet surface and the distant dust.
@@ -66,10 +67,10 @@ function clouds() {
 
 // Analytic sphere on the far sky, in logical pixels. Sample cloud layers along
 // its surface normal, so terrain foreshortens and disappears at the limb.
-export function createSky(scene: Scene, frame = new Vector4(0, 0, 480, 720)) {
+export function createSky(scene: Scene, frame = new Vector4(0, 0, 480, 720), light = new Vector4()) {
   const drift = new Vector2()
   const material = new ShaderMaterial({
-    uniforms: { field: { value: clouds() }, drift: { value: drift }, frame: { value: frame } },
+    uniforms: { light: { value: light }, field: { value: clouds() }, drift: { value: drift }, frame: { value: frame } },
     depthTest: true,
     depthWrite: false,
     vertexShader: `uniform vec4 frame;
@@ -77,6 +78,7 @@ export function createSky(scene: Scene, frame = new Vector4(0, 0, 480, 720)) {
     void main(){p=frame.xy+vec2(uv.x,1.-uv.y)*frame.zw;gl_Position=vec4(position.xy,1.,1.);}`,
     fragmentShader: `uniform sampler2D field;
     uniform vec2 drift;
+    uniform vec4 light;
     varying vec2 p;
     float noiseAt(vec2 uv){return texture2D(field,uv).r;}
     void main(){
@@ -89,7 +91,11 @@ export function createSky(scene: Scene, frame = new Vector4(0, 0, 480, 720)) {
       color+=vec3(.66,.82,1.)*stars;
       // A moving crescent on the right. The sunlit part of the limb stays outside
       // the middle third of the arena even at full lateral camera travel.
-      vec2 v=(p-vec2(562.,147.)-drift)/277.;
+      float dawn=light.y, openSky=light.z;
+      // As the dock falls away the camera clears the dark side of the planet.
+      float scale=277.+160.*dawn+76.*openSky;
+      vec2 centre=mix(vec2(562.,147.)+drift, vec2(774.+drift.x+76.*openSky,335.-145.*openSky),dawn);
+      vec2 v=(p-centre)/scale;
       float radius=length(v);
       float sun=clamp(dot(v,vec2(-.79,-.61)),0.,1.);
       float h=abs(radius-1.);
@@ -125,7 +131,15 @@ export function createSky(scene: Scene, frame = new Vector4(0, 0, 480, 720)) {
       } else {
         color+=air*(.18*exp(-h*9.)+.22*edge+.56*exp(-h*190.))*(.23+.77*sun);
       }
+      float limb=exp(-h*50.) + .28*exp(-h*12.);
+      float high=1.-smoothstep(15.,365.,p.y);
+      float terminator=exp(-abs(v.y+.41)*6.);
+      vec3 sunrise=mix(vec3(.07,.16,.27),vec3(.43,.35,.31),terminator);
+      color+=high*dawn*(.52+.78*openSky)*limb*sunrise;
+      color+=vec3(.02,.046,.065)*dawn*high*(.5+openSky);
       color*=1.-.23*length((p-vec2(240.,360.))/vec2(340.,510.));
+      color *= 1.0 - .33 * light.w;
+      color += vec3(.023,.008,.035)*dust*(light.x-dawn);
       gl_FragColor=vec4(color,1.);
     }`,
   })
@@ -242,11 +256,19 @@ export function createOrbit(
   projection: FieldProjection,
   coat: (material: MeshStandardMaterial) => void,
 ) {
-  const sky = createSky(scene, projection.frame)
+  const light = new Vector4()
+  const sky = createSky(scene, projection.frame, light)
   const arc = brokenRing(coat)
   const rings = [arc, arc.clone()]
+  const armor = (arc.children[0] as Mesh<BufferGeometry, MeshStandardMaterial>).material
   scene.add(...rings)
-  return (scroll: number, pan: number, layered: boolean, preview: boolean) => {
+  return (scroll: number, pan: number, layered: boolean, preview: boolean, phase: DockPhase) => {
+    const { breach, dawn, release } = phase
+    light.set(breach, dawn, release, preview && phase.story ? 1 : 0)
+    const dim = preview && phase.story ? .34 : 1 - .42*dawn
+    armor.color.setScalar(dim)
+    const lamps = arc.children[1] as Mesh<BufferGeometry, MeshBasicMaterial>
+    lamps.material.color.setScalar(dim)
     const motion = layered ? pan : 0
     sky.set(motion * 0.14, preview ? 95 : layered ? scroll * 0.058 : 100)
     for (let i = 0; i < 2; i++) {
@@ -254,9 +276,9 @@ export function createOrbit(
       const y = ((scroll * (layered ? 0.53 : 1) + i * 800 + 865) % 1600) - 610
       const unit = projection.unit
       const depth = layered ? 1690 : 1325
-      projection.place(r.position, 240 + motion * 0.29, preview ? (i ? 1080 : 266) : y, depth)
-      r.rotation.set(layered ? (i ? 0.13 : 0.26) : 0, layered ? (i ? -0.27 : 0.18) : 0, i ? -0.48 : 0.39)
-      r.scale.setScalar(unit * 1.45)
+      projection.place(r.position, 240 + motion * 0.29 + (i ? -1 : 1) * (release*625 + dawn*155), preview ? (i ? 1080 : 212) : y, depth)
+      r.rotation.set(layered ? (i ? 0.13 : 0.26) : 0, layered ? (i ? -0.27 : 0.18) : 0, (i ? -0.48 : 0.39) * (1 + .56*breach))
+      r.scale.setScalar(unit * (1.45 + .46*(breach-dawn)))
     }
   }
 }

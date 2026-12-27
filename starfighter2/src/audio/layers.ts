@@ -1,10 +1,14 @@
 // Filtered air, metal and impact noise. Baked once per context, including both secondary blasts.
-export type ExtraCue = 'shipBurst' | 'charge' | 'extend' | 'engine'
+export type Wind = 'dockAir' | 'riftAir' | 'mirrorAir'
+export type ExtraCue = Wind | 'shipBurst' | 'charge' | 'extend' | 'engine'
 const lengths = {
   shipBurst: 1.15,
   charge: 0.5,
   extend: 0.13,
   engine: 2,
+  dockAir: 4,
+  riftAir: 5,
+  mirrorAir: 6,
   cancel: 0.54,
   kill: 0.33,
   flakSolid: 0.081,
@@ -51,7 +55,41 @@ export function layerSound(name: string, sr: number, base?: Float32Array) {
       out[(offset + i) % out.length] += (a - b) * volume * env
     }
   }
+  // Single, seamless noise loop per scene. Integer motor rotations and the
+  // narrow resonator both meet the same quiet boundary. No extra audio nodes.
+  function resonance(hz: number, volume: number, cycles: number) {
+    const f = 2*Math.sin(Math.PI*hz/sr)
+    let low = 0, band = 0
+    for (let i=0; i<out.length; i++) {
+      low += f*band
+      const high = random()*2-1-low-.052*band
+      band += f*high
+      const envelope = Math.sin(Math.PI*i/out.length)**2
+      out[i] += band*volume*envelope*(.58+.42*Math.cos(2*Math.PI*cycles*i/out.length))
+    }
+  }
   switch (name) {
+    case 'dockAir':
+      noise(0,4.04,48,185,.145,.04,0)
+      noise(0,4.04,158,530,.034,.04,0)
+      resonance(124,.023,7)
+      for (const t of [.8,.94,2.9]) noise(t,.27,96,420,.076,.014,4,-.6)
+      break
+    case 'riftAir':
+      noise(0,5.04,66,235,.086,.04,0)
+      noise(0,5.04,320,880,.037,.04,0)
+      resonance(486,.008,2)
+      for (const delay of [0,.13,.34]) {
+        noise(1.36+delay,.13,500,2600,.062*Math.exp(-6*delay),.007,5,-1.7)
+        noise(1.41+delay,.7,115,710,.05*Math.exp(-6*delay),.04,4,-1)
+      }
+      break
+    case 'mirrorAir':
+      noise(0,6.04,48,182,.125,.04,0)
+      resonance(167,.023,4)
+      resonance(623,.0048,3)
+      noise(.22,5.5,195,625,.032,1.3,.4,.52)
+      break
     case 'engine':
       noise(0, 2.04, 56, 224, 0.16, 0.04, 0)
       noise(0, 2.04, 210, 790, 0.035, 0.04, 0)

@@ -12,6 +12,7 @@ import {
   MeshStandardMaterial,
   Scene,
 } from 'three'
+import type { DockPhase } from './dock'
 import { bake, solid } from './parts'
 import { DEPTH, type FieldProjection } from './projection'
 
@@ -154,6 +155,7 @@ export function createChannel(
     scroll: number,
     layered: boolean,
     title: boolean,
+    phase: DockPhase,
     blast?: { x: number; y: number; power: number },
   ) => {
     flash.value.w = 0
@@ -169,39 +171,47 @@ export function createChannel(
     // Place entire spans, then let the perspective camera do the foreshortening.
     const travel = title ? scroll * 0.7 : scroll * 1.24
     dust(travel, layered && !title)
+    const gap = layered ? phase.spread : 0
     // At 43° the far end is strongly foreshortened. Recycle beyond the extended
     // view, keeping the same slab and tower spacing through the playable area.
     const extended = layered && projection.bleed.top > 0
     const spans = extended ? 16 : 10
+    let placed = 0
     for (let i = 0; i < spans; i++) {
+      const station = Math.floor((travel + i*period)/(spans*period))*spans - i
+      // Keep the broken spans attached to the same section as the buffers recycle.
+      if (phase.story && layered && !title && station >= 47 && (station % 9 === 2 || station % 9 === 3)) continue
       projection.track(
         carrier.position,
         0,
         ((travel + i * period) % (spans * period)) - period * (extended ? 11 : 6),
         DEPTH.below + 58,
       )
-      carrier.scale.setScalar(unit)
+      carrier.scale.set(unit * (1 + gap), unit, unit)
       carrier.updateMatrix()
-      for (const m of sections) m.setMatrixAt(i, carrier.matrix)
+      for (const m of sections) m.setMatrixAt(placed, carrier.matrix)
+      placed++
     }
     for (const m of sections) {
-      m.count = spans
+      m.count = placed
       m.instanceMatrix.needsUpdate = true
     }
     for (let i = 0; i < spires.length; i++) {
       const tower = spires[i]
-      tower.visible = layered && (extended || i < 2)
+      tower.visible = gap < .32 && layered && (extended || i < 2)
       if (!tower.visible) continue
       const distance = extended
         ? ((travel + (i * 4 + 2) * period) % (16 * period)) - 11 * period
         : ((travel + i * 4 * period) % (8 * period)) - 5 * period
       projection.track(tower.position, 0, distance, DEPTH.below + 58)
-      tower.scale.setScalar(unit)
+      tower.scale.set(unit*(1+gap), unit, unit)
     }
-    sill.visible = layered && !title
+    sill.visible = layered && !title && gap < .36
     const bridgeY = extended ? ((travel + 1450) % 2480) - 1760 : ((travel + 590) % 1540) - 900
     projection.track(sill.position, 0, bridgeY, DEPTH.below + 90)
-    sill.scale.setScalar(unit)
+    sill.scale.set(unit*(1+gap), unit, unit)
+    sill.rotation.z = .19 * phase.breach
+    sill.position.x += unit * 820 * phase.breach
   }
 }
 

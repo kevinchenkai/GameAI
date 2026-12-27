@@ -41,7 +41,7 @@ export type SimEvent =
   | At & { t: 'volley'; cause: VolleyCause; locks: number; hits: VolleyHit[] }
   | At & { t: 'damage'; id: EntityId; amount: number; by: 'shot' | 'lock'; hp: number }
   | At & { t: 'kill'; id: EntityId; kind: EntityKind; by: 'shot' | 'lock'; score: number; mult: number }
-  | At & { t: 'coreBreak'; core: EntityId; ship: EntityId; bonus: number }
+  | At & { t: 'coreBreak'; core: EntityId; ship: EntityId; bonus: number; shipDown?: boolean }
   | At & { t: 'cancel'; owner: EntityId; points: Array<{ x: number; y: number }>; shards: number; score: number }
   | At & { t: 'playerHit'; hull: number; by: EntityId; ticksSinceRelease: number }
   | At & { t: 'prompt'; id: string | null }

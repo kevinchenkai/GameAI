@@ -221,10 +221,10 @@ async function checkEnglish(browser: Browser, base: string, errors: string[]) {
     await english('model ' + i)
   }
   await page.locator('#lang').tap()
-  assert.equal(await page.locator('#start').textContent(), '开始突围')
+  assert.equal(await page.locator('#start').textContent(), '开始任务')
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'zh-CN')
   await page.reload()
-  assert.equal(await page.locator('#start').textContent(), '开始突围', 'choice survives a reload')
+  assert.equal(await page.locator('#start').textContent(), '开始任务', 'choice survives a reload')
   await page.goto(base + '?guide=0&perf=1&lang=en')
   assert.equal(await page.locator('#start').textContent(), 'Launch', '?lang= wins over the saved choice')
   await page.locator('#lang').tap()
@@ -298,7 +298,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await page.goto(base + '?perf=1&guide=0&baseline=1')
     await page.waitForFunction(() => document.querySelector('#baseline')?.textContent?.includes('FPS'))
     assert.equal(tracks.length, 1, 'preload once in hangar')
-    assert.match(await page.locator('#mission-name').innerText(), /B · 180 s/)
+    assert.match(await page.locator('#mission-name').innerText(), /^断环突围\s*· 180 s/)
     await page.locator('#mission').click()
     assert.match(await page.locator('#mission-name').innerText(), /60 s/)
     await page.locator('#start').click()
@@ -424,7 +424,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
       await page.setViewportSize({ width, height })
       const fits = await page.locator('#panel').evaluate((panel) => {
         const rect = panel.getBoundingClientRect()
-        return [...panel.querySelectorAll('button, dt, dd, h2, #metrics, #phase')].every((node) => {
+        return [...panel.querySelectorAll('button:not([hidden]), dt, dd, h2, #metrics, #phase')].every((node) => {
           const box = node.getBoundingClientRect()
           return (
             box.top >= rect.top - 1 &&
@@ -586,7 +586,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     })
     await phone.reload()
     await phone.waitForSelector(
-      '#space[data-model=fallback][data-units=fallback][data-debris=fallback][data-gunship=gunship-v2]',
+      '#space[data-model=fallback][data-units=fallback][data-debris=fallback][data-gunship=gunship-v2][data-dock=fallback]',
     )
     await phone.waitForSelector('#music[data-status=off]')
     await phone.locator('#start').tap()
@@ -595,8 +595,8 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     assert.equal(phoneTracks.length, beforeReload, 'disabled preference skips prefetch and decode')
     await phone.locator('#pause').tap()
     await phone.locator('#home').tap()
-    await phone.waitForSelector('#space[data-model=swift-v2][data-units=blender][data-debris=blender]')
-    assert.equal(attempts.size, 5)
+    await phone.waitForSelector('#space[data-model=swift-v2][data-units=blender][data-debris=blender][data-dock=ready]')
+    assert.equal(attempts.size, 6)
     for (const [url, n] of attempts) assert.equal(n, url.includes('gunship-v2-') ? 1 : 2)
     await phone.locator('#start').tap()
     // No MP3 must still allow a full launch. Retrying should not require a page reload.
@@ -620,7 +620,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
 const selected = process.argv[2]
 if (process.argv.length > 3 || (selected !== undefined && selected !== 'chrome' && selected !== 'webkit'))
   throw Error('Usage: npm run test:browser -- [chrome|webkit]')
-const server = await preview({ logLevel: 'error', preview: { host: '127.0.0.1', port: 0, open: false } })
+const server = await preview({ build: { outDir: process.env.SF2_DIST ?? 'dist' }, logLevel: 'error', preview: { host: '127.0.0.1', port: 0, open: false } })
 try {
   const base = server.resolvedUrls!.local[0]
   // Pass an engine name to run just one, so both can run side by side.

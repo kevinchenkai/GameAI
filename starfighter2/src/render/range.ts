@@ -18,11 +18,12 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three'
-import { loadGunships, poseGunship, armorTier } from './gunship'
+import { loadGunships, poseGunship, armorTier, commandVariant } from './gunship'
 import { animateJets, loadSwift, type SwiftTiming } from './swift'
 import { bake, plate, solid } from './parts'
 import { swift, drone, dart, gunship } from './ships'
 import { hullFinish } from './hull'
+import { dockPhase, dockVictory, loadDock } from './dock'
 import { createChannel } from './channel'
 import type { ModelView } from '../ui/showcase'
 import { isFighter, type EntityKind, type EntityView, type SimSnapshot, type Tuning } from '../contract'
@@ -123,7 +124,7 @@ export function canMountSwift(s: SimSnapshot) {
   )
 }
 
-export function createRange(canvas: HTMLCanvasElement, settings = previewSettings(location.search)) {
+export function createRange(canvas: HTMLCanvasElement, settings = previewSettings(location.search), shared?: WebGLRenderer) {
   const params = new URLSearchParams(location.search)
   const jobs = new Map<string, () => Promise<void>>()
   function register(key: string, disabled: string | undefined, prepare: () => Promise<void>) {
@@ -159,7 +160,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     canvas.dataset.model = 'queued'
     pending = model
   })
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
+  const renderer = shared ?? new WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.shadowMap.enabled = settings.shadows
   renderer.shadowMap.type = PCFShadowMap
   const projection = new FieldProjection()
@@ -190,6 +191,11 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   scene.add(wingGuns)
   let ships: Awaited<ReturnType<typeof loadGunships>> | undefined
   let incoming: typeof ships
+  let command: Group | undefined
+  function prepareCommand() {
+    const library = incoming ?? ships
+    if (library && dock) command = commandVariant(library.B, dock.crown)
+  }
   const shipReady = register(
     'gunship',
     params.get('gunship') === 'legacy' ? 'legacy' : undefined,
@@ -199,6 +205,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
       if (fx) variants.push(fx.previewWreck(models.A), fx.previewWreck(models.B))
       await Promise.all(variants.map((model) => renderer.compileAsync(model, projection.camera, scene)))
       incoming = models
+      prepareCommand()
     },
   )
   const debrisReady = register('debris', fx ? undefined : 'off', async () => {
@@ -206,6 +213,13 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     if (!fx.debris) await fx.load()
     await renderer.compileAsync(fx.root, projection.camera, scene)
     canvas.dataset.debris = 'blender'
+  })
+  let dock: Awaited<ReturnType<typeof loadDock>> | undefined
+  let victory: number | undefined
+  const dockReady = register('dock', params.get('scenery') === 'legacy' ? 'legacy' : undefined, async () => {
+    dock = await loadDock(scene, group => renderer.compileAsync(group, projection.camera, scene))
+    prepareCommand()
+    canvas.dataset.dock = 'ready'
   })
   const mount = turretBase()
   let fleet: ReturnType<typeof unitFleet> | undefined
@@ -257,7 +271,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   const wingReady = renderer.compileAsync(wingGuns, projection.camera, scene).catch((reason) => {
     console.warn('Wing gun warm-up failed. Will compile on first use.', reason)
   })
-  const ready = Promise.all([swiftReady, shipReady, debrisReady, unitReady, wingReady])
+  const ready = Promise.all([swiftReady, shipReady, debrisReady, unitReady, wingReady, dockReady])
   const strut = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0x956abc }))
   const struts = new Map<number, Mesh>()
   const axis = new Vector3(0, 1, 0)
@@ -292,9 +306,10 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     projection.setBleed(measureBleed(canvas))
   }
   resize()
-  observeLayout(canvas, resize)
+  if (!shared) observeLayout(canvas, resize)
   const departures = new Departures()
   function clear() {
+    victory = undefined
     adoptModel()
     unitsAdoptedAt = fleet ? 0 : undefined
     playerAdoptedAt = canvas.dataset.model === 'swift-v2' ? 0 : undefined
@@ -329,7 +344,15 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     const pan = showcase ? 40 * Math.sin(preview * 0.012) : steering.sample(a)
     projection.setView(layered, pan)
     const unit = projection.unit
-    orbit(offset, pan, layered, showcase)
+    const phase = dockPhase(s.levelId, s.tick - trail, victory, showcase)
+    orbit(offset, pan, layered, showcase, phase)
+    dock?.draw(projection, offset, phase, layered, showcase)
+    // Modulate the existing key for the long shadow of the overhead service gates.
+    const shade = phase.story && !showcase && layered
+      ? (1 - phase.breach) * MathUtils.smoothstep(Math.cos(offset * .0048), .62, 1) : 0
+    key.intensity = 3.1 - .64 * shade + .23 * phase.dawn
+    rim.color.setRGB(.085 + .26*phase.dawn, .70 + .10*phase.release, .96)
+    rim.intensity = 2.4 + .38 * phase.dawn
 
     if (view) adoptModel()
     else if (queued || incoming || pending) adoptModel(s)
@@ -412,7 +435,8 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
       if (!obj) {
         if (ships && e.kind === 'gunship') {
           const socket = units.find((o) => o.kind === 'core' && o.parent === e.id)
-          obj = ships[socket && Math.abs(socket.x - e.x) > 48 ? 'B' : 'A'].clone()
+          const variant = socket && Math.abs(socket.x - e.x) > 48 ? ships.B : ships.A
+          obj = (socket?.flagship && command ? command : variant).clone()
         } else obj = make(e.kind)
         if (e.kind === 'turret') {
           const base = mount.clone()
@@ -499,11 +523,12 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     }
     fleet?.finish()
     fx?.draw(s, layered, lerp(p.px, p.x, a), lerp(p.py, p.y, a), player)
-    channel(offset, layered, showcase, fx?.reflection)
+    channel(offset, layered, showcase, phase, fx?.reflection)
     renderer.render(scene, projection.view)
   }
   return {
     draw,
+    resize,
     clear,
     projectedCore,
     retryFailed,
@@ -518,9 +543,13 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     },
     ready,
     advance(s: SimSnapshot, events: readonly import('../contract').SimEvent[]) {
+      victory ??= dockVictory(s.levelId, events)
       steering.advance(s.player.x)
       departures.advance(s, events, projection.bleed)
       fx?.step(s, events, active)
+    },
+    restoreVictory(level: SimSnapshot['levelId'], prefix: readonly import('../contract').SimEvent[]) {
+      victory = dockVictory(level, prefix)
     },
     inspection: {
       active,

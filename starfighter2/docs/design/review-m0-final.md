@@ -1,6 +1,6 @@
 # M0 收尾评审 · 四锁机会、结算口径与五人首玩
 
-Claude Opus 5.5 · 2026-12-20 · 对应 [第十一轮](../replay/ROUND_11.md)、[M0.5](../M0_5.md)、[首玩记录表](m0-playtest.md)
+Claude Opus 5.5 · 2026-12-20 · 对应 [第十一轮](../replay/m0/ROUND_11.md)、[M0.5](../M0_5.md)、[首玩记录表](m0-playtest.md)
 
 本轮只新增本文件。模拟 0.2.0、接口 0.3.0、m0 关卡、计分、输入、回放和 Codex 的文件都没有改动，也没有提交、推送或部署。临时脚本放在 `.checks/claude-final/`，该目录被 `.gitignore` 排除，只保存在本机。
 

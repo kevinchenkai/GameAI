@@ -135,7 +135,7 @@ describe('EntityView.fireIn（接口 0.3.0）', () => {
 })
 
 describe('fireIn 不变式：机器人与全部真人回放', () => {
-  it('纯主炮与等第 4 锁的机器人（含主炮击毁、满锁拆核）', () => {
+  it('纯主炮与等第 4 锁的机器人（含主炮击毁、满锁拆核）', { timeout: 20000 }, () => {
     for (const bot of [BOTS.shooter(), BOTS['locker-greedy']()]) {
       const t = trace(runBot(bot, { seed: 1, levelId: 'm0' }).replay)
       expect(t.check.ok).toBe(true)

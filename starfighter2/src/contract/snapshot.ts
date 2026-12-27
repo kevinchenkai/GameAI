@@ -30,6 +30,12 @@ export type TransKind = 0 | 1 | 2
  * - 需要留到后续帧绘制的数据请复制。
  */
 export interface EntityView {
+  h1?: Readonly<import('./h1').H1Unit>
+  /** 当前能否承受主炮伤害，供整关空场统计使用。 */
+  shootable?: boolean
+  gateGroup?: number
+  /** H1 录点弹的显示标记。弹速与方向已固定，标记不参与运动或碰撞。 */
+  echoPoint?: Readonly<{ x: number; y: number }>
   id: EntityId
   kind: EntityKind
   /** 归属层（过渡完成后的层）。 */
@@ -85,7 +91,7 @@ export interface EntityView {
 export interface ReticleView { x: number; y: number; r: number }
 
 export interface PlayerView {
-  /** 仅 m1 / m1b。当前武器等级、累计击毁、上次升级 tick（0 表示尚未升级）。 */
+  /** 仅 m1 / m1b / H1。当前武器等级、累计击毁、上次升级 tick（0 表示尚未升级）。 */
   weaponLevel?: 1 | 2 | 3 | 4
   defeated?: number
   upgradedAt?: number

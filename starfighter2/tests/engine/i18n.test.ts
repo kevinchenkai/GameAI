@@ -55,7 +55,7 @@ it('fits the fixed tags beside the sight and the 320 px prompt line', () => {
   setLang('en')
   for (const gain of [450, 800, 1000]) expect(t('combo', gain).length * 8.43).toBeLessThan(112 - 12)
   for (const tag of [t('fullLock'), t('breakCore'), t('toClear', 24)]) expect(tag.length * 8.43).toBeLessThan(96 - 6)
-  for (const key of ['hollow', 'holdCombo', 'flagshipNear', 'coreApproach', 'coreFull', 'coreMore', 'coreReturn', 'coreParts', 'upgradeKills', 'breakTouch', 'turretCombo'] as const)
+  for (const key of ['iceFourth', 'hollow', 'holdCombo', 'flagshipNear', 'coreApproach', 'coreFull', 'coreMore', 'coreReturn', 'coreParts', 'upgradeKills', 'breakTouch', 'turretCombo'] as const)
     expect(t(key, 12, 28, 45).length, key).toBeLessThanOrEqual(39)
 })
 

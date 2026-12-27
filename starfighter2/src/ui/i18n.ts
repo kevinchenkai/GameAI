@@ -5,7 +5,25 @@ export type Lang = 'zh' | 'en'
 const copy = {
   // Hangar
   title: ['Star Fighter 2 · 断环突袭', 'Star Fighter 2 · Ring Assault'],
-  'mission.m1b': ['断环突围 B · 180 s', 'Ring Breakout B · 180 s'],
+  stages: ['选择关卡', 'Stages'],
+  stageTouch: ['拖动战机 · 抬指齐射', 'Drag to fly · Lift to fire'],
+  stageKeys: ['方向键移动 · 空格齐射', 'Arrows to fly · Space to fire'],
+  closeStages: ['关闭选关', 'Close stages'],
+  nextStage: ['下一关', 'Next stage'],
+  retryStage: ['重试', 'Retry'],
+  'stage.m1b': ['断环突围', 'Ring Breakout'],
+  'stage.ice': ['冰彗裂谷', 'Icefall Rift'],
+  'stage.corona': ['日冕回声', 'Corona Echo'],
+  'stage.m0': ['练习', 'Practice'],
+  'goal.m1b': ['锁定舰腹 · 拆核清弹', 'Break cores to clear shots'],
+  'goal.ice': ['穿过缺口 · 拆锚开路', 'Switch lanes · Break anchors'],
+  'goal.corona': ['引开录点弹 · 分侧拆核', 'Lure shots · Break both cores'],
+  'goal.m0': ['拖动瞄准 · 练习齐射', 'Aim and fire a salvo'],
+  'mission.ice': ['冰彗裂谷 · 180 s', 'Icefall Rift · 180 s'],
+  'mission.corona': ['日冕回声 · 180 s', 'Corona Echo · 180 s'],
+  'battle.ice': ['冰彗裂谷战场', 'Icefall Rift battlefield'],
+  'battle.corona': ['日冕回声战场', 'Corona Echo battlefield'],
+  'mission.m1b': ['断环突围 · 180 s', 'Ring Breakout · 180 s'],
   'mission.m1': ['断环突围 A · 180 s', 'Ring Breakout A · 180 s'],
   'mission.m0': ['断环突袭 · 60 s', 'Ring Assault · 60 s'],
   'mission.drill': ['首舰演练 · 24.5 s', 'Gunship Drill · 24.5 s'],
@@ -15,10 +33,10 @@ const copy = {
     'WASD / 方向键移动 · 主炮自动开火 · 空格齐射',
     'WASD / arrows to move · Auto-fire · Space for salvo',
   ],
-  startLong: ['开始突围', 'Launch'],
+  launchStage: ['开始任务', 'Launch'],
   startShort: ['开始突袭', 'Launch'],
   best: ['最高分', 'Best'],
-  to60: ['切换 60s', 'Play 60s'],
+  to60: ['练习 60s', 'Drill 60s'],
   to180: ['切换 180s', 'Play 180s'],
   demo: ['齐射演示', 'Salvo demo'],
   load: ['载入回放', 'Load replay'],
@@ -28,6 +46,16 @@ const copy = {
   previous: ['上一个模型', 'Previous model'],
   next: ['下一个模型', 'Next model'],
   'craft.swift': ['我方 · 雨燕', 'Your ship · Swift'],
+  'craft.skim': ['敌方 · 雪燕', 'Enemy · Skim'],
+  'craft.shutter': ['敌方 · 闸翼', 'Enemy · Shutter'],
+  'craft.crook': ['敌方 · 折刃', 'Enemy · Crook'],
+  'craft.mooring': ['敌方 · 冰锚', 'Enemy · Mooring'],
+  'craft.breaker': ['敌方 · 破冰犁', 'Enemy · Icebreaker'],
+  'craft.glider': ['敌方 · 镜鳐', 'Enemy · Glider'],
+  'craft.scribe': ['敌方 · 录针', 'Enemy · Scribe'],
+  'craft.chord': ['敌方 · 合弦', 'Enemy · Chord'],
+  'craft.relay': ['敌方 · 回声桩', 'Enemy · Relay'],
+  'craft.eclipse': ['敌方 · 冕蚀', 'Enemy · Eclipse'],
   'craft.drone': ['敌方 · 无人机', 'Enemy · Drone'],
   'craft.dart': ['敌方 · 快机', 'Enemy · Dart'],
   'craft.manta': ['蝠翼 · 三向散射', 'Manta · 3-way spread'],
@@ -73,6 +101,7 @@ const copy = {
   flightReplay: ['飞行回放', 'Flight replay'],
 
   // Prompts. Keep the English short enough for a 320 px phone.
+  iceFourth: ['扫过标记冰锚补一锁', 'Sweep marked anchor for lock 4'],
   liftFire: ['抬指齐射', 'Lift to fire salvo'],
   releaseFire: ['松开左键或按空格齐射', 'Release or press Space to fire salvo'],
   lockBelly: ['锁住舰腹，击碎弹幕', 'Lock the core, shatter its shots'],
@@ -207,7 +236,7 @@ export const SWITCH = {
 export type CopyKey = keyof typeof copy
 export const COPY: Readonly<Record<CopyKey, readonly [zh: string, en: string]>> = copy
 
-// The inline script in index.html picks the first language before anything is painted.
+// The shared inline boot script picks the first language before anything is painted.
 let lang: Lang = typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'zh'
 export const currentLang = () => lang
 
@@ -222,6 +251,38 @@ export function t(key: CopyKey, ...values: (string | number)[]) {
 
 export function setLang(next: Lang) {
   lang = next
+}
+
+// WebView's shell observes html[lang]. Persist only explicit hangar actions,
+// never a temporary QA link or the device default.
+export function languageButton(button: HTMLButtonElement) {
+  const other = SWITCH[lang]
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'
+  button.textContent = other.text
+  button.lang = other.tag
+  button.setAttribute('aria-label', other.label)
+}
+
+export function switchLanguage() {
+  setLang(SWITCH[lang].to)
+  try {
+    localStorage.setItem('sf2.lang', lang)
+  } catch {
+    // Private storage may be unavailable. This page can still switch.
+  }
+  const url = new URL(location.href)
+  if (url.searchParams.has('lang')) {
+    url.searchParams.set('lang', lang)
+    replacePageUrl(url)
+  }
+}
+
+export function replacePageUrl(url: URL) {
+  try {
+    history.replaceState(history.state, '', url)
+  } catch {
+    // Some embedded origins disallow URL rewrites.
+  }
 }
 
 // The simulation owns timing and IDs. Only the UI chooses device-specific copy.

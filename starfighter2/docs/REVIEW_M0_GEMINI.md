@@ -4,7 +4,7 @@
 
 > 本文基于 M0 工程收尾状态（模拟 `0.2.0`、接口 `0.3.0`、23 个测试文件 / 202 项单测全绿、`typecheck` / `lint` 全通过）整理，全程只读审核。**遵守 M0 冻结原则**：在五人首玩与真机基线（`?perf=1&baseline=1`）结果收回前，本文不要求立即改动 `src/sim/`、`src/contract/` 或线上基线；各项按「建议在进入 M1 前（或首玩发现问题后一并）修复」「P2 工程健壮性」「进入 M1 前的轻量化清理」分级列出，供收尾和 M1 开工前排期。
 
-参考基线：[M0 工程收尾](./M0_FINAL.md) · [Claude 收尾评审](./design/review-m0-final.md) · [第十一轮实测](./replay/ROUND_11.md) · [首玩记录表](./design/m0-playtest.md) · [可读性评审](./design/art-readability.md) · [接口契约](./CONTRACTS.md)
+参考基线：[M0 工程收尾](./M0_FINAL.md) · [Claude 收尾评审](./design/review-m0-final.md) · [第十一轮实测](replay/m0/ROUND_11.md) · [首玩记录表](./design/m0-playtest.md) · [可读性评审](./design/art-readability.md) · [接口契约](./CONTRACTS.md)
 
 ---
 
@@ -45,12 +45,12 @@
 ### 3. 准星内圈自动发射倒计时环在多数时间内为静态整圆
 
 - **位置**：[overlay.ts](../src/render/overlay.ts#L738-L749)
-- **现状**：在 `enhanced` 模式下，弧长计算为 `Math.min(1, p.autoFireIn / 20) * tau`。当剩余时间 `> 20` tick（150 tick 超时中的前 130 tick）时，比例始终被钳位到 `1.0`，准星内部会长期多出一圈静止不动的第三层青色闭环（见 [guide-2207.png](./replay/round-11/guide-2207.png)），直到最后 0.33 秒才突然收缩。另外，非增强分支在 `auto` 兜底模式下仍固定按 `t.holdTimeoutTicks`（150）而非 `t.autoVolleyTicks`（36）作为分母。
+- **现状**：在 `enhanced` 模式下，弧长计算为 `Math.min(1, p.autoFireIn / 20) * tau`。当剩余时间 `> 20` tick（150 tick 超时中的前 130 tick）时，比例始终被钳位到 `1.0`，准星内部会长期多出一圈静止不动的第三层青色闭环（见 [guide-2207.png](replay/m0/round-11/guide-2207.png)），直到最后 0.33 秒才突然收缩。另外，非增强分支在 `auto` 兜底模式下仍固定按 `t.holdTimeoutTicks`（150）而非 `t.autoVolleyTicks`（36）作为分母。
 - **建议**：仅在最后 `48` tick（0.8 秒）显示倒计时环，或按当前模式实际生效的上限平滑收缩，平时去掉这层静止同心环以减轻准星内部拥挤感。
 
 ### 4. `+1 → +300` 收益提示框遮挡炮舰 B 舰体
 
-- **位置**：[lockHints.ts](../src/render/lockHints.ts#L69-L83)（实机效果见 [guide-2207.png](./replay/round-11/guide-2207.png)）
+- **位置**：[lockHints.ts](../src/render/lockHints.ts#L69-L83)（实机效果见 [guide-2207.png](replay/m0/round-11/guide-2207.png)）
 - **现状**：避让检测排除了 `core`、可锁目标和敌弹，但未将 `gunship` 舰体纳入避让范围，导致黑底矩形提示框直接压在第二艘炮舰正中。
 - **建议**：在避让判定中补充 `gunship` 舰体范围；同时在五人首玩访谈中重点观察新玩家是否真能读懂 `+1 → +300` 的含义，必要时改为更直白的文案。
 
@@ -91,7 +91,7 @@
 ### 5. 首屏冷加载体积（未压缩 GLB + 音频约 3.1 MB）
 
 - **位置**：`dist/assets/`（`bwv847.mp3` 939 KB + `gunship-v2.glb` 811 KB + `swift-v2.glb` 504 KB + `gunship-debris.glb` 171 KB + `units-v1.glb` 155 KB + JS 约 732 KB）
-- **现状**：四个 GLB 均未启用 Draco/meshopt 压缩且开局并发加载；[ROUND_11.md](./replay/ROUND_11.md#L32) 已观察到 WebKit 冷加载 MP3 耗时约 7.4 秒。
+- **现状**：四个 GLB 均未启用 Draco/meshopt 压缩且开局并发加载；[ROUND_11.md](replay/m0/ROUND_11.md#L32) 已观察到 WebKit 冷加载 MP3 耗时约 7.4 秒。
 - **建议**：M1 增加旗舰「冕蚀」与新环境前，提前评估 GLB 压缩（Blender 4.5 已自带 Draco）与按关卡/按需加载策略，守住弱网冷启动体验。
 
 ### 6. 模拟层两处微瑕记录（M0 冻结期内不动，升版本时处理）

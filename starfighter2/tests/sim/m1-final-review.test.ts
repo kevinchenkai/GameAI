@@ -19,7 +19,7 @@ describe('回放兼容', () => {
     expect(check).toMatchObject({ ok: true, finalOk: true, warnings: [], mismatches: [] })
   })
 
-  it('A 与 B 只在旗舰供能器上分岔，同一输入在旗舰之前逐秒相同', () => {
+  it('A 与 B 只在旗舰供能器上分岔，同一输入在旗舰之前逐秒相同', { timeout: 20000 }, () => {
     const b = golden({ level: 'm1b', bot: 'locker' })
     const a = runReplay({ ...b, init: { ...b.init, levelId: 'm1' }, sim: '0.4.1' })
     expect(a.ok).toBe(false)

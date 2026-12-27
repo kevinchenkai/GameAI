@@ -1,3 +1,4 @@
+import { roleScore } from '../h1'
 import { CATALOG } from '../data/catalog'
 import type { Entity, World } from '../world'
 
@@ -7,11 +8,16 @@ export function shotsHitEnemies(w: World) {
   for (const shot of list) {
     if (shot.dead || shot.kind !== 'shot') continue
     for (const e of list) {
-      if (e.dead || !e.shootable || e.band !== 'plane' || e.trans < 1) continue
+      const shield = !e.shootable && (e.h1?.role === 'shutter' || ((e.h1?.role === 'scribe' || e.h1?.role === 'chord') && e.h1.sealedUntil > w.tick))
+      if (e.dead || (!e.shootable && !shield) || e.band !== 'plane' || e.trans < 1) continue
       const rr = e.radius + shot.radius
       const dx = e.x - shot.x, dy = e.y - shot.y
       if (dx * dx + dy * dy >= rr * rr) continue
       w.despawn(shot, 'hit')
+      if (shield) {
+        e.hitFlash = 3
+        break
+      }
       const dmg = w.tuning.shotDamage
       e.hp -= dmg
       e.hitFlash = 3
@@ -23,7 +29,7 @@ export function shotsHitEnemies(w: World) {
 }
 
 function killByShot(w: World, e: Entity) {
-  const score = CATALOG.kinds[e.kind].score
+  const score = e.h1 ? roleScore(e.h1.role) : CATALOG.kinds[e.kind].score
   w.score += score
   w.kills++
   w.emit({ t: 'kill', tick: w.tick, x: e.x, y: e.y, id: e.id, kind: e.kind, by: 'shot', score, mult: 1 })

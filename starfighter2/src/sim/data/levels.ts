@@ -1,3 +1,5 @@
+import { STAGES } from './stages'
+import { H1_LEVELS, type Encounter } from './h1'
 import { TICK_HZ, type FighterKind } from '../../contract'
 
 /** 秒 → tick（数据按秒书写，加载时换算一次）。 */
@@ -83,6 +85,7 @@ export type SpawnSpec = GunshipSpec | DroneSpec | MineSpec | TurretSpec
 export interface SpawnRecord { tick: number; spec: SpawnSpec }
 
 export interface LevelDef {
+  h1?: Encounter
   id: string
   /** 关卡长度（tick），到时判定胜利。 */
   length: number
@@ -271,6 +274,8 @@ export const LEVEL_M1B = defineLevel('m1b', 180, LEVEL_M1.spawns.map(record => {
 }))
 
 export const LEVELS: Readonly<Record<string, LevelDef>> = {
+  ...H1_LEVELS,
+  ...STAGES,
   'gunship-01': LEVEL_GUNSHIP_01,
   m0: LEVEL_M0,
   m1: LEVEL_M1,

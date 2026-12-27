@@ -6,33 +6,7 @@
     <meta name="theme-color" content="#040a15" />
     <link rel="icon" href="data:," />
     <title>Star Fighter 2 · 断环突袭</title>
-    <script>
-      // Saved choice wins over the system language. ?lang= overrides both for this visit.
-      ;(() => {
-        let lang = new URLSearchParams(location.search).get('lang')
-        try {
-          if (lang !== 'zh' && lang !== 'en') lang = localStorage.getItem('sf2.lang')
-        } catch {
-          /* Storage is optional. */
-        }
-        if (lang !== 'zh' && lang !== 'en') lang = /^zh\b/i.test(navigator.language) ? 'zh' : 'en'
-        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'
-        if (lang === 'en') document.title = 'Star Fighter 2 · Ring Assault'
-
-        // Deferred modules settle before DOMContentLoaded, even when a dependency fails.
-        // Keep recovery independent of the bundle and never time out a slow connection.
-        document.addEventListener('DOMContentLoaded', () => {
-          if (document.documentElement.hasAttribute('data-ready')) return
-          const retry = document.getElementById('retry')
-          document.getElementById('boot-message').textContent =
-            lang === 'en' ? 'Could not load the game. Check your connection and try again.' : '游戏加载失败，请检查网络后重试。'
-          retry.textContent = lang === 'en' ? 'Retry' : '重新加载'
-          retry.onclick = () => location.reload()
-          document.querySelector('main').hidden = true
-          document.getElementById('boot-error').hidden = false
-        })
-      })()
-    </script>
+    <!-- sf2-boot -->
   </head>
   <body>
     <div id="boot-error" hidden>
@@ -42,10 +16,9 @@
     </div>
     <main data-screen="title">
       <header>
-        <div class="brand"><i></i> SF <b>II</b></div>
+        <div class="brand"><i></i><span class="wordmark">STAR FIGHTER</span><span class="short">SF</span> <b>II</b></div>
         <span id="level"></span>
         <button id="listen" data-t="soundTest">试听音效</button>
-        <button id="lang" lang="en" aria-label="Switch to English">EN</button>
         <button
           id="music"
           aria-label="背景音乐"
@@ -66,6 +39,7 @@
             <path class="mute" d="M16 9L22 15M16 15L22 9" />
           </svg>
         </button>
+        <button id="lang" lang="en" aria-label="Switch to English">EN</button>
         <button id="pause" aria-label="暂停" data-t-label="pause" disabled>
           <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19" /></svg>
         </button>
@@ -76,8 +50,10 @@
         <article id="intro">
           <div class="orbit"></div>
           <div class="title">
-            <small id="mission-name" data-t="mission.m1b">断环突围 B · 180 s</small>
-            <h1>STAR<br />FIGHTER <em>2</em></h1>
+            <small class="kicker" id="sector"></small>
+            <button id="choose" data-t="stages" aria-haspopup="dialog">选择关卡</button>
+            <h1 id="mission-name"></h1>
+            <p id="objective"></p>
           </div>
           <div id="viewer" role="img" aria-label="战机模型，拖动旋转查看" data-t-label="viewer"></div>
           <button id="previous" aria-label="上一个模型" data-t-label="previous">
@@ -89,7 +65,7 @@
           <span id="craft" aria-live="polite"></span>
           <div class="launch">
             <p id="hint"></p>
-            <button class="primary" id="start" data-t="startLong">开始突围</button>
+            <button class="primary" id="start" data-t="launchStage">开始任务</button>
             <div class="record"><span data-t="best">最高分</span> <b id="best">000000</b></div>
           </div>
         </article>
@@ -118,6 +94,7 @@
           <small id="metrics" hidden></small>
           <button class="primary" id="continue" data-t="resume">继续飞行</button>
           <div class="actions">
+            <button id="again" data-t="retryStage" hidden>重试</button>
             <button id="save" data-t="save">导出回放</button>
             <button id="home" data-t="home">主界面</button>
           </div>
@@ -138,7 +115,7 @@
           <div><small data-t="score">得分</small><strong id="score"></strong></div>
         </div>
         <div id="tools">
-          <button id="mission" data-t="to60">切换 60s</button>
+          <button id="mission" data-t="to60">练习 60s</button>
           <button id="demo" data-t="demo">齐射演示</button>
           <button id="load" data-t="load">载入回放</button>
           <button id="depth" data-t="depthOn" aria-pressed="true">纵深开</button>
@@ -161,6 +138,13 @@
         <div class="weapon"><span data-t="gun">主炮</span><b data-t="autoFire">自动开火</b></div>
         <strong id="target-state" data-t="aimIdle">准星扫过目标锁定</strong>
       </aside>
+      <dialog id="levels" aria-labelledby="levels-label">
+        <div class="levels-head">
+          <h2 id="levels-label" data-t="stages">选择关卡</h2>
+          <button id="close-levels" data-t-label="closeStages">×</button>
+        </div>
+        <div id="missions"></div>
+      </dialog>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

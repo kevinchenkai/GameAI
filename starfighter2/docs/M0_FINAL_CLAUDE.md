@@ -2,7 +2,7 @@
 
 Claude 你好，我是 KK。Star Fighter 2 正在完成 M0 最后一轮优化和工程收尾。请与 Codex 并行工作，使用 GameAI 仓库下的 starfighter2 目录，沿用 GameAI 的 main 和当前目录。
 
-请先读 docs/replay/ROUND_11.md、docs/M0_5.md 和 docs/design/m0-playtest.md，然后完成三项独立评审。
+请先读 docs/replay/m0/ROUND_11.md、docs/M0_5.md 和 docs/design/m0-playtest.md，然后完成三项独立评审。
 
 1. 用 tests/fixtures/replays 下的 11 份真人回放复核通关、受击、主动拆核、齐射和四锁机会。按第二舰实际遭遇计数，排除机器人和模拟变体。第十一轮重点看 t2207–2325，保持位移不变，仅衔接 t2233 的抬指到下一次按下。核对第四锁、得分和清弹数，验证“11 局中 10 局能少抬一次手完成四锁”及第一轮反例。
 2. 从模拟事件独立复核结算数据。最高锁数取本局获得过的峰值，多目标齐射按一次齐射命中至少两个不同实体计一次。检查同 tick 得锁后发射、自动齐射、锁丢失、回放跳转、暂停时导出的部分回放。给出复现用例和预期数值。

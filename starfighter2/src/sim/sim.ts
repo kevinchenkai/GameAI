@@ -12,11 +12,22 @@ import { acquireLocks, resolveVolley } from './systems/lock'
 import { updateWeapons } from './systems/upgrade'
 import { updatePlayer } from './systems/player'
 import { updatePrompts } from './systems/prompts'
+import { isH1 } from './data/h1'
+import { advanceEncounter, stopEncounter } from './h1'
+import { isStage, STAGES_21, STAGES_22 } from './data/stages'
 import { World } from './world'
 
 export const SIM_VERSION = '0.5.0'
-export const simulationVersion = (level: SimInit['levelId']) =>
-  level === 'm1b' ? SIM_VERSION : level === 'm1' ? '0.4.1' : '0.2.0'
+export function simulationVersion(level: SimInit['levelId'], revision?: SimInit['h1Revision'] | SimInit['h2Revision']) {
+  if (isH1(level)) return revision === 'h1.1' ? revision : 'h1.2'
+  switch (level) {
+    case 'ice': case 'corona': return revision === 'h2.1' || revision === 'h2.2' ? revision : 'h2.3'
+    case 'm1b': return SIM_VERSION
+    case 'm1': return '0.4.1'
+    case 'm0': case 'gunship-01': case 'stub-gunship-01': return '0.2.0'
+    default: throw new Error('Unknown level: ' + (level satisfies never))
+  }
+}
 
 const DEFAULT_MODE: SimMode = { volley: 'lift' }
 
@@ -68,12 +79,15 @@ export class SimImpl implements Sim {
     w.scroll.below += w.tuning.scrollBelow
 
     updatePlayer(w, input)
+    const encounter = w.level.h1
+    if (encounter && w.tick + encounter.offset === 10560) stopEncounter(w)
     acquireLocks(w)
     const scripted = this.script.beforeVolley?.(w) ?? null
     resolveVolley(w, input.fire ?? scripted)
     while (w.cursor < w.level.spawns.length && w.level.spawns[w.cursor].tick <= w.tick) {
       spawnFromSpec(w, w.level.spawns[w.cursor++].spec)
     }
+    if (encounter) advanceEncounter(w, encounter)
     updateEntities(w)
     shotsHitEnemies(w)
     hazardsHitPlayer(w)
@@ -117,18 +131,26 @@ export class SimImpl implements Sim {
     return {
       levelId: this.init.levelId,
       timelineCursor: w.cursor,
-      timelineLength: w.level.spawns.length,
+      timelineLength: w.level.h1?.entries.length ?? w.level.spawns.length,
       emitters,
     }
   }
 }
 
 export function createLevelSim(init: SimInit, level: LevelDef, script?: SimScript) {
+  if (init.h2Revision !== undefined) {
+    if (!isStage(init.levelId) || (init.h2Revision !== 'h2.1' && init.h2Revision !== 'h2.2')) throw Error('Invalid H2 revision')
+    level = (init.h2Revision === 'h2.1' ? STAGES_21 : STAGES_22)[init.levelId]
+  }
+  if (init.h1Revision && !isH1(init.levelId)) throw Error('H1 revision outside H1')
+  if (level.h1 && init.h1Revision === 'h1.1') {
+    level = { ...level, h1: { ...level.h1, legacy: true } }
+  }
   return new SimImpl(init, level, script)
 }
 
 export function getLevel(id: string): LevelDef {
   const level = LEVELS[id]
-  if (!level) throw new Error(`Unknown level: ${id}`)
+  if (!Object.hasOwn(LEVELS, id)) throw new Error(`Unknown level: ${id}`)
   return level
 }

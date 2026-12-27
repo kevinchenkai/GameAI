@@ -1,7 +1,7 @@
 import { lockHints } from './lockHints'
 import { chargeHistory, weaponLights, chargeLevel, ceased, sliding } from './weapon'
 import { BEAM_TICKS, burstDelay, previewSettings } from '../engine/vfx'
-import { canDestroy, effectDelay, effectLifetime, warningRadius } from '../engine/feedback'
+import { beamOpacity, multiplier, canDestroy, effectDelay, effectLifetime, warningRadius } from '../engine/feedback'
 import { armorTier } from './gunship'
 import { observeLayout, measureBleed, NO_BLEED } from './bleed'
 import { t as copy } from '../ui/i18n'
@@ -82,7 +82,12 @@ export function createOverlay(
     volleyTick?: number,
   ) => void,
   settings = previewSettings(''),
+  initialEncounter?: {
+    paint(ctx: CanvasRenderingContext2D, snapshot: SimSnapshot, alpha: number, tuning: Readonly<Tuning>): void
+    captions(ctx: CanvasRenderingContext2D, snapshot: SimSnapshot, alpha: number): void
+  },
 ) {
+  let encounter = initialEncounter
   const ctx = canvas.getContext('2d')!
   let bleed = NO_BLEED,
     sx = 1,
@@ -152,7 +157,7 @@ export function createOverlay(
   function advance(s: SimSnapshot, events: readonly SimEvent[]) {
     if (enhanced) {
       history.advance(s, events)
-      hints.advance(s, events)
+      if (!encounter) hints.advance(s, events)
     }
     for (const event of events) emit(event)
     const p = s.player
@@ -258,6 +263,7 @@ export function createOverlay(
     ry: number,
     aimRadius: number,
     lag = 0,
+    beam = 1,
   ) {
     let scoreCount = 0
     reserved.length = 0
@@ -372,6 +378,8 @@ export function createOverlay(
                 ring(hit.x, hit.y, r, '#83d5cb', 2)
                 if (hit.kind !== 'core') ring(hit.x, hit.y, r - 5, '#a788ce', 3)
               }
+              const opacity = ctx.globalAlpha
+              ctx.globalAlpha *= beam
               for (let j = 0; j < hit.locks; j++) {
                 const mx = (hit.x + e.x) / 2 + (j - (hit.locks - 1) / 2) * 36 + (hit.x - e.x) * 0.16
                 const my = (hit.y + e.y) / 2 + 18,
@@ -388,6 +396,7 @@ export function createOverlay(
                 ctx.strokeStyle = '#68fdec'
                 ctx.stroke()
               }
+              ctx.globalAlpha = opacity
             }
             if (age >= BEAM_TICKS && age < 10 && e.hits.length >= 2) {
               const mines = e.hits.filter((h) => h.kind === 'mine')
@@ -500,7 +509,8 @@ export function createOverlay(
                 ctx.restore()
               }
             }
-            if (age < 8) tag(copy('coreBonus', e.bonus), e.x, e.y + 38 - 22 * u, aqua)
+            // H1 combines the side and the bonus above the corresponding battery.
+            if (!encounter && age < 8) tag(copy('coreBonus', e.bonus), e.x, e.y + 38 - 22 * u, aqua)
             break
           }
           if (enhanced && e.t === 'kill') {
@@ -681,7 +691,14 @@ export function createOverlay(
           lights.exhaust(ex, ey, e.x - e.px, s.tick)
         }
       }
-    particles(s.tick, px, py, x, y, r, 1 - a)
+    if (encounter) {
+      ctx.save()
+      encounter.paint(ctx, s, a, t)
+      ctx.restore()
+    }
+    const beam = s.levelId === 'corona' && effects.some(e => e.t === 'volley')
+      ? beamOpacity(s.entities, px, py, a) : 1
+    particles(s.tick, px, py, x, y, r, 1 - a, beam)
     const breath = 0.5 + 0.5 * Math.sin((tau * s.tick) / 48)
     let hasCandidate = false
     if (enhanced) {
@@ -789,7 +806,7 @@ export function createOverlay(
           }
           ctx.restore()
         }
-        if (e.kind === 'drone' && e.hpMax > 3 && e.trans === 1) {
+        if (!e.h1 && e.kind === 'drone' && e.hpMax > 3 && e.trans === 1) {
           // Violet armour shoulders, below lock markers and all hostile rounds.
           for (const side of [-1, 1]) {
             line(ex + side * 10, ey - 9, ex + side * 17, ey + 2, '#150d32', 5)
@@ -890,8 +907,8 @@ export function createOverlay(
     }
     if (enhanced && p.lockTotal >= 2) {
       trace?.('mult', p.lockTotal)
-      const tx = x > W - r - 44 ? x - r - 36 : x + r + 10,
-        ty = MathUtils.clamp(y, 14, H - 14)
+      const { x: center, y: ty } = multiplier(x, y, r, s.levelId === 'ice')
+      const tx = center - 11
       ctx.fillStyle = '#062335ed'
       ctx.fillRect(tx - 3, ty - 11, 28, 22)
       text('×' + p.lockTotal, tx + 2, ty + 5, aqua)
@@ -927,6 +944,11 @@ export function createOverlay(
       )
     }
     if (enhanced) drawTargets()
+    if (encounter) {
+      ctx.save()
+      encounter.captions(ctx, s, a)
+      ctx.restore()
+    }
     trace?.('markers', s.tick)
     // The hollow warning contracts. Only locks fill clockwise.
     for (const e of s.entities) {
@@ -935,6 +957,27 @@ export function createOverlay(
         ey = lerp(e.py, e.y, a)
       trace?.('warning', e.id)
       const radius = warningRadius(e.radius, e.trans)
+      // A destroyed relay leaves its launched flak alive. Isolate the warning
+      // from the burst, without suggesting a new aim point or an extra round.
+      if (s.levelId === 'corona' && !s.entities.some(o => o.id === e.owner)) {
+        ctx.beginPath()
+        ctx.arc(ex, ey, radius + 3, 0, tau)
+        ctx.fillStyle = '#080c21db'
+        ctx.fill()
+        for (const side of [-1, 1]) {
+          const x = ex + side * (radius + 5)
+          ctx.beginPath()
+          ctx.moveTo(x + side * 4, ey - 6)
+          ctx.lineTo(x, ey)
+          ctx.lineTo(x + side * 4, ey + 6)
+          ctx.strokeStyle = '#101328'
+          ctx.lineWidth = 4
+          ctx.stroke()
+          ctx.strokeStyle = '#c9d5ea'
+          ctx.lineWidth = 2
+          ctx.stroke()
+        }
+      }
       if (layered) {
         for (let k = 1; k <= 3; k++) {
           const v = (k - ((e.trans * 2) % 1)) / 3.5
@@ -1067,7 +1110,8 @@ export function createOverlay(
     get teaching() {
       return hints.teaching
     },
-    reset() {
+    reset(next = initialEncounter) {
+      encounter = next
       hints.reset()
       history.reset()
       prior = 0

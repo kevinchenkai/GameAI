@@ -2,7 +2,7 @@
 
 **建议先听清战斗，再加入一条低音量的背景音乐。** 第九轮沿用 M0 的 60 秒、输入、伤害、计分和回放。先比较手机外放，再决定哪些变化保留。
 
-[16 秒音效 A/B 样片](audio/SF2-SFX-AB.mp4) · [第八轮复盘](../replay/ROUND_08.md) · [炮舰解体](GUNSHIP_DEBRIS.md) · [蓄能与提示](FIRE_IN.md)
+[16 秒音效 A/B 样片](audio/SF2-SFX-AB.mp4) · [第八轮复盘](../replay/m0/ROUND_08.md) · [炮舰解体](GUNSHIP_DEBRIS.md) · [蓄能与提示](FIRE_IN.md)
 
 ## 怎么听
 

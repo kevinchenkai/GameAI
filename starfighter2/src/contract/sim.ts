@@ -45,7 +45,7 @@ export interface Tuning {
 }
 
 /** m1b / m1 断环突围 180 秒；m0 断环突袭 60 秒。保留两份炮舰回归关卡。 */
-export type LevelId = 'm1b' | 'm1' | 'm0' | 'gunship-01' | 'stub-gunship-01'
+export type LevelId = import('./h1').H1Id | import('./h1').StageId | 'm1b' | 'm1' | 'm0' | 'gunship-01' | 'stub-gunship-01'
 
 export interface SimMode {
   /** lift：默认（抬指 + 满锁 + 超时）；auto：兜底，首锁后定时自动发射。 */
@@ -55,6 +55,10 @@ export interface SimMode {
 }
 
 export interface SimInit {
+  /** 仅供试飞页重放旧的 h1.1 录制。新开局不设置。 */
+  h1Revision?: 'h1.1'
+  /** Preserved on H2.1 and H2.2 replay takeover. Omit for live stages. */
+  h2Revision?: 'h2.1' | 'h2.2'
   seed: number
   levelId: LevelId
   mode?: SimMode
