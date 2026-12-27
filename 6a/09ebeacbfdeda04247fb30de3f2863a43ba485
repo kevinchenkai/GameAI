@@ -1,0 +1,19 @@
+starfighter2/docs/design/android-apk.md
+  s_bad1cc58a822f4::t_52d1e818540df1 218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "6a09ebeacbfdeda04247fb30de3f2863a43ba485",
+  "prompts": {},
+  "sessions": {
+    "s_bad1cc58a822f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2767756-346f-4a1e-bbfe-8214b97852f5",
+        "model": "unknown"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
