@@ -84,6 +84,33 @@ async function play(app) {
   await app.tap('start')
   await app.at('playing')
 }
+async function switchTo(app, lang) {
+  await app.tap('lang')
+  await app.page.waitForFunction((want) => window.__calls.at(-1)?.data.lang === want, lang)
+}
+// The first stage is covered by the plain and perf exports.
+async function exportStage(browser, id) {
+  const app = await open(browser, '/')
+  await app.ready()
+  await app.tap('choose')
+  await app.at('levels')
+  await app.page.locator(`#missions [data-mission=${id}]`).tap()
+  await app.at('title')
+  assert.equal((await app.screen()).state, 'title')
+  await play(app)
+  await app.page.waitForTimeout(1200)
+  assert.equal(await app.back(), 'done')
+  await app.tap('save')
+  await app.page.waitForFunction(() => window.__calls.some((c) => c.method === 'saveReplay'))
+  const [{ name, json }] = await app.calls('saveReplay')
+  const replay = JSON.parse(json)
+  assert(replay.ticks > 0 && replay.init.levelId === id)
+  assert.equal(name, `sf2-${id}-${replay.ticks}.json`)
+  assert.equal(await app.back(), 'again')
+  assert.equal(await app.back(), 'done')
+  await app.at('title')
+  assert.deepEqual(app.seen.errors, [])
+}
 
 const cases = {
   async 'back press, zh'(browser) {
@@ -109,18 +136,114 @@ const cases = {
     await app.at('title')
     assert.deepEqual(app.seen.errors, [])
   },
-  async 'result and live language switch, en'(browser) {
-    const app = await open(browser, '/?replay=pressure&at=57', { locale: 'en-US' })
+  async 'result and live language switch'(browser) {
+    const app = await open(browser, '/?replay=pressure&at=57')
     await app.at('result')
-    assert.deepEqual(await app.screen(), { state: 'result', ready: true, lost: false, lang: 'en' })
+    assert.deepEqual(await app.screen(), { state: 'result', ready: true, lost: false, lang: 'zh' })
     assert.equal(await app.back(), 'done')
     await app.at('title')
-    await app.tap('lang')
-    await app.page.waitForFunction(() => window.__calls.at(-1)?.data.lang === 'zh')
+    await switchTo(app, 'en')
     await play(app)
     assert.equal(await app.back(), 'done')
-    assert.equal((await app.screen()).lang, 'zh')
+    assert.equal((await app.screen()).lang, 'en')
   },
+  async 'Chinese first, then the saved choice, on an English system'(browser) {
+    const app = await open(browser, '/', { locale: 'en-US' })
+    await app.ready()
+    assert.equal(await app.page.evaluate(() => navigator.language), 'en-US')
+    assert.equal((await app.screen()).lang, 'zh')
+    assert.match(await app.page.locator('#start').innerText(), /[\u4e00-\u9fff]/)
+    for (const lang of ['en', 'zh']) {
+      await switchTo(app, lang)
+      await app.page.reload()
+      await app.ready()
+      assert.equal((await app.screen()).lang, lang)
+      assert.equal(/[\u4e00-\u9fff]/.test(await app.page.locator('#start').innerText()), lang === 'zh')
+    }
+  },
+  async 'no storage'(browser) {
+    const app = await open(browser, '/', {
+      before: () => {
+        Object.defineProperty(window, 'localStorage', {
+          get() {
+            throw new DOMException('denied', 'SecurityError')
+          },
+        })
+      },
+    })
+    await app.ready()
+    await play(app)
+    assert.equal(await app.back(), 'done')
+    assert.deepEqual(app.seen.errors, [])
+  },
+  async 'window focus lost'(browser) {
+    const app = await open(browser, '/')
+    await app.ready()
+    const blur = () => app.page.evaluate(() => window.__sf2Blur())
+    await blur()
+    assert.equal((await app.screen()).state, 'title')
+    await play(app)
+    await blur()
+    await app.at('paused')
+    // Coming back must not count as the first of two back presses.
+    assert.equal(await app.back(), 'again')
+    await blur()
+    assert.equal((await app.screen()).state, 'paused')
+    assert.equal(await app.back(), 'again')
+    await app.tap('continue')
+    await app.at('playing')
+  },
+  async 'audio sleeps in the background'(browser) {
+    const app = await open(browser, '/', {
+      before: () => {
+        window.__audio = []
+        window.AudioContext = class extends window.AudioContext {
+          constructor(...options) {
+            super(...options)
+            window.__audio.push(this)
+          }
+        }
+      },
+    })
+    await app.ready()
+    await play(app)
+    const all = (state) => app.page.waitForFunction((s) => window.__audio.length && window.__audio.every((c) => c.state === s), state)
+    const show = (visible) =>
+      app.page.evaluate((v) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: !v })
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: v ? 'visible' : 'hidden' })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, visible)
+    await all('running')
+    for (const round of [1, 2]) {
+      await show(false)
+      await all('suspended')
+      assert.equal((await app.screen()).state, 'paused', `round ${round}`)
+      await show(true)
+      await all('running')
+      await app.tap('continue')
+      await app.at('playing')
+      await app.page.waitForFunction(() => document.querySelector('#sound').dataset.status === 'ready')
+    }
+    assert.deepEqual(app.seen.errors, [])
+  },
+  async 'level picker, back'(browser) {
+    const app = await open(browser, '/')
+    await app.ready()
+    for (const round of [1, 2]) {
+      await app.tap('choose')
+      await app.at('levels')
+      // The shell needs this report to take over back before it is pressed.
+      assert.deepEqual(await app.screen(), { state: 'levels', ready: true, lost: false, lang: 'zh' }, `round ${round}`)
+      assert.equal(await app.back(), 'done')
+      await app.at('title')
+      assert.equal(await app.page.locator('#levels').isVisible(), false)
+      assert.equal(await app.back(), 'none')
+    }
+    await play(app)
+  },
+  'stage export, ice': (browser) => exportStage(browser, 'ice'),
+  'stage export, corona': (browser) => exportStage(browser, 'corona'),
   async 'replay export, reload'(browser) {
     const app = await open(browser, '/?perf=1')
     for (const round of [1, 2]) {
@@ -140,8 +263,9 @@ const cases = {
     assert.equal(app.seen.downloads, 0)
   },
   async 'plain replay export, en'(browser) {
-    const app = await open(browser, '/', { locale: 'en-US' })
+    const app = await open(browser, '/', { before: () => localStorage.setItem('sf2.lang', 'en') })
     await app.ready()
+    assert.equal((await app.screen()).lang, 'en')
     await play(app)
     await app.page.waitForTimeout(1200)
     assert.equal(await app.back(), 'done')
@@ -182,6 +306,15 @@ const cases = {
     await app.page.waitForSelector('#start:enabled')
     assert.equal((await app.screen()).lost, false)
     assert.equal(await app.back(), 'none')
+    // Losing the graphics closes the level picker first, so back still offers the reload.
+    await app.tap('choose')
+    await app.at('levels')
+    const again = await loseGraphics(app)
+    await app.page.waitForSelector('#start:disabled')
+    assert.deepEqual(await app.screen(), { state: 'title', ready: true, lost: true, lang: 'zh' })
+    assert.equal(await app.back(), 'lost')
+    await again.evaluate((lose) => lose.restoreContext())
+    await app.page.waitForSelector('#start:enabled')
     await play(app)
   },
   async 'script failure, then retry'(browser) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ./pack.sh --web starfighter2-m1-v1.3 --type perf
+# ./pack.sh --web starfighter2-v2.0 --type perf
 # 从指定提交重建 H5，校验后打成 APK。不使用现有 dist/，不推送、不上传、不部署。
 # --web worktree 改用工作区里未提交的 H5，只能打 debug 和 perf 测试包。
 # --type release 只接受 H5 发布标签，并从钥匙串读取签名密码，系统会弹窗请你确认。
@@ -8,6 +8,14 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 here="$PWD"
 fail() { printf '打包中止：%s\n' "$*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }
+# H5 发布标签的版本和清单名。starfighter2-v2.0 对应 V2.0，旧式 starfighter2-m1-v1.4 对应 M1.4，首版的清单叫 M1。
+release_tag() {
+  [[ "$1" =~ ^starfighter2-(m[0-9]+-)?v([0-9.]+)$ ]] || return 1
+  tag_version="${BASH_REMATCH[2]}"
+  tag_manifest="V$tag_version"
+  [[ -z "${BASH_REMATCH[1]-}" ]] || tag_manifest="M$tag_version"
+  [[ "$tag_manifest" != M1.0 ]] || tag_manifest=M1
+}
 
 web='' type=''
 while (($#)); do
@@ -24,9 +32,9 @@ done
 name="$(node -p 'require("./version.json").versionName')"
 code="$(node -p 'require("./version.json").versionCode')"
 if [[ "$type" == release ]]; then
-  [[ "$web" =~ ^starfighter2-m[0-9]+-v([0-9.]+)$ ]] && git show-ref --verify --quiet "refs/tags/$web" ||
-    fail 'release 只接受 H5 发布标签，例如 starfighter2-m1-v1.3'
-  [[ "$name" == "${BASH_REMATCH[1]}-b"* ]] || fail "version.json 的 $name 与 $web 不是同一个版本"
+  release_tag "$web" && git show-ref --verify --quiet "refs/tags/$web" ||
+    fail 'release 只接受 H5 发布标签，例如 starfighter2-v2.0'
+  [[ "$name" == "$tag_version-b"* ]] || fail "version.json 的 $name 与 $web 不是同一个版本"
 fi
 
 export JAVA_HOME="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
@@ -101,7 +109,7 @@ grep -E 'Tests |本地检查通过' "$tmp/h5.log" || true
 dist="$tmp/h5/dist"
 no_links "$dist"
 hashes "$dist" >"$tmp/web.sha256"
-extra="$(sed 's/^[0-9a-f]*  //' "$tmp/web.sha256" | grep -vE '^\./(index\.html|assets/[^/]+\.(js|css|glb)|assets/bwv847-[^/]+\.mp3|replays/(i1|i2|locker|pressure)\.json)$' || true)"
+extra="$(sed 's/^[0-9a-f]*  //' "$tmp/web.sha256" | grep -vE '^\./(index\.html|assets/[^/]+\.(js|css|glb|webp)|assets/bwv847-[^/]+\.mp3|replays/(i1|i2|locker|pressure)\.json)$' || true)"
 [[ -z "$extra" ]] || fail "H5 产物里有发布范围以外的文件：$extra"
 
 # 与仓库里的发布清单比对。指定的提交带发布标签时必须一致。
@@ -113,10 +121,8 @@ done
 if [[ "$web" != worktree ]]; then
   tags="$(git tag --points-at "$commit")"
   while IFS= read -r tag; do
-    [[ "$tag" =~ ^starfighter2-m[0-9]+-v([0-9.]+)$ ]] || continue
-    want="M${BASH_REMATCH[1]}"
-    [[ "$want" != M1.0 ]] || want=M1
-    [[ "$known" == "$want" ]] || fail "$tag 的产物与发布清单 $want 不一致，或清单缺失"
+    release_tag "$tag" || continue
+    [[ "$known" == "$tag_manifest" ]] || fail "$tag 的产物与发布清单 $tag_manifest 不一致，或清单缺失"
   done <<<"$tags"
 fi
 if [[ -n "$known" ]]; then echo "与发布清单 $known 逐字节一致，共 $(grep -c . "$tmp/web.sha256") 个文件"

@@ -32,6 +32,30 @@
     return
   }
 
+  // The app opens in Chinese whatever the system language. The switch in the hangar saves the player's choice.
+  try {
+    if (!localStorage.getItem('sf2.lang')) localStorage.setItem('sf2.lang', 'zh')
+  } catch {
+    /* Storage is optional. */
+  }
+
+  // A silent AudioContext still holds the CPU awake. Let it sleep while the page cannot be seen.
+  let contexts = []
+  let asleep = []
+  if (window.AudioContext) {
+    window.AudioContext = class extends window.AudioContext {
+      constructor(...options) {
+        super(...options)
+        contexts = contexts.filter((context) => context.state !== 'closed').concat(this)
+      }
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    const [from, to] = document.hidden ? [contexts.filter((c) => c.state === 'running'), 'suspend'] : [asleep, 'resume']
+    asleep = document.hidden ? from : []
+    for (const context of from) if (context.state !== 'closed') context[to]().catch(() => {})
+  })
+
   // Time of the first back press on the pause screen. Zero would arm it during the first two seconds.
   let armed = -Infinity
   let last = ''
@@ -61,6 +85,11 @@
     button.click()
     return read().state === next ? 'done' : 'none'
   }
+  // Recents and the notification shade take the window focus, but the page stays visible and hears nothing.
+  window.__sf2Blur = () => {
+    armed = -Infinity
+    if (read().state === 'playing') press('pause', 'paused')
+  }
   // Says what one back press did. For 'none' the shell leaves the app, so back is never swallowed.
   // A call that runs after its deadline does nothing: the shell has already left.
   window.__sf2Back = (deadline = Infinity) => {
@@ -68,6 +97,7 @@
     if (!ready || Date.now() > deadline) return 'none'
     if (lost) return state === 'paused' ? 'lost-run' : 'lost'
     if (state === 'playing') return press('pause', 'paused')
+    if (state === 'levels') return press('close-levels', 'title')
     if (state !== 'paused' && state !== 'result') return 'none'
     if (state === 'paused' && performance.now() - armed > 2000) {
       armed = performance.now()

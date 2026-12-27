@@ -34,7 +34,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
-import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -61,7 +60,8 @@ public class Sf2Shell extends Plugin {
     private Toast toast;
     private boolean scripted;
     private boolean playing;
-    private boolean english = !"zh".equals(Locale.getDefault().getLanguage());
+    /** Chinese until the page reports, the same default as shell.js. */
+    private boolean english;
     /** When the page that last reported was opened. Reports from older pages are dropped. */
     private double page;
     /** Changes whenever a back press is settled, so a late answer finds nothing to act on. */
@@ -80,6 +80,9 @@ public class Sf2Shell extends Plugin {
         WebView web = bridge.getWebView();
         web.getSettings().setTextZoom(100);
         web.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> excludeGestures());
+        web.getViewTreeObserver().addOnWindowFocusChangeListener((focused) -> {
+            if (!focused) web.evaluateJavascript("window.__sf2Blur && window.__sf2Blur()", null);
+        });
 
         // Runs on every page load, before the page and before Capacitor's own bridge script.
         scripted = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);

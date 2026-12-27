@@ -14,6 +14,7 @@
 | `h1.2/round-01/` | 3 份 iPhone 片段 | [破冰犁、录点与回扫、冕蚀](h1.2/round-01/README.md) |
 | `h1.2/round-01/paired/` | 1 份同输入对照 | [双锚 B 版](h1.2/round-01/README.md#同输入对照) |
 | `m1/` | 10 份手机实玩，首轮 A，后九轮 B | [第一轮](m1/M1_01.md) · [第五、六轮合并](m1/M1_06.md) · [第十轮](m1/M1_10.md) |
+| `apk/perf/round-1/` | 3 份小米 APK 整关实玩 | [v2.0 perf 包三关连飞，60 与 120 Hz](apk/perf/round-1/README.md) |
 | `m1/apk/` | 2 份小米 APK 实玩 | [第一轮](m1/apk/APK_01.md) · [全屏复测](m1/apk/APK_02.md) |
 | `m0/` | 11 份手机实玩，另有 7 份推演在 `round-06/` 至 `round-08/` | [前两轮](m0/ROUND_02.md) · [第十一轮](m0/ROUND_11.md) |
 | `m0/mac/` | 2 份桌面实玩 | [第一轮](m0/mac/MAC_01.md) · [第二轮](m0/mac/MAC_02.md) |
