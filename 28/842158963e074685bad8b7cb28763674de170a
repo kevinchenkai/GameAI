@@ -1,0 +1,19 @@
+starfighter2/android-app/version.json
+  s_ca316eacaa078e::t_a9e357a7ea77d7 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "28842158963e074685bad8b7cb28763674de170a",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "unknown"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
