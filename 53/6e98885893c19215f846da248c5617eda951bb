@@ -1,0 +1,49 @@
+starfighter2/tools/music/master.py
+  s_ca316eacaa078e::t_4025f504b4ca59 3,34-45,47-55,71-78,80-82
+  s_ca316eacaa078e::t_5de21e5084fc30 46
+starfighter2/android-app/contract.mjs
+  s_ca316eacaa078e::t_bbd1097977060a 19,102
+starfighter2/android-app/pack.sh
+  s_ca316eacaa078e::t_bbd1097977060a 112
+starfighter2/deploy.sh
+  s_ca316eacaa078e::t_35e236a9cea6f7 36,51-61,80,87-98,110-111,114
+  s_ca316eacaa078e::t_f71a65273f1339 30-34
+starfighter2/tools/art/campaign-browser.ts
+  s_ca316eacaa078e::t_bbd1097977060a 76,84-85,164,173
+starfighter2/ops/starfighter2.conf
+  s_ca316eacaa078e::t_35e236a9cea6f7 1-14
+starfighter2/src/audio/music.ts
+  s_ca316eacaa078e::t_bbd1097977060a 2-4
+starfighter2/docs/releases/V2.2.sha256
+  s_ca316eacaa078e::t_bf360269bf66e4 1-27
+starfighter2/tests/engine/music.test.ts
+  s_ca316eacaa078e::t_bbd1097977060a 226
+starfighter2/tools/art/browser.ts
+  s_ca316eacaa078e::t_bbd1097977060a 296,500,509,605-606,610
+starfighter2/tools/sim/h25-review.ts
+  s_ca316eacaa078e::t_bbd1097977060a 420
+starfighter2/README.md
+  s_ca316eacaa078e::t_49200f4251a80d 5-7
+starfighter2/android-app/version.json
+  s_ca316eacaa078e::t_e6ba667f14742b 1
+starfighter2/docs/V2.2_FINAL.md
+  s_ca316eacaa078e::t_7cc1e18a249b64 1-29
+starfighter2/docs/tech/AUDIO_V3.md
+  s_ca316eacaa078e::t_f5130258c7df6d 3-4,13-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "536e98885893c19215f846da248c5617eda951bb",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
