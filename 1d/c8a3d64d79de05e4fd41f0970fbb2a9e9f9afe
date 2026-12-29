@@ -1,0 +1,27 @@
+starfighter2/docs/V2.3_CHECKS.md
+  s_ca316eacaa078e::t_5bddc57003ae98 1,60,68,80-120
+starfighter2/README.md
+  s_ca316eacaa078e::t_5bddc57003ae98 3,5-7
+starfighter2/docs/HISTORY.md
+  s_ca316eacaa078e::t_5bddc57003ae98 5-8
+starfighter2/android-app/README.md
+  s_ca316eacaa078e::t_5bddc57003ae98 5
+starfighter2/docs/releases/Android-2.3-b1.txt
+  s_ca316eacaa078e::t_5bddc57003ae98 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "1dc8a3d64d79de05e4fd41f0970fbb2a9e9f9afe",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
