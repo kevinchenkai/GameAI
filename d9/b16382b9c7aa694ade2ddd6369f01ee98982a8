@@ -1,0 +1,75 @@
+starfighter2/src/main.ts
+  s_ca316eacaa078e::t_acd55f05d7f5ce 1,27-28,94-111,145,169,369-372,375-376,541,656,660,752-753
+starfighter2/src/style.css
+  s_ca316eacaa078e::t_acd55f05d7f5ce 269-275
+starfighter2/docs/V2.3_CHECKS.md
+  s_ca316eacaa078e::t_f7d172dc90b679 1,3,5-10,42,62,67-78,80
+  s_ca316eacaa078e::t_846947355efc94 48-61,63-66,79
+  s_ca316eacaa078e::t_f521ec1241329f 2,4,11-41,43-47
+starfighter2/README.md
+  s_ca316eacaa078e::t_f7d172dc90b679 3,5,9,17,21,24-25,27,29-30,33,35
+  s_ca316eacaa078e::t_58036b27bb4ebb 37,39-40,42,44
+starfighter2/src/audio/music.ts
+  s_ca316eacaa078e::t_acd55f05d7f5ce 12,35
+starfighter2/src/render/range.ts
+  s_ca316eacaa078e::t_acd55f05d7f5ce 154,158-160,538
+starfighter2/tools/art/campaign-browser.ts
+  s_ca316eacaa078e::t_5dfb50454717d3 9,182-188,200,209,220,228-234,236,238,243-246,250,254
+  s_ca316eacaa078e::t_22bcf34715b709 60-68,74,78
+  s_ca316eacaa078e::t_408fc7b8bead24 31-59,69-73,75-77,79-80,303-307
+starfighter2/docs/releases/V2.3.sha256
+  s_ca316eacaa078e::t_f7d172dc90b679 1-27
+starfighter2/docs/CONTRACTS.md
+  s_ca316eacaa078e::t_3632b97358cfd9 254-257
+  s_ca316eacaa078e::t_d97f9668f8f239 112,116
+starfighter2/tools/art/browser.ts
+  s_ca316eacaa078e::t_5dfb50454717d3 487-490,522,524-525,551-552
+starfighter2/src/render/campaign.ts
+  s_ca316eacaa078e::t_acd55f05d7f5ce 66
+starfighter2/src/contract/replay.ts
+  s_ca316eacaa078e::t_acd55f05d7f5ce 8-10
+starfighter2/package.json
+  s_ca316eacaa078e::t_acd55f05d7f5ce 3
+starfighter2/tests/engine/session.test.ts
+  s_ca316eacaa078e::t_5dfb50454717d3 24-36
+starfighter2/src/h1/world.ts
+  s_ca316eacaa078e::t_acd55f05d7f5ce 181-182,313
+starfighter2/index.html
+  s_ca316eacaa078e::t_acd55f05d7f5ce 68
+starfighter2/src/ui/i18n.ts
+  s_ca316eacaa078e::t_acd55f05d7f5ce 73-76
+starfighter2/src/render/swift.ts
+  s_ca316eacaa078e::t_acd55f05d7f5ce 23,30-41
+AGENTS.md
+  s_ca316eacaa078e::t_dd3f70c4f374d5 19
+starfighter2/AGENTS.md
+  s_ca316eacaa078e::t_ff9506dd692b5a 1-28
+starfighter2/CLAUDE.md
+  s_ca316eacaa078e::t_f1d128cc93653e 1
+starfighter2/docs/DEVELOPMENT.md
+  s_ca316eacaa078e::t_8eb518b251c40c 1-88
+starfighter2/docs/HISTORY.md
+  s_ca316eacaa078e::t_942dc3c1247a21 1-47
+starfighter2/docs/replay/README.md
+  s_ca316eacaa078e::t_3fc70716405b77 3,7
+starfighter2/package-lock.json
+  s_ca316eacaa078e::t_c3fc920466328f 3,9
+starfighter2/tools/art/load-order.mjs
+  s_ca316eacaa078e::t_b8c0b7212bc7cb 1-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "d9b16382b9c7aa694ade2ddd6369f01ee98982a8",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
