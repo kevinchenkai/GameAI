@@ -2,7 +2,7 @@
 
 用 Capacitor 9.2.1 把 H5 生产构建装进 APK，离线运行。方案、验收标准和决策见 [android-apk.md](../docs/design/android-apk.md)。
 
-**正式版 2.2-b1（8）已通过 KK 验收。** [正式归档与重建](../docs/V2.2_FINAL.md#android-正式归档) · [签名包构建记录](../docs/releases/Android-2.2-b1.txt) · `starfighter2-android-v2.2-b1`。Android 标签用于检出壳工程，打包命令的 `--web` 使用 H5 标签 `starfighter2-v2.2`。
+**正式版 2.3-b1（9）已通过 KK 真机验收。** [正式归档与重建](../docs/V2.3_CHECKS.md#android-正式归档) · [签名包构建记录](../docs/releases/Android-2.3-b1.txt) · `starfighter2-android-v2.3-b1`。Android 标签用于检出壳工程，打包命令的 `--web` 使用 H5 标签 `starfighter2-v2.3`。机库显示 `H5 v2.3.0 · APK v2.3-b1 (9)`，APK 版本来自系统安装信息。
 
 历史记录包括[首轮测试](../docs/replay/m1/apk/APK_01.md)、[全屏测试](../docs/replay/m1/apk/APK_02.md)和[三关版测试](../docs/replay/apk/perf/round-1/README.md)。
 

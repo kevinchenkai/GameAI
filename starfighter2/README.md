@@ -1,8 +1,10 @@
 # Star Fighter 2 · 断环突袭
 
-**[H5 v2.3 正式版](https://g.ismayday.mobi/starfighter2/)** · [冻结记录与限速实测](docs/V2.3_CHECKS.md) · [发布清单](docs/releases/V2.3.sha256) · `starfighter2-v2.3`。Android 已验收版本为 [v2.2-b1](docs/V2.2_FINAL.md#android-正式归档)。
+**[H5 v2.3 正式版](https://g.ismayday.mobi/starfighter2/)** · [冻结记录与限速实测](docs/V2.3_CHECKS.md) · [发布清单](docs/releases/V2.3.sha256) · `starfighter2-v2.3`。
 
-三关各 180 秒，另有 60 秒练习。拖动战机，主炮自动攻击。用准星扫过下层目标，移开仍保锁，抬指齐射。机库可选关、切换中英文，并在最高分旁查看 H5 版本。
+**Android v2.3-b1 正式版** · [真机验收与归档](docs/V2.3_CHECKS.md#android-正式归档) · [构建记录](docs/releases/Android-2.3-b1.txt) · `starfighter2-android-v2.3-b1`。KK 已验收，机库在最高分下方显示 H5 与 APK 版本。
+
+三关各 180 秒，另有 60 秒练习。拖动战机，主炮自动攻击。用准星扫过下层目标，移开仍保锁，抬指齐射。机库可选关、切换中英文。网页版在最高分右侧显示 H5 版本。
 
 ## 本地启动
 

@@ -2,6 +2,10 @@
 
 [当前版本](../README.md) · 各条描述以发布当时的构建为准。
 
+**Android v2.3-b1 正式版**　[验收与重建](V2.3_CHECKS.md#android-正式归档) · [构建记录](releases/Android-2.3-b1.txt) · `starfighter2-android-v2.3-b1`。KK 已通过真机验收。机库同时显示 H5 与 APK 版本，签名 APK 与 2.2-b1 同为 8,881,652 字节。
+
+**H5 v2.3 正式版**　[冻结记录与限速对照](V2.3_CHECKS.md) · [发布清单](releases/V2.3.sha256) · `starfighter2-v2.3`。机库优先加载雨燕，显示版本及当前曲名，普通回放保留录制版本和主包信息。
+
 **Android v2.2 正式版**　[验收与重建](V2.2_FINAL.md#android-正式归档) · [构建记录](releases/Android-2.2-b1.txt) · `starfighter2-android-v2.2-b1`。KK 已验收，签名 APK 为 8.88 MB，较 v2.1 减少 18.9%。
 
 **H5 v2.2 正式版 · [轻量化与 APK 交接](V2.2_FINAL.md)**　[发布清单](releases/V2.2.sha256) · `starfighter2-v2.2`　[断环突围](../src/assets/sf2-ring.m4a) · [冰彗裂谷](../src/assets/sf2-rift.m4a) · [日冕回声](../src/assets/sf2-corona.m4a)。三关采用 AAC-LC 立体声配乐，每曲 180 秒。Web 传输的模型采用无损压缩。

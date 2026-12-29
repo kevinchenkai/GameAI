@@ -1,0 +1,43 @@
+apk            sf2-2.3-b1-web-d9b16382-release.apk
+sha256         ba7107f7a4077533b6dc37ff95443661139fee6bc44b02dd1762fb1e86f3d38f
+web            starfighter2-v2.3 d9b16382b9c7aa694ade2ddd6369f01ee98982a8
+web release    V2.3
+shell          68ba8d1af651b2df1e54e2628b6fe2bebceb6cf4 源码摘要 7dee53f2f87e31ef7618f13e151d19f7f2ed2e236ad5f080c0eddf2daa19b52f
+version        2.3-b1 (9)
+package        mobi.ismayday.starfighter2
+certificate    f6ee1e02baf87f2caa24b97b3ef7e8c80d138192059c4f52baeca4f4ab3f4f2f
+node           v26.15.0
+capacitor      9.2.1
+build-tools    37.0.0
+
+包内网页文件：
+a4c19a12c8d7847de1433ca7876a19be5b4cd0c528d1285235265b0a52840ba0  ./assets/bwv847-Do0BhI-X.mp3
+0f1632bd2ee762f9764468938687b3f5738a4e4a0462a42423c00462439bb8e2  ./assets/corona-v2-vfpT9bee.glb
+8b50dedd5f231e0de2fc04ed4f1d7b3da4da7c4b3cf50ea8dbe58905f58ef0c1  ./assets/dock-v1-CScH46P2.glb
+4fd28f5d4b00ad9cb98b255733343881d22e2950030e0e8aa10eb8c2356e6e02  ./assets/frost-BuZ5DLIO.webp
+119e462923637650c60bbc8262efc48899a67f4bfac781fe5516cf2012deffe2  ./assets/gunship-debris-Cn7XRzKP.glb
+4a877d3016d1be111eccdd393464242b55ef047407cfe970c36cea1010398859  ./assets/gunship-v2-C7JzKPaT.glb
+16fe09760ebde917a3334d3914a375bc97ab86123284b8ec6f492382f6faa059  ./assets/heliostat-v1-BOVhfOMa.glb
+1b2d851db770cf6e788495fe725b9ccdcfa5648ff47759b909b772dd1f75f4a1  ./assets/ice-v3-wEosfZTw.glb
+ce0198ac72965d53eee070d729f36684bbd6f4ddd58c2e6a19e921a2a95a0b89  ./assets/index-CXMr5uKE.js
+4eca1f3035afda43e004f7cdb0dbca4ec385eda048ab9fc2803190c67c4497a3  ./assets/index-nVdsvBcD.css
+3b4994ce28ce5c1499d1aebc728e78984c29dd21baefcee8844507cca536d212  ./assets/rift-sky-yRGg6k1P.webp
+ee461ebeedcadd2d3b40d35de4378b7a5c3e2aa6f2118552e6a933152640cb3d  ./assets/rift-v1-CcGrVg2C.glb
+2eb79a10bdd9fdb4e07d185560c9568951384763d125a2035375b4a484971aa3  ./assets/sf2-corona-EAipIqI3.m4a
+6cb818090254915536a61b0998653a5819a095ce5e6ae5571555f17e429db272  ./assets/sf2-rift-DV-3TBhO.m4a
+671be734bcd116b494f7d04bab9b42916d03dc30718a0153675b468a9fc14109  ./assets/sf2-ring-BiSMGIIY.m4a
+42dc92252bc1492166a63d399b2c08d5cb6427d8f433848b45f3ea583c900489  ./assets/swift-v2-CVYgwkW8.glb
+59abeabcd54ad50549bb449a08ab5593307ddd1ee6d21862a6299363f2f5aed9  ./assets/three-core-CcrnLaj0.js
+bf5608da523f3dd2d186c4783e764aec3b305a06ef062db9d90e64ec62ad6187  ./assets/three-webgl-DCLkamt9.js
+bae16d8b7b5d741aa365abc65b3bb4b9358343efcb10a695f401e5dc81bc363e  ./assets/umbra-sky-GrgQCYcO.webp
+7eb614ed13825cedbf4da632ccb71cc266085b5dffbc51497999b9542dbb3534  ./assets/units-v1-C8ikfDMa.glb
+545fd4507af3b1838ad71ea3173f83ef3e5fdff22d0eaea2d185639b4b61e0e6  ./assets/warm.worker-DUoe5BwW.js
+fb351f4a0af9386f9f1fb56b3d64c806395baa15535b58c2280bd9d4a4983a03  ./assets/wings-v1-CRePr1EW.glb
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./cordova.js
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./cordova_plugins.js
+0ae2ee538d86664cb0b1d8da4fc7b83b6dfa67fca76386a5d134ce7937bb920b  ./index.html
+7ab6c8251a37869d00ce0c60a1f62b3ffdbf36caa4c3ddc768406ca34c03bb38  ./replays/i1.json
+4a67f4571e58cb68adc55be5a0b57b1695d462678f3157d867aa56fba65b1d49  ./replays/i2.json
+b6257515926412585df984e53adc03c7c0a3a2a6d411e8dbd13dc410bf40a23f  ./replays/locker.json
+831f7c3ba6f30f37891a531a194faf13ec39eb30837ec8b4ca549841d85bfbb7  ./replays/pressure.json
+bdb731101d3d916b3748cbace89c788ff7cd65586eeba8e8982c8be311f50e52  ./webview.html
