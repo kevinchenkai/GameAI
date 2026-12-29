@@ -16,6 +16,7 @@ const types = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
 }
 const fakeBridge = () => {
   window.__calls = []
@@ -98,6 +99,7 @@ async function exportStage(browser, id) {
   await app.at('title')
   assert.equal((await app.screen()).state, 'title')
   await play(app)
+  await app.page.waitForSelector('#music[data-status=playing]')
   await app.page.waitForTimeout(1200)
   assert.equal(await app.back(), 'done')
   await app.tap('save')

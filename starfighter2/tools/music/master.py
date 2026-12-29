@@ -1,5 +1,6 @@
 """Rebuild the three scores and four mono layers from the local AudioGen WAVs."""
 from pathlib import Path
+import argparse
 import array
 import json
 import subprocess
@@ -30,10 +31,28 @@ def score(name):
     output = render(name, '-af', filters + second + ',aresample=48000,apad,atrim=end_sample=8640000',
                     '-c:a', 'pcm_s16le', master)
     print(name, output.stderr.decode().split('Output Integrated:')[-1].strip(), flush=True)
-    for path, quality in [(MASTERS, ['-q:a', '2']), (ROOT / 'src/assets', ['-b:a', '112k', '-ar', '44100'])]:
-        subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', str(master),
-                        '-map_metadata', '-1', '-c:a', 'libmp3lame', *quality,
-                        str(path / f'sf2-{name}.mp3')], check=True)
+    subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', str(master),
+                    '-map_metadata', '-1', '-c:a', 'libmp3lame', '-q:a', '2',
+                    str(master.with_suffix('.mp3'))], check=True)
+
+
+def game_track(name):
+    # Encode directly from the stereo master. Match the previous in-game loudness.
+    # AudioToolbox is only required when remastering, never during a web or APK build.
+    master = MASTERS / f'sf2-{name}.wav'
+    target = ROOT / f'src/assets/sf2-{name}.m4a'
+    subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', str(master),
+                    '-map_metadata', '-1', '-af', 'volume=-0.4dB', '-ar', '44100', '-ac', '2',
+                    '-c:a', 'aac_at', '-aac_at_mode', 'cbr', '-b:a', '80k',
+                    '-movflags', '+faststart', str(target)], check=True)
+    probe = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'a:0',
+                                     '-show_streams', '-of', 'json', str(target)])
+    stream = json.loads(probe)['streams'][0]
+    if (stream['codec_name'] != 'aac' or stream['profile'] != 'LC' or stream['channels'] != 2
+            or stream['sample_rate'] != '44100' or abs(float(stream['duration']) - 180) > .1
+            or target.stat().st_size > 1_900_000):
+        raise ValueError(f'Unexpected AAC output: {target}')
+    print(target.name, target.stat().st_size, 'bytes')
 
 
 def effect(name, start, duration, cutoff):
@@ -49,9 +68,15 @@ def effect(name, start, duration, cutoff):
 
 
 if __name__ == '__main__':
-    effect('pulse', .033, .14, 115)
-    effect('salvo', .029, .51, 80)
-    effect('boost', .04, .89, 65)
-    effect('breach', .067, 1.14, 46)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--game-only', action='store_true', help='Use existing mastered WAVs')
+    args = parser.parse_args()
+    if not args.game_only:
+        effect('pulse', .033, .14, 115)
+        effect('salvo', .029, .51, 80)
+        effect('boost', .04, .89, 65)
+        effect('breach', .067, 1.14, 46)
     for track in ('ring', 'rift', 'corona'):
-        score(track)
+        if not args.game_only:
+            score(track)
+        game_track(track)

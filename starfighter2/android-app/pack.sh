@@ -109,7 +109,7 @@ grep -E 'Tests |本地检查通过' "$tmp/h5.log" || true
 dist="$tmp/h5/dist"
 no_links "$dist"
 hashes "$dist" >"$tmp/web.sha256"
-extra="$(sed 's/^[0-9a-f]*  //' "$tmp/web.sha256" | grep -vE '^\./(index\.html|assets/[^/]+\.(js|css|glb|webp)|assets/(bwv847|sf2-ring|sf2-rift|sf2-corona)-[^/]+\.mp3|replays/(i1|i2|locker|pressure)\.json)$' || true)"
+extra="$(sed 's/^[0-9a-f]*  //' "$tmp/web.sha256" | grep -vE '^\./(index\.html|assets/[^/]+\.(js|css|glb|webp)|assets/bwv847-[^/]+\.mp3|assets/sf2-(ring|rift|corona)-[^/]+\.(mp3|m4a)|replays/(i1|i2|locker|pressure)\.json)$' || true)"
 [[ -z "$extra" ]] || fail "H5 产物里有发布范围以外的文件：$extra"
 
 # 与仓库里的发布清单比对。指定的提交带发布标签时必须一致。

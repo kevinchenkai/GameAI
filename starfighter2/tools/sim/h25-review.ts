@@ -417,7 +417,7 @@ async function pages(args: string[]) {
   const web = join(out, 'web'), sha = (p: string) => createHash('sha256').update(readFileSync(p)).digest('hex'), list = readdirSync(web, { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => join(e.parentPath, e.name).slice(web.length + 1)).sort()
   const known = existsSync(join(ROOT, 'dist')) && list.every(f => existsSync(join(ROOT, 'dist', f)) && sha(join(ROOT, 'dist', f)) === sha(join(web, f)))
   console.log(`录像 ${mine.size === 3 ? '手机原件' : '公开样本'}；${list.length} 个文件，${known ? '与 dist 逐字节相同' : '与 dist 不同'}；${engine}`)
-  const types: Record<string, string> = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg' }
+  const types: Record<string, string> = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' }
   const server = createServer((q, s) => { const f = decodeURIComponent(new URL(q.url!, 'http://x').pathname).slice(1) || 'index.html'; if (!list.includes(f)) { s.writeHead(404).end(); return } const type = types[extname(f)]; s.writeHead(200, type ? { 'content-type': type } : {}).end(readFileSync(join(web, f))) })
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r))
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/`

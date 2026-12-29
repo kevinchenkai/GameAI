@@ -223,7 +223,7 @@ it('requests only the selected stage, cancels old fetches and reuses a score acr
   const requests = vi.mocked(globalThis.fetch).mock.calls
   expect(requests.map(([, init]) => init!.signal!.aborted)).toEqual([true, true, false])
   expect(requests.map(([url]) => String(url).split('/').pop()?.split('?')[0]))
-    .toEqual(['sf2-ring.mp3', 'sf2-rift.mp3', 'sf2-corona.mp3'])
+    .toEqual(['sf2-ring.m4a', 'sf2-rift.m4a', 'sf2-corona.m4a'])
 })
 
 it('does not let an abandoned decode overwrite the next mission or mark it unavailable', async () => {

@@ -293,7 +293,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     page.on('pageerror', (e) => errors.push(e.message))
     const tracks: string[] = []
     page.on('request', (r) => {
-      if (r.url().includes('.mp3')) tracks.push(r.url())
+      if (/\.(?:m4a|mp3)$/.test(r.url())) tracks.push(r.url())
     })
     await page.goto(base + '?perf=1&guide=0&baseline=1')
     await page.waitForFunction(() => document.querySelector('#baseline')?.textContent?.includes('FPS'))
@@ -497,7 +497,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     const phoneTracks: string[] = []
     const playerRequests: string[] = []
     phone.on('request', (req) => {
-      if (req.url().includes('.mp3')) phoneTracks.push(req.url())
+      if (/\.(?:m4a|mp3)$/.test(req.url())) phoneTracks.push(req.url())
       if (req.url().includes('swift-v2-')) playerRequests.push(req.url())
     })
     // Delay both model packs and the entire soundtrack past the first wave.
@@ -506,7 +506,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
       releasePack = resolve
     })
     await phone.route(
-      /\/(?:wings-v1-.*\.glb|swift-v2-.*\.glb|sf2-ring-.*\.mp3)$/,
+      /\/(?:wings-v1-.*\.glb|swift-v2-.*\.glb|sf2-ring-.*\.m4a)$/,
       async (route) => {
         await delayed
         await route.continue()
@@ -602,12 +602,12 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     assert.equal(attempts.size, 6)
     for (const [url, n] of attempts) assert.equal(n, url.includes('gunship-v2-') ? 1 : 2)
     await phone.locator('#start').tap()
-    // No MP3 must still allow a full launch. Retrying should not require a page reload.
-    await phone.route('**/*.mp3', (route) => route.abort())
+    // No stage audio must still allow a full launch. Retrying should not require a page reload.
+    await phone.route('**/*.m4a', (route) => route.abort())
     await phone.locator('#music').tap()
     await phone.waitForSelector('#music[data-status=unavailable]')
     await phone.waitForSelector('#sound[data-status=ready]')
-    await phone.unroute('**/*.mp3')
+    await phone.unroute('**/*.m4a')
     await phone.locator('#music').tap()
     await phone.waitForSelector('#music[data-status=playing]')
     await interruptGraphics(phone)

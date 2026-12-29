@@ -27,8 +27,13 @@ if [[ ! -x node_modules/.bin/vite ]]; then npm ci --include=dev; fi
 npm run lint
 npm test
 npm run build
+# A release may pin the approved build before any remote writes.
+if [[ -n "${SF2_MANIFEST:-}" ]]; then
+  shasum -a 256 -c "$SF2_MANIFEST"
+  diff -u <(cut -c67- "$SF2_MANIFEST") <(find dist -type f | LC_ALL=C sort)
+fi
 cd dist
-resources=(assets/*.js assets/*.css assets/*.glb assets/*.webp assets/{bwv847,sf2-ring,sf2-rift,sf2-corona}-*.mp3 replays/{i1,i2,locker,pressure}.json)
+resources=(assets/*.js assets/*.css assets/*.glb assets/*.webp assets/bwv847-*.mp3 assets/sf2-{ring,rift,corona}-*.m4a replays/{i1,i2,locker,pressure}.json)
 files=("${resources[@]}" index.html)
 for file in "${files[@]}"; do
   [[ -s "$file" && -f "$file" && ! -L "$file" ]] || fail "构建产物缺失或无效 $file"
@@ -43,6 +48,17 @@ for (const entry of readdirSync('.', { recursive: true, withFileTypes: true })) 
   if (!allowed.has(file)) throw Error('构建产物未列入发布清单 ' + file)
 }
 NODE
+# Keep HTTP-only sidecars outside dist. Android packages the original GLBs once.
+transfer="$(mktemp -d "${TMPDIR:-/tmp}/sf2-web.XXXXXXXX")"
+trap 'rm -rf "$transfer"' EXIT
+mkdir "$transfer/assets"
+sidecars=()
+for model in assets/*.glb; do
+  gzip -9 -n -c "$model" > "$transfer/$model.gz"
+  gzip -dc "$transfer/$model.gz" | cmp -s - "$model" || fail "模型压缩校验失败 $model"
+  touch -r "$model" "$transfer/$model.gz"
+  sidecars+=("$model.gz")
+done
 [[ "$check" == 0 ]] || { echo '本地检查通过'; exit 0; }
 
 ssh_args=(-o BatchMode=yes -o ConnectTimeout=12)
@@ -61,12 +77,25 @@ flags=(-azR --checksum --itemize-changes --chown=www:www --chmod=D755,F644
        --rsync-path='sudo -n rsync' -e "ssh ${ssh_args[*]}")
 if [[ "$dry" == 1 ]]; then
   rsync "${flags[@]}" --dry-run "${files[@]}" "$host:$app/"
+  (cd "$transfer" && rsync "${flags[@]}" --dry-run "${sidecars[@]}" "$host:$app/")
   echo '预演完成。正式发布请运行 DRY_RUN=0 ./deploy.sh'
   exit 0
 fi
 
 echo "==> 上传资源，最后切换入口 $host:$app/"
 rsync "${flags[@]}" "${resources[@]}" "$host:$app/"
+(cd "$transfer" && rsync "${flags[@]}" "${sidecars[@]}" "$host:$app/")
+# Verify transfer negotiation and the decoded content before switching the entry point.
+for file in assets/*.glb assets/*.m4a; do
+  curl -fsS --compressed -H 'Accept-Encoding: gzip' -D "$transfer/headers" --max-time 60 --retry 2 "$url$file" |
+    cmp -s - "$file" || fail "线上资源与本地不一致 $file"
+  if [[ "$file" == *.glb ]]; then
+    grep -iq '^content-encoding: gzip' "$transfer/headers" || fail "GLB 未启用 gzip $file"
+    grep -iq '^vary: .*accept-encoding' "$transfer/headers" || fail "GLB 缺少 Vary $file"
+  else
+    grep -iq '^content-type: audio/mp4' "$transfer/headers" || fail "M4A 类型不符 $file"
+  fi
+done
 rsync "${flags[@]}" index.html "$host:$app/"
 
 echo '==> 核对服务器文件和 HTTPS 响应'
@@ -78,9 +107,11 @@ for (const file of process.argv.slice(2)) {
 }
 NODE
 for file in "${files[@]}"; do
+  # The transfer checks above already compared these resources over HTTPS.
+  if [[ "$file" == *.glb || "$file" == *.m4a ]]; then continue; fi
   path="$file"
   [[ "$file" != index.html ]] || path=''
-  curl -fsS --compressed --max-time 25 --retry 2 "$url$path" | cmp -s - "$file" ||
+  curl -fsS --compressed --max-time 60 --retry 2 "$url$path" | cmp -s - "$file" ||
     fail "线上内容与本地不一致 $url$path"
 done
 echo "发布完成 $url"

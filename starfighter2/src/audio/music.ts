@@ -1,7 +1,7 @@
 import { TICK_HZ, type LevelId, type SimEvent } from '../contract'
-import ring from '../assets/sf2-ring.mp3?url'
-import rift from '../assets/sf2-rift.mp3?url'
-import corona from '../assets/sf2-corona.mp3?url'
+import ring from '../assets/sf2-ring.m4a?url'
+import rift from '../assets/sf2-rift.m4a?url'
+import corona from '../assets/sf2-corona.m4a?url'
 import drill from '../assets/bwv847.mp3?url'
 
 const scores = {
