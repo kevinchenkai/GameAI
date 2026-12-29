@@ -2,6 +2,8 @@
 
 项目包含三关，每关 180 秒。机库可直接选关，另有原版 60 秒练习。拖动战机，主炮自动攻击飞行层敌机。用机头前方的准星扫过下层目标，移开后仍能保锁，抬指齐射。击毁炮舰供能器时会清掉该舰的在途弹。空心弹在上浮，转为实心后才会造成伤害。
 
+**Android v2.2 正式版**　[验收与重建](docs/V2.2_FINAL.md#android-正式归档) · [构建记录](docs/releases/Android-2.2-b1.txt) · `starfighter2-android-v2.2-b1`。KK 已验收，签名 APK 为 8.88 MB，较 v2.1 减少 18.9%。
+
 **H5 v2.2 正式版 · [轻量化与 APK 交接](docs/V2.2_FINAL.md)**　[发布清单](docs/releases/V2.2.sha256) · `starfighter2-v2.2`　[断环突围](src/assets/sf2-ring.m4a) · [冰彗裂谷](src/assets/sf2-rift.m4a) · [日冕回声](src/assets/sf2-corona.m4a)。三关采用 AAC-LC 立体声配乐，每曲 180 秒。Web 传输的模型采用无损压缩。
 
 **H5 v2.1 正式版 · [三关原创配乐与战斗音效](docs/tech/AUDIO_V3.md)**　[发布清单](docs/releases/V2.1.sha256) · `starfighter2-v2.1`。练习关保留原曲。

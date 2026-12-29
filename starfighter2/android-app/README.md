@@ -2,7 +2,9 @@
 
 用 Capacitor 9.2.1 把 H5 生产构建装进 APK，离线运行。方案、验收标准和决策见 [android-apk.md](../docs/design/android-apk.md)。
 
-**当前进度：C 步。** 两个 perf 包都已通过小米真机验收（[第一轮](../docs/replay/m1/apk/APK_01.md)、[全屏版第二轮](../docs/replay/m1/apk/APK_02.md)）。正式密钥已生成（2026-12-25）。首个正式包 `1.4-b3`（网页 `starfighter2-m1-v1.4`）已打出，待真机验收。三关版的 perf 测试包 `2.0-b1`（网页 `starfighter2-v2.0`）已通过小米真机验收（[记录](../docs/replay/apk/perf/round-1/README.md)），正式包版本为 `2.0-b2`。
+**正式版 2.2-b1（8）已通过 KK 验收。** [正式归档与重建](../docs/V2.2_FINAL.md#android-正式归档) · [签名包构建记录](../docs/releases/Android-2.2-b1.txt) · `starfighter2-android-v2.2-b1`。Android 标签用于检出壳工程，打包命令的 `--web` 使用 H5 标签 `starfighter2-v2.2`。
+
+历史记录包括[首轮测试](../docs/replay/m1/apk/APK_01.md)、[全屏测试](../docs/replay/m1/apk/APK_02.md)和[三关版测试](../docs/replay/apk/perf/round-1/README.md)。
 
 ## 打包
 
@@ -10,7 +12,7 @@
 
 ```sh
 cd starfighter2/android-app
-./pack.sh --web starfighter2-v2.0 --type perf
+./pack.sh --web starfighter2-v2.2 --type perf
 ```
 
 H5 改动还没提交时，用 `--web worktree` 打测试包，只支持 debug 和 perf，构建记录会注明是未提交代码。
@@ -19,7 +21,7 @@ H5 改动还没提交时，用 `--web worktree` 打测试包，只支持 debug �
 
 同一时间只能运行一次，打包途中不要改 `android-app/` 里的代码，否则结果作废。H5 新增资源类型时，要同时更新 `deploy.sh` 和 `pack.sh` 里的文件范围。
 
-标签和发布清单的对应：`starfighter2-v2.0` 对应 `docs/releases/V2.0.sha256`，旧式的 `starfighter2-m1-v1.4` 对应 `M1.4.sha256`。契约检查只认当前 H5 的接口，要重打 v1.x，请检出当时的 `android-app/`。
+标签和发布清单的对应：`starfighter2-v2.2` 对应 `docs/releases/V2.2.sha256`，旧式的 `starfighter2-m1-v1.4` 对应 `M1.4.sha256`。契约检查只认当前 H5 的接口，要重打 v1.x，请检出当时的 `android-app/`。
 
 | 类型 | 包名 | 用途 |
 | --- | --- | --- |
@@ -45,7 +47,7 @@ SDK 默认在 `~/Library/Android/sdk`，可用 `ANDROID_HOME` 和 `JAVA_HOME` �
 打正式包：
 
 ```sh
-./pack.sh --web starfighter2-v2.0 --type release
+./pack.sh --web starfighter2-v2.2 --type release
 ```
 
 只接受带发布清单的 H5 发布标签，`version.json` 的版本要与标签一致，`android-app/` 不能有未提交的改动。开始时系统会弹窗询问是否允许读取密码，点“允许”，不要点“始终允许”。指纹不符时不会产出 APK。
