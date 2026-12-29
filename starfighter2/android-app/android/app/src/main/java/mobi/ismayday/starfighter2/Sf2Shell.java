@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
@@ -16,6 +18,7 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.pm.PackageInfoCompat;
 import androidx.savedstate.SavedStateRegistry;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
@@ -37,6 +40,7 @@ import java.util.Collections;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import org.json.JSONObject;
 
 /** The only native code that knows about the game. The web side of the contract is assets/shell.js. */
 @CapacitorPlugin(name = "Sf2Shell")
@@ -87,7 +91,8 @@ public class Sf2Shell extends Plugin {
         // Runs on every page load, before the page and before Capacitor's own bridge script.
         scripted = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
         if (scripted) {
-            WebViewCompat.addDocumentStartJavaScript(web, readAsset("shell.js"), Collections.singleton(ORIGIN));
+            String script = "window.__sf2Apk = " + JSONObject.quote(installedVersion()) + ";\n" + readAsset("shell.js");
+            WebViewCompat.addDocumentStartJavaScript(web, script, Collections.singleton(ORIGIN));
         } else {
             Logger.error("This WebView cannot run document start scripts");
         }
@@ -342,6 +347,16 @@ public class Sf2Shell extends Plugin {
             toast = Toast.makeText(app, text(zh, en), Toast.LENGTH_SHORT);
             toast.show();
         });
+    }
+
+    /** Asked from Android rather than built in, so the hangar always shows the package that is really installed. */
+    private String installedVersion() {
+        try {
+            PackageInfo info = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+            return "v" + info.versionName + " (" + PackageInfoCompat.getLongVersionCode(info) + ")";
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private String readAsset(String name) {

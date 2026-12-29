@@ -12,7 +12,7 @@
 
 ```sh
 cd starfighter2/android-app
-./pack.sh --web starfighter2-v2.2 --type perf
+./pack.sh --web starfighter2-v2.3 --type perf
 ```
 
 H5 改动还没提交时，用 `--web worktree` 打测试包，只支持 debug 和 perf，构建记录会注明是未提交代码。
@@ -21,7 +21,7 @@ H5 改动还没提交时，用 `--web worktree` 打测试包，只支持 debug �
 
 同一时间只能运行一次，打包途中不要改 `android-app/` 里的代码，否则结果作废。H5 新增资源类型时，要同时更新 `deploy.sh` 和 `pack.sh` 里的文件范围。
 
-标签和发布清单的对应：`starfighter2-v2.2` 对应 `docs/releases/V2.2.sha256`，旧式的 `starfighter2-m1-v1.4` 对应 `M1.4.sha256`。契约检查只认当前 H5 的接口，要重打 v1.x，请检出当时的 `android-app/`。
+标签和发布清单的对应：`starfighter2-v2.3` 对应 `docs/releases/V2.3.sha256`，旧式的 `starfighter2-m1-v1.4` 对应 `M1.4.sha256`。契约检查只认当前 H5 的接口，要重打 v2.2 及更早的版本，请检出当时的 `android-app/`。
 
 | 类型 | 包名 | 用途 |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ SDK 默认在 `~/Library/Android/sdk`，可用 `ANDROID_HOME` 和 `JAVA_HOME` �
 打正式包：
 
 ```sh
-./pack.sh --web starfighter2-v2.2 --type release
+./pack.sh --web starfighter2-v2.3 --type release
 ```
 
 只接受带发布清单的 H5 发布标签，`version.json` 的版本要与标签一致，`android-app/` 不能有未提交的改动。开始时系统会弹窗询问是否允许读取密码，点“允许”，不要点“始终允许”。指纹不符时不会产出 APK。
@@ -61,6 +61,7 @@ SDK 默认在 `~/Library/Android/sdk`，可用 `ANDROID_HOME` 和 `JAVA_HOME` �
 - `localStorage` 的 `sf2.lang`：`zh` 或 `en`。为空时壳在页面启动前写入 `zh`，所以应用首次打开是中文，之后沿用玩家的选择
 - `#pause`、`#home`、`#close-levels` 及前两者的 `disabled` 状态
 - `#graphics-status` 的显示与隐藏，表示图形丢失与恢复
+- 机库的 `#version`：H5 写入自己的版本号。壳用样式在它前后补上“H5”和已安装的 APK 版本，不改页面文字
 - 导出回放时点击带 `download` 的 `blob:` 链接
 - `input[type=file]` 载入回放
 
@@ -70,8 +71,8 @@ SDK 默认在 `~/Library/Android/sdk`，可用 `ANDROID_HOME` 和 `JAVA_HOME` �
 
 | 文件 | 作用 |
 | --- | --- |
-| `android/app/src/main/assets/shell.js` | 注入页面，设默认语言、上报状态、处理返回和失去焦点、后台挂起音频、接管导出 |
-| `android/app/src/main/java/…/Sf2Shell.java` | 返回键、常亮、手势排除、保存回放 |
+| `android/app/src/main/assets/shell.js` | 注入页面，设默认语言、显示版本号、上报状态、处理返回和失去焦点、后台挂起音频、接管导出 |
+| `android/app/src/main/java/…/Sf2Shell.java` | 返回键、常亮、手势排除、保存回放、读取已安装的版本号 |
 | `android/app/src/main/java/…/MainActivity.java` | 全屏与音量键 |
 | `webview.html` | 系统 WebView 过旧或游戏无法加载时的提示页 |
 | `icon/` | 图标定稿原画 `source.png`、出图提示词和生成脚本，用法见下节 |

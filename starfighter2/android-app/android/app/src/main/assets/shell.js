@@ -39,6 +39,17 @@
     /* Storage is optional. */
   }
 
+  // The hangar already shows the web version. Sf2Shell sets __sf2Apk to the version Android has installed.
+  // Styles only, so the page keeps its own text. The line sits in the free strip under the best score,
+  // because both versions do not fit beside it on a 320 px screen.
+  const versions = new CSSStyleSheet()
+  versions.replaceSync(`
+    #intro #version { inset: calc(100% + 0.6cqw) 0 auto; text-align: center; white-space: nowrap; }
+    #version::before { content: 'H5 '; }
+    #version::after { content: ${JSON.stringify(' · APK ' + window.__sf2Apk)}; }
+  `)
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, versions]
+
   // A silent AudioContext still holds the CPU awake. Let it sleep while the page cannot be seen.
   let contexts = []
   let asleep = []

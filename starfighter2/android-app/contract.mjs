@@ -10,6 +10,8 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 const web = resolve(process.argv[2] ?? join(here, 'www'))
 const shell = await readFile(join(here, 'android/app/src/main/assets/shell.js'), 'utf8')
 const ORIGIN = 'https://localhost'
+// Stands for what Sf2Shell reads from Android. Longer than any real one, to leave room on narrow screens.
+const APK = 'v88.88-b88 (888)'
 const types = {
   '.html': 'text/html',
   '.js': 'application/javascript',
@@ -28,10 +30,10 @@ const fakeBridge = () => {
   }
 }
 
-async function open(browser, path, { locale = 'zh-CN', before, block } = {}) {
+async function open(browser, path, { locale = 'zh-CN', before, block, width = 393, height = 852 } = {}) {
   const context = await browser.newContext({
     locale,
-    viewport: { width: 393, height: 852 },
+    viewport: { width, height },
     deviceScaleFactor: 2,
     hasTouch: true,
     isMobile: true,
@@ -51,7 +53,8 @@ async function open(browser, path, { locale = 'zh-CN', before, block } = {}) {
   // Capacitor 9.2.1 loads plugins before it adds its own script, so shell.js really does run first.
   // One script, because Playwright does not promise an order between several.
   const inline = (fn) => `;(${fn})();`
-  await context.addInitScript({ content: [before ? inline(before) : '', shell, inline(fakeBridge)].join('\n') })
+  const version = `window.__sf2Apk = ${JSON.stringify(APK)};`
+  await context.addInitScript({ content: [before ? inline(before) : '', version, shell, inline(fakeBridge)].join('\n') })
   const page = await context.newPage()
   const seen = { errors: [], downloads: 0 }
   page.on('pageerror', (e) => seen.errors.push(e.message))
@@ -161,6 +164,39 @@ const cases = {
       await app.ready()
       assert.equal((await app.screen()).lang, lang)
       assert.equal(/[\u4e00-\u9fff]/.test(await app.page.locator('#start').innerText()), lang === 'zh')
+    }
+  },
+  async 'both versions in the hangar'(browser) {
+    for (const [width, height] of [
+      [320, 480],
+      [320, 711],
+      [393, 852],
+    ]) {
+      const app = await open(browser, '/', { width, height })
+      await app.ready()
+      for (const lang of ['zh', 'en']) {
+        if (lang === 'en') await switchTo(app, lang)
+        const seen = await app.page.evaluate(() => {
+          const version = document.getElementById('version')
+          const part = (pseudo) => JSON.parse(getComputedStyle(version, pseudo).content)
+          const line = version.getBoundingClientRect()
+          return {
+            text: part('::before') + version.textContent + part('::after'),
+            fits: version.scrollWidth <= version.clientWidth && line.left >= 0 && line.right <= innerWidth && line.bottom <= innerHeight,
+            covered: ['craft', 'hint', 'start', 'best'].filter((id) => {
+              const box = document.getElementById(id).getBoundingClientRect()
+              return box.left < line.right && line.left < box.right && box.top < line.bottom && line.top < box.bottom
+            }),
+          }
+        })
+        const { text, ...layout } = seen
+        assert.match(text, /^H5 v\d+\.\d+\.\d+ · APK /)
+        assert(text.endsWith(' · APK ' + APK))
+        assert.deepEqual(layout, { fits: true, covered: [] }, `${width}x${height} ${lang}`)
+      }
+      await play(app)
+      assert.equal(await app.page.locator('#version').isVisible(), false)
+      assert.deepEqual(app.seen.errors, [])
     }
   },
   async 'no storage'(browser) {
@@ -273,7 +309,13 @@ const cases = {
     assert.equal(await app.back(), 'done')
     await app.tap('save')
     await app.page.waitForFunction(() => window.__calls.some((c) => c.method === 'saveReplay'))
-    assert.equal(JSON.parse((await app.calls('saveReplay'))[0].json).diagnostics, undefined)
+    const { diagnostics, meta } = JSON.parse((await app.calls('saveReplay'))[0].json)
+    assert.equal(diagnostics, undefined)
+    const shown = await app.page.evaluate(() => [
+      document.getElementById('version').textContent,
+      document.querySelector('script[type=module][src]').src.split('/').pop(),
+    ])
+    assert.deepEqual(['v' + meta.h5Version, meta.build], shown)
     // A replay the page cannot read still reaches the shell, which refuses it and tells the player.
     await app.page.evaluate(() => {
       window.fetch = () => Promise.reject(Error('gone'))
