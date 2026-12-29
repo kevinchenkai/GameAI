@@ -1,11 +1,26 @@
-import { TICK_HZ, type SimEvent } from '../contract'
-import score from '../assets/bwv847.mp3?url'
+import { TICK_HZ, type LevelId, type SimEvent } from '../contract'
+import ring from '../assets/sf2-ring.mp3?url'
+import rift from '../assets/sf2-rift.mp3?url'
+import corona from '../assets/sf2-corona.mp3?url'
+import drill from '../assets/bwv847.mp3?url'
 
-const LEVEL = 0.32
+const scores = {
+  drill: { id: 'bwv847', url: drill, seconds: 60, gain: 0.32 },
+  ring: { id: 'sf2-ring', url: ring, seconds: 180, gain: 0.39 },
+  rift: { id: 'sf2-rift', url: rift, seconds: 180, gain: 0.39 },
+  corona: { id: 'sf2-corona', url: corona, seconds: 180, gain: 0.39 },
+}
+
+function scoreFor(id: LevelId) {
+  if (id === 'ice') return scores.rift
+  if (id === 'corona') return scores.corona
+  if (id === 'm1b' || id === 'm1') return scores.ring
+  return scores.drill
+}
+
 type Voice = { source: AudioBufferSourceNode; fader: GainNode; duck: GainNode; origin: number }
 
-// One public-domain score render, outside the eight short SFX voices. Rebuild the source
-// from the current tick on resume, seek or late download. Never block the simulation.
+// Keep only the selected score decoded. Each stage has a continuous, tick-aligned timeline.
 export class BattleMusic {
   enabled = true
   startTick?: number
@@ -17,6 +32,8 @@ export class BattleMusic {
     musicReadyMs?: number
     musicStartMs?: number
   } = {}
+  private score = scores.drill
+  private selection = new AbortController()
   private buffer?: AudioBuffer
   private request?: Promise<ArrayBuffer | undefined>
   private readonly startTicks: number[] = []
@@ -28,6 +45,23 @@ export class BattleMusic {
   private ended = false
   private voice?: Voice
   private fading?: Voice
+
+  get trackId() {
+    return this.score.id
+  }
+
+  select(level: LevelId) {
+    const next = scoreFor(level)
+    if (next === this.score) return
+    this.selection.abort()
+    this.selection = new AbortController()
+    this.reset()
+    this.score = next
+    this.buffer = this.request = undefined
+    this.loading = false
+    this.timing.musicRequestMs = this.timing.musicBytesMs = undefined
+    this.timing.musicDecodeMs = this.timing.musicReadyMs = undefined
+  }
 
   report() {
     return {
@@ -43,11 +77,13 @@ export class BattleMusic {
     if (!this.enabled || this.buffer || this.request || this.loading) return
     this.timing.musicRequestMs = Math.round(performance.now())
     this.timing.musicBytesMs = this.timing.musicDecodeMs = this.timing.musicReadyMs = undefined
-    this.request = fetch(score, { priority: 'auto' })
+    const { signal } = this.selection
+    this.request = fetch(this.score.url, { priority: 'auto', signal })
       .then((r) => (r.ok ? r.arrayBuffer() : undefined))
       .catch(() => undefined)
     // A failed speculative request must not prevent a retry at launch.
     void this.request.then((bytes) => {
+      if (signal.aborted) return
       if (bytes) this.timing.musicBytesMs = Math.round(performance.now())
       else if (!this.loading) this.request = undefined
     })
@@ -65,22 +101,29 @@ export class BattleMusic {
   }
 
   private async prepare(ctx: AudioContext) {
+    const { signal } = this.selection
     this.prefetch()
     this.loading = true
     try {
       const bytes = await this.request
+      if (signal.aborted) return
       if (!bytes) throw Error('Music unavailable')
       this.timing.musicDecodeMs = Math.round(performance.now())
       const decoded = await ctx.decodeAudioData(bytes)
-      if (Math.abs(decoded.duration - 60) > 0.15) throw Error('Incomplete music')
+      // decodeAudioData itself cannot be aborted. Ignore stale results even on A → B → A.
+      if (signal.aborted) return
+      if (Math.abs(decoded.duration - this.score.seconds) > 0.15) throw Error('Incomplete music')
       this.buffer = decoded
       this.timing.musicReadyMs = Math.round(performance.now())
     } catch {
+      if (signal.aborted) return
       this.failures++
       this.failed = true
     } finally {
-      this.request = undefined
-      this.loading = false
+      if (!signal.aborted) {
+        this.request = undefined
+        this.loading = false
+      }
     }
   }
 
@@ -128,9 +171,7 @@ export class BattleMusic {
     }
     const now = ctx.currentTime,
       position = tick / TICK_HZ
-    const loop = levelLength > 60 * TICK_HZ
-    const period = Math.min(60, this.buffer.duration)
-    if (this.ended || tick >= levelLength || (!loop && position >= period)) return
+    if (this.ended || tick >= levelLength || position >= this.buffer.duration) return
     // A background interruption or a long dropped-frame interval can separate
     // the wall clock from the fixed-step simulation. Ignore normal frame jitter.
     if (
@@ -149,7 +190,7 @@ export class BattleMusic {
       duck.connect(fader)
       fader.connect(ctx.destination)
       fader.gain.setValueAtTime(0, now)
-      fader.gain.linearRampToValueAtTime(LEVEL, now + 0.18)
+      fader.gain.linearRampToValueAtTime(this.score.gain, now + 0.18)
       this.voice = { source, fader, duck, origin: now - position }
       source.onended = () => {
         source.disconnect()
@@ -162,9 +203,8 @@ export class BattleMusic {
         }
         if (this.fading?.source === source) this.fading = undefined
       }
-      source.loop = loop
-      if (loop) source.loopEnd = period
-      source.start(now, loop ? position % period : position)
+      source.loop = false
+      source.start(now, position)
       this.startTicks.push(tick)
       this.startTick ??= tick
       this.timing.musicStartMs ??= Math.round(performance.now())

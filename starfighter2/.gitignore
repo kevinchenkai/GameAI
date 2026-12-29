@@ -1,3 +1,5 @@
 # Keep raw phone recordings local. Tests use sanitized, hash-checked copies.
 docs/replay/**/*.json
 *.blend[0-9]*
+# Keep original audio sessions and high-resolution exports local.
+/art/audio/masters/

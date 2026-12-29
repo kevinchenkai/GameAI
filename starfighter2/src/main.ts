@@ -35,7 +35,8 @@ const showcase = bindShowcase()
 const params = new URLSearchParams(location.search)
 const soundV2 = vfx.enabled && params.get('audio') !== '1'
 const air = params.get('air') !== '0'
-const prepared = soundV2 ? prepareCues() : undefined
+const soundV3 = soundV2 && params.get('audio') !== '2'
+const prepared = soundV2 ? prepareCues(soundV3) : undefined
 const sound = new Effects(updateSound, vfx.enabled, soundV2, prepared)
 const music = new BattleMusic()
 const touch =
@@ -89,8 +90,9 @@ function savingData() {
 function prefetchMusic() {
   if (screen === 'title' && sound.enabled && !savingData()) music.prefetch()
 }
-// Start the enabled soundtrack before scene construction and secondary model downloads.
-prefetchMusic()
+music.select(defaultInit.levelId)
+// A URL replay may belong to another mission. Wait until its level is known.
+if (!params.has('replay') && requested !== 'stub-gunship-01') prefetchMusic()
 function updateGallery() {
   const id = defaultInit.levelId
   const unavailable = isStage(id) && canvas.dataset[id] !== 'ready'
@@ -319,7 +321,11 @@ function show(next: typeof screen, newRecord = false) {
   }
 }
 
-function launch(levelId: LevelId = defaultInit.levelId, playback?: ReturnType<typeof verifyReplay>) {
+function launch(
+  levelId: LevelId = defaultInit.levelId,
+  playback?: ReturnType<typeof verifyReplay>,
+  destination: 'playing' | 'title' = 'playing',
+) {
   startup = !playback && isStage(levelId) ? new LaunchTrace() : undefined
   trialFrames = startup ? new TrialFrames() : undefined
   viaNext = false
@@ -332,6 +338,7 @@ function launch(levelId: LevelId = defaultInit.levelId, playback?: ReturnType<ty
   range.clear()
   overlay.reset(range.cues)
   sound.resetTiming()
+  music.select(levelId)
   music.reset()
   meter = new FrameMeter()
   contextLosses = 0
@@ -344,7 +351,8 @@ function launch(levelId: LevelId = defaultInit.levelId, playback?: ReturnType<ty
         { ...defaultInit, levelId },
         { device: touch ? 'touch' : 'desktop', ua: navigator.userAgent, startedAt: new Date().toISOString() },
       )
-  show('playing')
+  show(destination)
+  if (destination === 'title') prefetchMusic()
 }
 
 function finish() {
@@ -526,8 +534,8 @@ function download() {
           vfx: vfx.bare ? 'off' : vfx.enabled ? 'v3' : 'legacy',
           guide: !range.stage && vfx.enabled && vfx.guide,
           audio: sound.status,
-          soundVersion: soundV2 ? 2 : 1,
-          music: music.enabled ? 'bwv847' : 'off',
+          soundVersion: soundV3 ? 3 : soundV2 ? 2 : 1,
+          music: music.enabled ? music.trackId : 'off',
           musicStatus: music.status,
           musicStartTick: music.startTick,
           musicSession: music.report(),
@@ -589,8 +597,7 @@ function selectMission(id: Mission | 'm1', play = false) {
     viaNext = true
     return
   }
-  launch()
-  show('title')
+  launch(defaultInit.levelId, undefined, 'title')
 }
 on('choose', () => picker.open(defaultInit.levelId))
 on('start', startMission)
@@ -609,9 +616,7 @@ on('continue', () => {
   sound.unlock('resume')
 })
 on('home', () => {
-  launch()
-  show('title')
-  prefetchMusic()
+  launch(defaultInit.levelId, undefined, 'title')
 })
 on('lang', () => {
   switchLanguage()

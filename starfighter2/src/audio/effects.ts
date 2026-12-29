@@ -329,10 +329,11 @@ export class Effects {
   private clip(cue: Sound): AudioBuffer {
     const ctx = this.ctx!
     let clip = this.clips.get(cue)
-    if (!clip) {
-      if (cue === 'fracture') return this.clip('impact')
-      // If a worker is unavailable or late, build just this cue on demand.
-      const warm = this.prepared?.get(cue)
+    if (cue === 'fracture') return clip ?? this.clip('impact')
+    // A first gesture may beat worker warm-up. Adopt the new layer on the
+    // next trigger without interrupting the currently playing fallback.
+    const warm = this.prepared?.get(cue)
+    if (!clip || (warm && clip.sampleRate !== warm.rate)) {
       const rate = warm?.rate ?? (cue.endsWith('Air') ? 16000 : ctx.sampleRate)
       const samples = warm?.samples ?? synthesize(cue, rate, this.v2)
       clip = ctx.createBuffer(1, samples.length, rate)

@@ -165,7 +165,7 @@ it('retires only the current natural ending and never retriggers its last few ti
   expect(start).toHaveBeenCalledTimes(3)
 })
 
-it('keeps one voice across both minute boundaries and seeks into the correct loop in M1', async () => {
+it('keeps one voice across both minute boundaries and seeks to the absolute position in M1', async () => {
   const { ctx, music, start, clock } = rig()
   const sources: AudioBufferSourceNode[] = []
   const create = ctx.createBufferSource.bind(ctx)
@@ -174,10 +174,12 @@ it('keeps one voice across both minute boundaries and seeks into the correct loo
     sources.push(source)
     return source
   }
+  music.select('m1b')
+  clock.decodeAudioData.mockResolvedValue({ duration: 180 })
   music.step(ctx, 1, [], 10800)
   await vi.waitFor(() => expect(music.status).toBe('idle'))
   music.step(ctx, 3540, [], 10800)
-  expect(sources[0]).toMatchObject({ loop: true, loopEnd: 60 })
+  expect(sources[0]).toMatchObject({ loop: false })
   clock.currentTime = 2
   music.step(ctx, 3660, [], 10800)
   clock.currentTime = 62
@@ -185,7 +187,7 @@ it('keeps one voice across both minute boundaries and seeks into the correct loo
   expect(start).toHaveBeenCalledOnce()
   music.stop()
   music.step(ctx, 9720, [], 10800)
-  expect(start).toHaveBeenLastCalledWith(62, 42)
+  expect(start).toHaveBeenLastCalledWith(62, 162)
   expect(music.report().resyncs).toBe(0)
 })
 
@@ -201,4 +203,52 @@ it('starts decoding on unlock, never starts a voice before the first simulation 
   music.step(ctx, 1, [])
   expect(start).toHaveBeenCalledWith(0, 1 / 60)
   expect(music.startTick).toBe(1)
+})
+
+it('requests only the selected stage, cancels old fetches and reuses a score across M1 versions', async () => {
+  const { ctx, music, clock, fetch, stop } = rig()
+  clock.decodeAudioData.mockResolvedValue({ duration: 180 })
+  for (const [id, score] of [['m1b', 'ring'], ['m1', 'ring'], ['ice', 'rift'], ['corona', 'corona']] as const) {
+    music.select(id)
+    expect(music.trackId).toBe('sf2-' + score)
+    music.prefetch()
+    music.step(ctx, 60, [], 10800)
+    await vi.waitFor(() => expect(music.status).not.toBe('loading'))
+    music.step(ctx, 60, [], 10800)
+    expect(music.status).toBe('playing')
+  }
+  expect(stop).toHaveBeenCalledTimes(2)
+  expect(fetch).toHaveBeenCalledTimes(3)
+  expect(clock.decodeAudioData).toHaveBeenCalledTimes(3)
+  const requests = vi.mocked(globalThis.fetch).mock.calls
+  expect(requests.map(([, init]) => init!.signal!.aborted)).toEqual([true, true, false])
+  expect(requests.map(([url]) => String(url).split('/').pop()?.split('?')[0]))
+    .toEqual(['sf2-ring.mp3', 'sf2-rift.mp3', 'sf2-corona.mp3'])
+})
+
+it('does not let an abandoned decode overwrite the next mission or mark it unavailable', async () => {
+  const { ctx, music, clock, start } = rig()
+  let finish!: (data: { duration: number }) => void
+  clock.decodeAudioData.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+    .mockResolvedValue({ duration: 180 })
+  music.select('ice')
+  music.warm(ctx)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  music.select('corona')
+  music.warm(ctx)
+  await vi.waitFor(() => expect(music.status).toBe('idle'))
+  music.step(ctx, 9900, [], 10800)
+  finish({ duration: 60 })
+  await Promise.resolve()
+  expect(music.status).toBe('playing')
+  expect(music.report().failures).toBe(0)
+  expect(start).toHaveBeenCalledWith(0, 165)
+})
+
+it('rejects an incomplete stage track instead of looping or replaying a previous cue', async () => {
+  const { ctx, music, start } = rig()
+  music.select('ice')
+  music.step(ctx, 1, [], 10800)
+  await vi.waitFor(() => expect(music.status).toBe('unavailable'))
+  expect(start).not.toHaveBeenCalled()
 })

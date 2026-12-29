@@ -324,7 +324,10 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     assert.equal(await page.locator('#sound').getAttribute('data-status'), 'ready')
     await page.locator('#music').click()
     await page.waitForSelector('#music[data-status=playing]')
-    assert.equal(tracks.length, 1)
+    assert.equal(tracks.length, 3, 'one request per selected score, none on mute / unmute')
+    assert.match(tracks[0], /sf2-ring-/)
+    assert.match(tracks[1], /bwv847-/)
+    assert.equal(tracks[2], tracks[0])
     await page.locator('main[data-screen=playing]').waitFor()
     const rect = await page.locator('#space').boundingBox()
     assert(rect)
@@ -503,7 +506,7 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
       releasePack = resolve
     })
     await phone.route(
-      /\/(?:wings-v1-.*\.glb|swift-v2-.*\.glb|bwv847-.*\.mp3)$/,
+      /\/(?:wings-v1-.*\.glb|swift-v2-.*\.glb|sf2-ring-.*\.mp3)$/,
       async (route) => {
         await delayed
         await route.continue()

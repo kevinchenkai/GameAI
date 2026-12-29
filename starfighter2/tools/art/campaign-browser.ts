@@ -73,10 +73,15 @@ async function play(base: string, page: Page, fast: boolean) {
     for (const [id, tape] of Object.entries(tapes)) {
       await page.waitForSelector(result)
       const out = await exported(page) as Replay & {
-        diagnostics: { viaNext: boolean }
+        diagnostics: { viaNext: boolean; music: string; soundVersion: number; musicSession: { failures: number } }
         startup?: { models: Record<string, { prefetched?: number }> }
       }
       assert.equal(out.diagnostics.viaNext, id !== 'm1b')
+      const track = id === 'm1b' ? 'sf2-ring' : id === 'ice' ? 'sf2-rift' : 'sf2-corona'
+      assert.equal(out.diagnostics.music, track)
+      assert.equal(out.diagnostics.soundVersion, 3)
+      assert.equal(out.diagnostics.musicSession.failures, 0)
+      assert.equal(fetched.filter(url => url.includes('/' + track + '-') && url.endsWith('.mp3')).length, 1)
       if (id !== 'm1b') {
         for (const key of ['fleet', 'scenery']) assert.ok(out.startup!.models[key].prefetched! < 0)
       }
@@ -108,6 +113,17 @@ async function play(base: string, page: Page, fast: boolean) {
     assert.match(await page.innerText('#mission-name'), /Corona/)
     if (process.argv.includes('--slow')) await slowHandoff(base, page)
   } else {
+    // Observe actual Web Audio starts from the production build, including the
+    // short worker-mixed cannon and the non-looping 180 s stage buffer.
+    await page.addInitScript(() => {
+      const original = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const b = this.buffer
+        if (b && b.sampleRate === 24000 && b.length === 3360) document.body.dataset.pulse = 'yes'
+        if (b && Math.abs(b.duration - 180) < 0.15 && !this.loop) document.body.dataset.score = 'yes'
+        original.apply(this, args)
+      }
+    })
     await page.goto(base + '?guide=0')
     await page.waitForSelector('#space[data-units=blender]')
     assert.equal(await page.getAttribute('html','lang'), 'en')
@@ -143,6 +159,8 @@ async function play(base: string, page: Page, fast: boolean) {
     await page.tap('#previous')
     assert.match(await page.innerText('#craft'), /Eclipse/)
     await page.tap('#start')
+    await page.waitForSelector('body[data-pulse=yes][data-score=yes] #music[data-status=playing]')
+    assert.match(fetched.filter(url => url.endsWith('.mp3')).at(-1)!, /sf2-corona-/)
     await page.waitForFunction(() => document.querySelector('progress')!.value > .003)
     await page.tap('#pause')
     assert.equal((await exported(page)).init.levelId, 'corona')
@@ -150,6 +168,8 @@ async function play(base: string, page: Page, fast: boolean) {
     await page.setInputFiles('#file', { name: 'ice.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(tapes.ice)) })
     await page.waitForSelector('main[data-screen=playing] #space[data-ice=ready]')
+    await page.waitForSelector('#music[data-status=playing]')
+    assert.match(fetched.filter(url => url.endsWith('.mp3')).at(-1)!, /sf2-rift-/)
     await page.tap('#pause')
     assert.equal((await exported(page)).init.levelId, 'ice')
     await page.tap('#home')

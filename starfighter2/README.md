@@ -2,6 +2,8 @@
 
 项目包含三关，每关 180 秒。机库可直接选关，另有原版 60 秒练习。拖动战机，主炮自动攻击飞行层敌机。用机头前方的准星扫过下层目标，移开后仍能保锁，抬指齐射。击毁炮舰供能器时会清掉该舰的在途弹。空心弹在上浮，转为实心后才会造成伤害。
 
+**H5 v2.1 正式版 · [三关原创配乐与战斗音效](docs/tech/AUDIO_V3.md)**　[发布清单](docs/releases/V2.1.sha256) · `starfighter2-v2.1`　[断环突围](src/assets/sf2-ring.mp3) · [冰彗裂谷](src/assets/sf2-rift.mp3) · [日冕回声](src/assets/sf2-corona.mp3)。每首 180 秒，回放和断点续玩跟随关卡进度。练习关保留旧曲。
+
 **H5 v2.0 正式版**　[冻结记录与 APK 交接](docs/V2_FINAL.md) · [发布清单](docs/releases/V2.0.sha256) · [Opus 工程验收](docs/design/acceptance-v2-rc1-opus.md) · [Neon 视觉验收](docs/design/acceptance-v2-rc1-neon.md) · `starfighter2-v2.0`
 
 **H5 v2.0 RC1 验收归档**　[验收结果与 APK 交接](docs/V2_RC1.md) · [候选清单](docs/releases/rc/V2.0-rc1.sha256) · [Opus 与 Neon 并行复核](docs/design/v2-rc1-review.md)
@@ -18,7 +20,7 @@
 
 宽度不超过 600 CSS 像素的手机竖屏下，背景和触控区铺满视口，保留 480 × 720 逻辑战场。机库右上角可切换语言。v1.4 沿用 v1.3 的玩法、模型、音乐和回放格式。入口脚本或依赖下载失败时，页面会按当前语言提示重试，重新加载保留网址中的关卡和语言选择。
 
-默认 B 版分三段连续飞行，每分钟分别有 25、43、49 架飞行层敌机（含炮舰）。击毁空中或地面目标可更早升级雨燕，依次获得速射、双管齐发和外扩翼炮。无需额外按键，受击不掉级，重开回到一级。最后一艘旗舰在第 159 秒出现，左舷核心有 8 格血。回扫核心可补锁，两轮四锁可拆核，也能分多次打掉。坚持到 180 秒即成功。游戏使用原有战斗录音循环，A、B 和 M0 各自保存最高分。
+默认 B 版分三段连续飞行，每分钟分别有 25、43、49 架飞行层敌机（含炮舰）。击毁空中或地面目标可更早升级雨燕，依次获得速射、双管齐发和外扩翼炮。无需额外按键，受击不掉级，重开回到一级。最后一艘旗舰在第 159 秒出现，左舷核心有 8 格血。回扫核心可补锁，两轮四锁可拆核，也能分多次打掉。坚持到 180 秒即成功。A、B 和 M0 各自保存最高分。
 
 第二分钟起加入 3 种新敌机。蝠翼从中央射出三向弹，枪骑按箭头所示方向直冲，双砧发射两列平行弹，优先向外侧绕开。在机库点击左右箭头可查看战机，拖动可旋转。
 
@@ -73,7 +75,7 @@ npm run dev
 | `?quality=low` | 固定低档。可选 medium、high，省略时自动调节 |
 | `?depth=0`、`?vfx=off` | 分别观察弱纵深和关闭装饰特效的基线 |
 | `?music=0`、`?music=1` | 本次加载关闭或开启音乐，便于对照手机外放 |
-| `?audio=1`、`?air=0` | 分别对照旧版音效和关闭三关环境声 |
+| `?audio=2`、`?audio=1`、`?air=0` | 依次为上一版分层音效、初版音效、关闭三关环境声。前两项不切换配乐 |
 | `?debug` | 显示判定圈等调试信息 |
 
 ## 验证
@@ -134,6 +136,6 @@ ART_WIDTH=402 ART_HEIGHT=714 ART_DPR=3 npm run art:check -- --vfx --low
 | [src/engine](src/engine) · [src/input](src/input) · [src/ui](src/ui) | 固定步长、输入、回放会话、性能记录和机库 |
 | [src/render](src/render) · [src/audio](src/audio) | Three.js 世界层、Canvas 判定层、Web Audio。见[第九轮音画实现](docs/tech/ROUND_09.md) |
 | [art/blender](art/blender) · [tools/art](tools/art) | Blender 源文件、导出脚本和回归工具。详见[雨燕](docs/tech/SWIFT_V2.md)、[炮舰](docs/tech/GUNSHIP_V2.md)、[解体碎片](docs/tech/GUNSHIP_DEBRIS.md)和[敌方单位及环境](docs/M0_5.md) |
-| [tools/music](tools/music) | [公版曲源与电子配器](docs/tech/BGM.md)，MP3 可由本地 MIDI 重建 |
+| [tools/music](tools/music) | [原创配乐和音效处理](docs/tech/AUDIO_V3.md) · [练习关公版曲源与电子配器](docs/tech/BGM.md) |
 | [tools/sim](tools/sim) · [tests](tests) | 回放校验、可读性分析、机器人与自动测试 |
 | [docs](docs) | [联合设计](docs/DESIGN_JOINT.md)、[历次工程基线](docs/M0.md)、[Claude 模型评审](docs/design/review-m0-5.md)、[M1 草案](docs/design/m1-gameplay-proposal.md)。历史方案中的旧参数仅用于追溯 |
