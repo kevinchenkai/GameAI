@@ -178,7 +178,8 @@ export function createWorld(canvas: HTMLCanvasElement, refresh: () => void, shar
   const swift: Record<string, number> = {}
   let player = model('player')
   scene.add(player)
-  void loadSwift(swift)
+  const { downloaded: playerDownload, model: swiftModel } = loadSwift(swift)
+  void swiftModel
     .then(async (h) => {
       light.bind(h, true)
       await renderer.compileAsync(h, camera, scene)
@@ -309,7 +310,7 @@ export function createWorld(canvas: HTMLCanvasElement, refresh: () => void, shar
     void assets.select(fleet)
     void terrain.select(environment)
   }
-  return Object.assign(draw, { select, timings, resize })
+  return Object.assign(draw, { select, timings, resize, playerDownload })
 }
 
 const noGlow = new Color(0x000000)

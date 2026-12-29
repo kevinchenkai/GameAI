@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, webkit, type Page } from 'playwright-core'
 import { build, preview } from 'vite'
+import { version } from '../../package.json'
 import { runReplay } from '../../src/sim'
 import { sampleStage } from '../../src/h1/stage-sample'
 import { runBot } from '../sim/common'
@@ -27,6 +28,56 @@ async function exported(page: Page) {
   assert.ok(runReplay(data).ok)
   return data
 }
+// Hold both renderers' Swift transfers across two switches. Finishing the old
+// transfer must not trigger a request for either the old or the new selection.
+async function hangarMusic(base: string, page: Page) {
+  const tracks: string[] = []
+  page.on('request', req => { if (req.url().endsWith('.m4a')) tracks.push(req.url()) })
+  const swift = '**/swift-v2-*.glb'
+  const pending: import('playwright-core').Route[] = []
+  await page.route(swift, route => { pending.push(route) })
+  await page.goto(base, {waitUntil: 'domcontentloaded'})
+  for (const id of ['ice', 'corona']) {
+    await page.tap('#choose')
+    await page.tap('[data-mission=' + id + ']')
+  }
+  assert.equal(pending.length, 2)
+  await pending[0].abort()
+  await page.waitForSelector('#space[data-model=fallback]')
+  assert.equal(tracks.length, 0)
+  const corona = page.waitForRequest('**/sf2-corona-*.m4a')
+  await pending[1].abort()
+  await corona
+  assert.equal(tracks.length, 1)
+  await page.goto(base + '?level=ice', {waitUntil:'domcontentloaded'})
+  await page.waitForSelector(ready)
+  const rift = page.waitForRequest('**/sf2-rift-*.m4a')
+  await page.tap('#listen')
+  await rift
+  assert.equal(tracks.length, 2)
+  await pending[2].continue()
+  await page.waitForSelector('#space[data-stage-model=swift]')
+  // A stuck request must not suppress hangar music indefinitely.
+  await page.goto(base, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector(ready)
+  await page.waitForRequest('**/sf2-ring-*.m4a', {timeout: 12000})
+  assert.ok(await page.evaluate(() => performance.now() >= 7900))
+  await pending[3].continue()
+  await page.waitForSelector('#space[data-model=swift-v2]')
+  await page.unroute(swift)
+  assert.equal(tracks.length, 3)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', {value: {saveData: true}})
+  })
+  await page.goto(base)
+  await page.waitForSelector('#space[data-model=swift-v2]')
+  assert.equal(tracks.length, 3)
+  const ring = page.waitForRequest('**/sf2-ring-*.m4a')
+  await page.tap('#start')
+  await ring
+  assert.equal(tracks.length, 4)
+}
+
 // Optional real-time boundary check. The pilot is accelerated but the browser's
 // fetch and timeout clocks are real, including while the second chapter is paused.
 async function slowHandoff(base: string, page: Page) {
@@ -128,6 +179,13 @@ async function play(base: string, page: Page, fast: boolean) {
     await page.goto(base + '?guide=0')
     await page.waitForSelector('#space[data-units=blender]')
     assert.equal(await page.getAttribute('html','lang'), 'en')
+    assert.equal(await page.innerText('#version'), 'v' + version)
+    assert.equal(await page.getAttribute('#music', 'title'), 'Battle music · Ringbreak Ascent')
+    assert.ok(await page.locator('#version').evaluate(el => {
+      const v = el.getBoundingClientRect()
+      return v.left > document.querySelector('.record')!.getBoundingClientRect().right &&
+        v.right <= innerWidth && v.bottom <= innerHeight
+    }))
     await page.waitForSelector('#space[data-dock=ready]')
     assert.match(await page.innerText('#mission-name'), /^Ring Breakout *· 180 s$/i)
     assert.match(await page.innerText('#objective'), /Break cores/)
@@ -139,6 +197,7 @@ async function play(base: string, page: Page, fast: boolean) {
     await page.tap('#lang')
     assert.equal(await page.innerText('#start'), '开始任务')
     await pick('ice')
+    assert.equal(await page.getAttribute('#music', 'title'), '战斗音乐 · 冰脉穿行')
     await page.waitForSelector('#space[data-ice=ready][data-scenery=ready]')
     assert.equal(await page.innerText('#start'), '开始任务')
     await page.tap('#previous')
@@ -147,6 +206,7 @@ async function play(base: string, page: Page, fast: boolean) {
     assert.match(await page.innerText('#craft'), /雨燕/)
     await page.tap('#mission')
     assert.ok(new URL(page.url()).searchParams.get('level') === 'm0')
+    assert.match(await page.getAttribute('#music', 'title') ?? '', /巴赫 BWV 847/)
     await page.tap('#mission')
     assert.ok(new URL(page.url()).searchParams.get('level') === 'ice')
     await page.reload()
@@ -157,6 +217,7 @@ async function play(base: string, page: Page, fast: boolean) {
     await page.tap('#lang')
     for (const id of ['corona','ice','m1b','ice','corona']) await pick(id)
     await page.waitForSelector('#space[data-corona=ready][data-ice=off][data-scenery=ready]')
+    assert.equal(await page.getAttribute('#music', 'title'), 'Battle music · Echoes of Twin Suns')
     await page.tap('#previous')
     assert.match(await page.innerText('#craft'), /Eclipse/)
     await page.tap('#start')
@@ -164,21 +225,33 @@ async function play(base: string, page: Page, fast: boolean) {
     assert.match(fetched.filter(url => url.endsWith('.m4a')).at(-1)!, /sf2-corona-/)
     await page.waitForFunction(() => document.querySelector('progress')!.value > .003)
     await page.tap('#pause')
-    assert.equal((await exported(page)).init.levelId, 'corona')
+    const recording = await exported(page)
+    assert.equal(recording.init.levelId, 'corona')
+    assert.ok(!('diagnostics' in recording))
+    assert.equal(recording.meta.h5Version, version)
+    const entry = await page.locator('script[type=module][src]').getAttribute('src')
+    assert.match(entry!, /index-.*\.js$/)
+    assert.equal(recording.meta.build, entry!.split('/').pop())
     await page.tap('#home')
+    const meta = { h5Version: '1.2.3', build: 'index-original.js' }
     await page.setInputFiles('#file', { name: 'ice.json', mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(tapes.ice)) })
+      buffer: Buffer.from(JSON.stringify({ ...tapes.ice, meta })) })
     await page.waitForSelector('main[data-screen=playing] #space[data-ice=ready]')
     await page.waitForSelector('#music[data-status=playing]')
     assert.match(fetched.filter(url => url.endsWith('.m4a')).at(-1)!, /sf2-rift-/)
     await page.tap('#pause')
-    assert.equal((await exported(page)).init.levelId, 'ice')
+    const watched = await exported(page)
+    assert.equal(watched.init.levelId, 'ice')
+    assert.deepEqual(watched.meta, meta)
+    assert.equal(await page.getAttribute('#music', 'title'), 'Battle music · Through the Ice Veins')
     await page.tap('#home')
     assert.match(await page.innerText('#mission-name'), /Corona/)
     await page.route('**/replays/rift.json', route => route.fulfill({json:tapes.ice}))
+    const beforeReplay = fetched.length
     await page.goto(base + '?replay=rift&at=179&level=corona&lang=EN')
     await page.waitForSelector(result)
     assert.deepEqual((await exported(page)).final, tapes.ice.final)
+    assert.ok(!fetched.slice(beforeReplay).some(url => url.includes('sf2-corona-')))
     assert.equal(await page.isVisible('#again'), false)
     assert.equal(await page.evaluate(() => localStorage.getItem('sf2.best.ice')), null)
     await page.tap('#home')
@@ -227,6 +300,11 @@ try {
         try {
           const page = await browser.newPage({ viewport:{width:320,height:568}, locale:'en-US', isMobile:true, hasTouch:true })
           await play(server.resolvedUrls!.local[0],page,fast)
+          if (!fast) {
+            await page.close()
+            const hangar = await browser.newPage({hasTouch:true})
+            await hangarMusic(server.resolvedUrls!.local[0], hangar)
+          }
           console.log(engine, fast ? 'accelerated 01 → 02 → 03, score slots and 540 hashes OK' :
             'production cold load, switch, EN/ZH, replay isolation and shell locale OK')
         } finally { await browser.close() }

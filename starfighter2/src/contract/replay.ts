@@ -5,6 +5,9 @@ export interface ReplayMeta {
   device?: string
   ua?: string
   startedAt?: string
+  /** Original recorder, independent of the replay viewer and simulation version. */
+  h5Version?: string
+  build?: string
   note?: string
   /** 玩家或机器人标识。 */
   pilot?: string

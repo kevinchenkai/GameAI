@@ -63,6 +63,7 @@ export function campaign(canvas: HTMLCanvasElement, settings: VfxSettings, refre
     get ready() { return stage ? Promise.resolve() : dock!.ready },
     get playerAdoptedAt() { return stage ? undefined : dock?.playerAdoptedAt },
     get unitsAdoptedAt() { return stage ? undefined : dock?.unitsAdoptedAt },
+    get playerDownload() { return stage ? world!.playerDownload : dock!.playerDownload },
     get playerTiming() { return stage ? world!.timings() : dock?.playerTiming },
     retryFailed() {
       if (!stage) return dock?.retryFailed()

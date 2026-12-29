@@ -20,13 +20,25 @@ export type SwiftTiming = {
   playerParsedMs?: number
   playerReadyMs?: number
 }
-export async function loadSwift(timing: SwiftTiming) {
+async function downloadSwift(timing: SwiftTiming) {
   // This GLB is self-contained. Start the high-priority transfer before WebGL setup.
   timing.playerRequestMs = Math.round(performance.now())
   const response = await fetch(asset, { priority: 'high' })
   if (!response.ok) throw Error('Swift HTTP ' + response.status)
   const data = await response.arrayBuffer()
   timing.playerBytesMs = Math.round(performance.now())
+  return data
+}
+
+export function loadSwift(timing: SwiftTiming) {
+  const bytes = downloadSwift(timing)
+  // Release the bandwidth gate on HTTP/network failure too. The model still
+  // rejects normally so each renderer keeps its own procedural fallback.
+  const downloaded = bytes.then(() => undefined, () => undefined)
+  return { downloaded, model: bytes.then(data => parseSwift(data, timing)) }
+}
+
+async function parseSwift(data: ArrayBuffer, timing: SwiftTiming) {
   const gltf = await new GLTFLoader().parseAsync(data, '')
   const model = prepareSwift(gltf.scene)
   timing.playerParsedMs = Math.round(performance.now())

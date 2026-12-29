@@ -1,3 +1,4 @@
+import { version as h5Version } from '../package.json'
 import { previewSettings } from './engine/vfx'
 import './style.css'
 import './ui/flight.css'
@@ -23,6 +24,8 @@ import { missingLock } from './h1/feedback'
 import { LaunchTrace, TrialFrames } from './h1/trials'
 import { createOverlay } from './render/overlay'
 
+const build = new URL(import.meta.url).pathname.split('/').pop()!
+label('version', 'v' + h5Version)
 translatePage()
 const vfx = previewSettings(location.search)
 let previousSubmitMs: number | undefined
@@ -87,12 +90,25 @@ let tipTimer = 0
 function savingData() {
   return !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
 }
-function prefetchMusic() {
-  if (screen === 'title' && sound.enabled && !savingData()) music.prefetch()
-}
 music.select(defaultInit.levelId)
-// A URL replay may belong to another mission. Wait until its level is known.
-if (!params.has('replay') && requested !== 'stub-gunship-01') prefetchMusic()
+let musicWait: number | undefined
+function requestMusic() {
+  window.clearTimeout(musicWait)
+  musicWait = undefined
+  if (sound.enabled && (screen !== 'title' || !savingData())) music.prefetch()
+}
+function queueHangarMusic() {
+  window.clearTimeout(musicWait)
+  musicWait = undefined
+  if (!sound.enabled || !music.enabled || savingData()) return
+  // Wait for the transfer only, not shader compilation or in-flight adoption.
+  // Switching missions or launching invalidates both the deadline and the callback.
+  const timer = window.setTimeout(requestMusic, 8000)
+  musicWait = timer
+  void range.playerDownload.then(() => {
+    if (musicWait === timer) requestMusic()
+  })
+}
 function updateGallery() {
   const id = defaultInit.levelId
   const unavailable = isStage(id) && canvas.dataset[id] !== 'ready'
@@ -126,6 +142,7 @@ function updateSound() {
   else if (screen === 'playing') music.warm(sound.activeContext)
   const status = sound.status
   button('music').setAttribute('aria-pressed', String(music.enabled))
+  button('music').title = t(`music.${music.trackId}`)
   displayedMusic = music.status
   button('music').dataset.status = displayedMusic
   button('music').setAttribute('aria-label', t(music.status === 'unavailable' ? 'musicRetry' : 'music'))
@@ -149,7 +166,7 @@ function setSound(on: boolean) {
   if (on) {
     sound.enabled = true
     sound.unlock('preview')
-    prefetchMusic()
+    requestMusic()
     soundTip(t(sound.status === 'unavailable' ? 'soundFailed' : 'soundTesting'))
   } else {
     sound.mute()
@@ -349,10 +366,14 @@ function launch(
     ? new Flight(playback.replay.init, playback.replay.meta, playback.inputs)
     : new Flight(
         { ...defaultInit, levelId },
-        { device: touch ? 'touch' : 'desktop', ua: navigator.userAgent, startedAt: new Date().toISOString() },
+        {
+          device: touch ? 'touch' : 'desktop', ua: navigator.userAgent,
+          startedAt: new Date().toISOString(), h5Version, build,
+        },
       )
   show(destination)
-  if (destination === 'title') prefetchMusic()
+  if (destination === 'title') queueHangarMusic()
+  else requestMusic()
 }
 
 function finish() {
@@ -517,7 +538,7 @@ function download() {
         ...recording,
         diagnostics: {
           version: 1,
-          build: new URL(import.meta.url).pathname.split('/').pop(),
+          build,
           playback: flight.watching,
           viaNext,
           units: range.stage ? canvas.dataset[range.stage] : canvas.dataset.units,
@@ -632,11 +653,11 @@ on('sound', () => setSound(!sound.enabled))
 on('music', () => {
   music.enabled = !music.enabled || music.status === 'unavailable'
   music.retry()
-  prefetchMusic()
+  requestMusic()
   if (music.enabled && sound.enabled && screen === 'playing' && sound.status !== 'ready') sound.unlock()
   updateSound()
   soundTip(
-    t(!music.enabled ? 'musicOff' : !sound.enabled ? 'musicMuted' : 'musicTitle'),
+    !music.enabled ? t('musicOff') : !sound.enabled ? t('musicMuted') : button('music').title,
   )
   try {
     localStorage.setItem('sf2.music', music.enabled ? 'on' : 'off')
@@ -728,6 +749,8 @@ function showHangar() {
   show('title')
 }
 showHangar()
+// A URL replay may select a different track once its level is known.
+if (!params.has('replay') && requested !== 'stub-gunship-01') queueHangarMusic()
 if (baseline) {
   void range.ready.then(() => {
     if (screen !== 'title') return

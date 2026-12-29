@@ -151,10 +151,13 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
   let pending: Group | undefined
   let playerAdoptedAt: number | undefined
   let playerTiming: SwiftTiming = {}
+  let playerDownload = Promise.resolve()
   // Fetch first. The continuation runs after synchronous scene setup.
   const swiftReady = register('model', params.get('model') === 'legacy' ? 'legacy' : undefined, async () => {
     playerTiming = {}
-    const model = await loadSwift(playerTiming)
+    const swift = loadSwift(playerTiming)
+    playerDownload = swift.downloaded
+    const model = await swift.model
     await renderer.compileAsync(model, projection.camera, scene)
     playerTiming.playerReadyMs = Math.round(performance.now())
     canvas.dataset.model = 'queued'
@@ -532,6 +535,7 @@ export function createRange(canvas: HTMLCanvasElement, settings = previewSetting
     clear,
     projectedCore,
     retryFailed,
+    get playerDownload() { return playerDownload },
     get playerTiming() {
       return playerTiming
     },

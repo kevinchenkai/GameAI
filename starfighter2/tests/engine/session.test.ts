@@ -21,6 +21,19 @@ function finish(flight: Flight) {
   return flight.export()
 }
 
+it('keeps the original H5 metadata through playback and seeking without changing hashes', () => {
+  const old = finish(new Flight(stub))
+  const meta = { h5Version: '1.2.3', build: 'index-original.js' }
+  const tagged = finish(new Flight(stub, meta))
+  expect(tagged).toEqual({ ...old, meta })
+  for (const file of [old, tagged]) {
+    const { replay, inputs } = verifyReplay(file)
+    const viewer = new Flight(replay.init, replay.meta, inputs)
+    viewer.seek(file, 213)
+    expect(finish(viewer)).toEqual(file)
+  }
+})
+
 it('keeps the fixed demo isolated from player input, including on catch-up frames', () => {
   const flight = new Flight(stub)
   const events: SimEvent[] = []

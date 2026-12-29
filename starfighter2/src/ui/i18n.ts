@@ -70,7 +70,10 @@ const copy = {
   // Sound
   music: ['背景音乐', 'Music'],
   musicRetry: ['重试背景音乐', 'Retry music'],
-  musicTitle: ['战斗音乐 · 巴赫 BWV 847', 'Battle music · Bach BWV 847'],
+  'music.bwv847': ['战斗音乐 · 巴赫 BWV 847', 'Battle music · Bach BWV 847'],
+  'music.sf2-ring': ['战斗音乐 · 破环升空', 'Battle music · Ringbreak Ascent'],
+  'music.sf2-rift': ['战斗音乐 · 冰脉穿行', 'Battle music · Through the Ice Veins'],
+  'music.sf2-corona': ['战斗音乐 · 双日回声', 'Battle music · Echoes of Twin Suns'],
   musicOff: ['背景音乐已关闭', 'Music off'],
   musicMuted: ['音乐已开启，当前为总静音', 'Music on, but all sound is muted'],
   sound: ['总声音', 'All sound'],

@@ -16,7 +16,7 @@
 | [`journey/`](./journey/) | 西游记飞行棋 Journey Ludo | Godot 4.x | [CLAUDE.md](./journey/CLAUDE.md) |
 | [`garden/`](./garden/) | Garden Match 三消 🚧 开发中 | Phaser 3 + TS + Vite | [CLAUDE.md](./garden/CLAUDE.md) |
 | [`stack/`](./stack/) | StackPop 萌宠叠叠消 | Phaser 3 + TS + Vite | [CLAUDE.md](./stack/CLAUDE.md) |
-| [`starfighter2/`](./starfighter2/) | Star Fighter 2（首页名“星际突击队 2”） | Three.js + TS + Vite | 暂无，先读 [README.md](./starfighter2/README.md) |
+| [`starfighter2/`](./starfighter2/) | Star Fighter 2（首页名“星际突击队 2”） | Three.js + TS + Vite | [AGENTS.md](./starfighter2/AGENTS.md) · [README.md](./starfighter2/README.md) |
 | [`apec26/`](./apec26/) | APEC26 深圳城市旅行指南 | 静态 H5 + 微信小程序 | 先读 [README.md](./apec26/README.md) |
 | [`eve/`](./eve/) | Eve | 见 `eve/docs/` | 暂无，先读 `eve/docs/` |
 | [`h3/`](./h3/) | MiniMax-H3 作品展示页 | 静态 HTML + Python 构建 | 暂无，先读 [README.md](./h3/README.md) |

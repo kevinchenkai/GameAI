@@ -9,7 +9,7 @@ const scores = {
   ring: { id: 'sf2-ring', url: ring, seconds: 180, gain: 0.39 },
   rift: { id: 'sf2-rift', url: rift, seconds: 180, gain: 0.39 },
   corona: { id: 'sf2-corona', url: corona, seconds: 180, gain: 0.39 },
-}
+} as const
 
 function scoreFor(id: LevelId) {
   if (id === 'ice') return scores.rift
@@ -32,7 +32,7 @@ export class BattleMusic {
     musicReadyMs?: number
     musicStartMs?: number
   } = {}
-  private score = scores.drill
+  private score: (typeof scores)[keyof typeof scores] = scores.drill
   private selection = new AbortController()
   private buffer?: AudioBuffer
   private request?: Promise<ArrayBuffer | undefined>

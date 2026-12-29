@@ -266,6 +266,13 @@ p {
   font-size: 3.1cqw;
   letter-spacing: 0.12em;
 }
+#version {
+  position: absolute;
+  right: 5%;
+  bottom: 0;
+  color: var(--muted);
+  font: 500 clamp(10px, 2.6cqw, 12px) ui-monospace, monospace;
+}
 #panel {
   background: #040b1beb;
   display: flex;

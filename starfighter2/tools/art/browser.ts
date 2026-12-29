@@ -484,7 +484,10 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await page.goto(base + '?replay=i1&at=8')
     await page.locator('main[data-screen=playing]').waitFor()
     await page.locator('#pause').click()
-    assert.equal((await download(page)).diagnostics, undefined)
+    const old = await download(page)
+    assert.equal(old.diagnostics, undefined)
+    assert.equal(old.meta.h5Version, undefined)
+    assert.equal(old.meta.build, undefined)
     const phone = await browser.newPage({
       viewport: { width: 402, height: 714 },
       deviceScaleFactor: 3,
@@ -516,7 +519,10 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     await phone.goto(base + '?quality=low&perf=1&shadows=0', { waitUntil: 'domcontentloaded' })
     await phone.waitForSelector('#space[data-units="loading"][data-world-dpr="2"]')
     assert.equal(await phone.locator('#desktop-controls').getAttribute('hidden'), '')
+    assert.equal(phoneTracks.length, 0, 'wait for Swift in hangar')
     await phone.locator('#start').tap()
+    await phone.waitForSelector('#music[data-status=loading]')
+    assert.equal(phoneTracks.length, 1, 'launch bypasses the held Swift request')
     await phone.waitForFunction(() => document.querySelector('progress')!.value > 0.015)
     assert.equal(await phone.locator('#space').getAttribute('data-units'), 'loading')
     assert.equal(await phone.locator('#space').getAttribute('data-model'), 'loading')
@@ -542,7 +548,8 @@ async function check(base: string, engine: 'chrome' | 'webkit') {
     const startup = compact.diagnostics.startup
     assert(startup.playerRequestMs <= startup.launchMs && startup.launchMs < startup.playerBytesMs)
     assert(startup.playerBytesMs <= startup.playerParsedMs && startup.playerParsedMs <= startup.playerReadyMs)
-    assert(startup.musicRequestMs <= startup.launchMs)
+    assert(startup.musicRequestMs >= startup.launchMs && startup.musicRequestMs < startup.playerBytesMs)
+    assert.equal(compact.meta.build, compact.diagnostics.build)
     assert(
       startup.musicBytesMs > startup.launchMs &&
         startup.musicDecodeMs >= startup.musicBytesMs &&

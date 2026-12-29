@@ -109,10 +109,11 @@ interface Replay {
   inputs: string        // 'v1:' + 逗号分隔的游程 'count.dx.dy.flags'（base36）
   hashes: number[]      // 第 i 项对应 tick = (i+1)·60
   final: { tick; hash; status; stats: RunStats | null }
-  meta: { device?, ua?, startedAt?, note?, pilot? }
+  meta: { device?, ua?, startedAt?, h5Version?, build?, note?, pilot? }
 }
 ```
 
+- `meta.h5Version` 与 `meta.build` 分别记录录制时的 H5 版本与主包文件名，均为可选字符串。导入后再导出保留原值，旧回放缺失时不补写。它们不参与模拟、兼容性判定或哈希。开启 `?perf=1` 时，`diagnostics.build` 仍指当前运行的主包。
 - `flags = (axisX+1) | (axisY+1)<<2 | pointerDown<<4 | fire<<5`，其中 fire 取值：0 无，1 lift，2 mouse，3 key。
 - **编码和解码只用 `src/sim/replay/` 的一份实现，浏览器和 Node 共用。**
 - `createRecorder(init, meta)` 负责录制；`recorder.finish(sim)` 导出回放；`runReplay(replay, { untilTick?, onStep? })` 重放并比对哈希，返回 `{ ok, errors, mismatches, finalOk, warnings, sim, inputs }`。
@@ -249,6 +250,10 @@ M0a 的计分规则：
 - 结束清场、离屏、重开都不给碎晶。
 
 ## 10. 联调复核与变更记录
+
+### H5 v2.3 录制信息
+
+新增可选 `ReplayMeta.h5Version` 和 `ReplayMeta.build`，见 §6。仅补充录制来源，已有字段语义、回放格式、关卡接口版本与模拟指纹不变。
 
 ### M1.1 旗舰 · 0.6.0
 
