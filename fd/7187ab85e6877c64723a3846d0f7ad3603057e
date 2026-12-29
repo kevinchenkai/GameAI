@@ -1,0 +1,56 @@
+starfighter2/android-app/pack.sh
+  s_ca316eacaa078e::t_a29c1dd872329b 112
+starfighter2/src/audio/arsenal.ts
+  s_ca316eacaa078e::t_4fc7710a52d033 1-37
+starfighter2/src/audio/effects.ts
+  s_ca316eacaa078e::t_4fc7710a52d033 332-336
+starfighter2/deploy.sh
+  s_ca316eacaa078e::t_a29c1dd872329b 31
+starfighter2/.gitignore
+  s_ca316eacaa078e::t_5b78fc5aa048bb 4-5
+starfighter2/docs/tech/AUDIO_V3.md
+  s_ca316eacaa078e::t_5b78fc5aa048bb 1-32
+  s_ca316eacaa078e::t_202490afd238a2 33-53
+starfighter2/src/audio/music.ts
+  s_ca316eacaa078e::t_a29c1dd872329b 1-19,23,35-36,49-65,80-81,86,104,109,113-115,119,123-126,174,193,206-207
+starfighter2/src/audio/prepare.ts
+  s_ca316eacaa078e::t_4fc7710a52d033 4,10
+starfighter2/tests/engine/music.test.ts
+  s_ca316eacaa078e::t_4fc7710a52d033 168,177-178,182,190,207-254
+starfighter2/README.md
+  s_ca316eacaa078e::t_202490afd238a2 5
+  s_ca316eacaa078e::t_5b78fc5aa048bb 6,23,78,139
+starfighter2/docs/releases/V2.1.sha256
+  s_ca316eacaa078e::t_3dc256e6f97a08 1-27
+starfighter2/src/main.ts
+  s_ca316eacaa078e::t_a29c1dd872329b 38-39,93-95,324-328,341,354-355,537-538
+  s_ca316eacaa078e::t_4a556887cab8ba 600,619
+starfighter2/tests/engine/arsenal.test.ts
+  s_ca316eacaa078e::t_f53d690f074414 1-22
+starfighter2/tools/art/browser.ts
+  s_ca316eacaa078e::t_a29c1dd872329b 509
+  s_ca316eacaa078e::t_20b9578502fce9 327-330
+starfighter2/src/h1/warm.worker.ts
+  s_ca316eacaa078e::t_4fc7710a52d033 1,3,5-20
+starfighter2/tools/music/master.py
+  s_ca316eacaa078e::t_4fc7710a52d033 25
+  s_ca316eacaa078e::t_221a35d3510098 1-24,26-57
+starfighter2/tools/art/campaign-browser.ts
+  s_ca316eacaa078e::t_6f6fb7a2bef841 76,80-84,116-126,162-163,171-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "fd7187ab85e6877c64723a3846d0f7ad3603057e",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
