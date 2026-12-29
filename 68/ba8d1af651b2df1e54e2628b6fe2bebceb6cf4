@@ -1,0 +1,28 @@
+starfighter2/android-app/contract.mjs
+  s_bad1cc58a822f4::t_96dad8eb810883 13-14,33,36,56-57,169-191,196-201,312-313
+  s_bad1cc58a822f4::t_0094dd36ca3b02 192-195,314-318
+starfighter2/android-app/README.md
+  s_bad1cc58a822f4::t_0094dd36ca3b02 15,24,50,64,74-75
+starfighter2/android-app/android/app/src/main/assets/shell.js
+  s_bad1cc58a822f4::t_9d081ffe41b3c2 42-52
+starfighter2/android-app/android/app/src/main/java/mobi/ismayday/starfighter2/Sf2Shell.java
+  s_bad1cc58a822f4::t_6042ec306dfcfa 7-8,21,43,94-95,352-361
+starfighter2/android-app/version.json
+  s_bad1cc58a822f4::t_2262f48cc44096 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "68ba8d1af651b2df1e54e2628b6fe2bebceb6cf4",
+  "prompts": {},
+  "sessions": {
+    "s_bad1cc58a822f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2767756-346f-4a1e-bbfe-8214b97852f5",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
