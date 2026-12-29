@@ -1,0 +1,25 @@
+starfighter2/android-app/README.md
+  s_ca316eacaa078e::t_9dca24f487d406 5-7,15,24,50
+starfighter2/README.md
+  s_ca316eacaa078e::t_9dca24f487d406 5-6
+starfighter2/docs/releases/Android-2.2-b1.txt
+  s_ca316eacaa078e::t_9dca24f487d406 1-43
+starfighter2/docs/V2.2_FINAL.md
+  s_ca316eacaa078e::t_9dca24f487d406 27,29-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "52176c21006cbe6da17d78cf0f92eb24cbee7b40",
+  "prompts": {},
+  "sessions": {
+    "s_ca316eacaa078e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28db6-4867-7080-961f-3c99be1c14dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
