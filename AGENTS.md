@@ -46,7 +46,7 @@
 ├── starfighter/     ├── starfighter2/    ├── soulmate/
 ├── tavern/          ├── journey/
 ├── garden/          ← Garden Match，开发中，首次发布时创建
-├── apk/             ← 安卓 App 首页，只放介绍页，不放安装包
+├── apk/             ← 安卓 App 首页和公开下载的正式签名包（*.apk 不入库）
 ├── images/promo/    ← 首页自用素材（如 journey-ludo-cover.jpg）
 └── mimo/  mystock/  ← ⚠️ 非本仓库项目，不归 GameAI 管，勿动
 ```

@@ -81,10 +81,14 @@
     .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; margin-top: 28px; font-size: 15.5px; }
     .facts dt { color: var(--quiet); }
     .button {
-      display: inline-block; margin-top: 30px; padding: 13px 26px; border-radius: 12px;
+      display: inline-block; padding: 13px 26px; border-radius: 12px;
       background: var(--teal); color: #06222b; font-weight: 700; text-decoration: none;
     }
     .button:hover { background: #b4fbee; }
+    .copy .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 28px; }
+    .plain { padding: 10px 0; font-weight: 600; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+    .plain:hover { text-decoration-thickness: 2px; }
+    .copy .wechat { font-size: 15px; color: var(--sun); }
 
     .fighter { --quiet: #a9b6e6; padding-block: clamp(72px, 11vw, 150px) clamp(70px, 9vw, 120px); background: linear-gradient(var(--space), var(--dusk)); }
     .fighter .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(36px, 5vw, 76px); align-items: center; }
@@ -101,7 +105,9 @@
     .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); align-items: start; max-width: 500px; }
     .pair .phone:last-child { margin-top: 72px; }
 
-    @media (min-width: 1100px) { .peak .facts { grid-template-columns: auto auto auto 1fr; } .peak .facts dt:nth-of-type(even) { padding-left: 18px; } }
+    @media (min-width: 901px) { .peak .facts { grid-template-columns: auto auto auto 1fr; column-gap: 16px; } .peak .facts dt:nth-of-type(even) { padding-left: 18px; } }
+
+    @media (min-width: 901px) and (max-width: 1099px) { .peak { padding-bottom: 270px; } }
 
     /* 荒野 */
     .waste { --quiet: #e6bfc4; position: relative; padding-top: clamp(40px, 6vw, 90px); background: linear-gradient(var(--plum), #552a4b 34%, var(--rose) 74%, var(--soil) 90%); }
@@ -203,12 +209,13 @@
           <h2 id="t-fighter">Star Fighter 2</h2>
           <p class="lead">一根手指开战机。<br />扫过敌舰锁定，松手齐射。</p>
           <p>主炮会自己开火，你只管走位和瞄准。拆掉炮舰的核心，它打出来的子弹也会一起消失。三关各三分钟，每关最后都有一艘旗舰等着。</p>
-          <a class="button" href="https://g.ismayday.mobi/starfighter2/">在网页上试玩</a>
+          <p class="actions"><a class="button" href="StarFighter2-2.3-b1.apk" download>下载安卓版</a> <a class="plain" href="https://g.ismayday.mobi/starfighter2/">在网页上试玩</a></p>
+          <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
           <dl class="facts">
-            <dt>进度</dt><dd>安卓正式版 2.3</dd>
+            <dt>版本</dt><dd>2.3</dd>
             <dt>玩法</dt><dd>竖屏单手，中文和英文</dd>
             <dt>系统</dt><dd>Android 8.0 及以上</dd>
-            <dt>安装包</dt><dd>8.9 MB，暂未开放下载</dd>
+            <dt>安装包</dt><dd>8.9 MB</dd>
           </dl>
         </div>
         <ul class="stages">
@@ -233,11 +240,13 @@
           <h2 id="t-peak">PeakCompass</h2>
           <p class="lead">山里没信号，也知道自己多高、朝哪。</p>
           <p>海拔由气压计和 GPS 一起算，转动手机，每过 30° 会轻震一下。白天是浅色，入夜自动变深。不依赖谷歌服务，位置只留在手机里。</p>
+          <p class="actions"><a class="button" href="PeakCompass-1.0-b3.apk" download>下载安卓版</a></p>
+          <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
           <dl class="facts">
-            <dt>进度</dt><dd>试用版 1.0</dd>
+            <dt>版本</dt><dd>1.0</dd>
             <dt>语言</dt><dd>中文和英文</dd>
             <dt>系统</dt><dd>Android 8.0 及以上</dd>
-            <dt>安装包</dt><dd>1.9 MB，暂未开放下载</dd>
+            <dt>安装包</dt><dd>1.9 MB</dd>
           </dl>
         </div>
       </div>
@@ -252,7 +261,7 @@
             <p>从锈溪镇出发，下矿洞找到第一辆战车，接悬赏、换主炮，再去会会守在路口的巨炮。</p>
           </div>
           <dl class="facts">
-            <dt>进度</dt><dd>开发中，先做第一篇《锈溪荒野》</dd>
+            <dt>进度</dt><dd>开发中，先做第一篇《锈溪荒野》，还不能下载</dd>
             <dt>玩法</dt><dd>横屏，单机战车 RPG</dd>
           </dl>
         </div>
@@ -282,7 +291,7 @@
 
   <footer>
     <div class="wrap">
-      <p>手机里的画面都来自实际运行的版本，PeakCompass 显示的是演示位置。背景画由 OpenAI 图像模型绘制。</p>
+      <p>安装时如果系统询问，允许浏览器安装应用即可。手机里的画面都来自实际运行的版本，PeakCompass 显示的是演示位置。背景画由 OpenAI 图像模型绘制。</p>
       <p><a href="https://g.ismayday.mobi/">去 Codex Games 玩网页游戏</a></p>
     </div>
   </footer>
@@ -316,6 +325,9 @@
       new ResizeObserver(measure).observe(document.body)
       measure()
     })();
+
+    // 微信内置浏览器会拦截安装包，提前告诉用户换浏览器。
+    if (/MicroMessenger/i.test(navigator.userAgent)) document.querySelectorAll('.wechat').forEach((el) => { el.hidden = false });
 
     // 游戏画面：点标题或直接滑动屏幕。
     (() => {

@@ -20,7 +20,8 @@ check="${CHECK_ONLY-0}"
 
 echo "==> 安卓 App 首页  $url  DRY_RUN=$dry  CHECK_ONLY=$check"
 resources=(assets/*.webp assets/*.jpg assets/*.woff assets/Inter-OFL.txt)
-files=("${resources[@]}" index.html)
+packages=(*.apk)
+files=("${resources[@]}" "${packages[@]}" index.html)
 for file in "${files[@]}"; do
   [[ -s "$file" && -f "$file" && ! -L "$file" ]] || fail "文件缺失或无效 $file"
 done
@@ -29,6 +30,10 @@ done
 used="$(grep -oE 'assets/[A-Za-z0-9._-]+' index.html | LC_ALL=C sort -u)"
 have="$(printf '%s\n' "${resources[@]}" | grep -v 'Inter-OFL.txt' | LC_ALL=C sort -u)"
 diff <(echo "$used") <(echo "$have") || fail '页面引用与 assets 不一致'
+# 安装包不入库。packages.sha256 记录核验过签名的正式包，文件、清单和下载链接必须一致
+shasum -a 256 --quiet -c packages.sha256 || fail '安装包与 packages.sha256 不一致'
+diff <(cut -c67- packages.sha256) <(printf '%s\n' "${packages[@]}" | LC_ALL=C sort) || fail '安装包与清单不一致'
+diff <(cut -c67- packages.sha256) <(grep -oE 'href="[^"/]+\.apk"' index.html | cut -d'"' -f2 | LC_ALL=C sort -u) || fail '下载链接与清单不一致'
 [[ "$check" == 0 ]] || { echo '本地检查通过'; exit 0; }
 
 ssh_args=(-o BatchMode=yes -o ConnectTimeout=12)
@@ -50,8 +55,8 @@ if [[ "$dry" == 1 ]]; then
   exit 0
 fi
 
-echo "==> 上传素材，最后切换入口 $host:$app/"
-rsync "${flags[@]}" "${resources[@]}" "$host:$app/"
+echo "==> 上传素材和安装包，最后切换入口 $host:$app/"
+rsync "${flags[@]}" "${resources[@]}" "${packages[@]}" "$host:$app/"
 rsync "${flags[@]}" index.html "$host:$app/"
 
 echo '==> 核对服务器文件和 HTTPS 响应'
@@ -62,9 +67,17 @@ for (const file of process.argv.slice(2)) {
   console.log(createHash('md5').update(fs.readFileSync(file)).digest('hex') + '  ' + file)
 }
 NODE
-for file in "${files[@]}"; do
-  path="$file"
-  [[ "$file" != index.html ]] || path=''
-  curl -fsS --compressed --max-time 60 --retry 2 "$url$path" | cmp -s - "$file" || fail "线上内容与本地不一致 $url$path"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/apk-web.XXXXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+gets=(-o "$tmp/index.html" "$url")
+for file in "${resources[@]}"; do gets+=(-o "$tmp/$file" "$url$file"); done
+curl -fsS --compressed --parallel --parallel-max 6 --create-dirs --max-time 60 --retry 2 "${gets[@]}" || fail '线上文件无法访问'
+for file in "${resources[@]}" index.html; do
+  cmp -s "$tmp/$file" "$file" || fail "线上内容与本地不一致 $url$file"
+done
+# 安装包内容已由服务器端 md5 核对。这里只查能否访问和大小，不为每次改页面重下
+for file in "${packages[@]}"; do
+  size="$(curl -fsSI --max-time 20 --retry 2 "$url$file" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')"
+  [[ "$size" == "$(wc -c < "$file" | tr -d ' ')" ]] || fail "线上安装包大小不符 $url$file"
 done
 echo "发布完成 $url"
