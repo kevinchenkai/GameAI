@@ -12,7 +12,7 @@ unlit (no lights, no shadow maps) in `home-3d/stage.js`.
 | `worlds_a.py` / `_b` / `_c` | Core, Star Fighter 2, Soulmate / Tavern, Journey / Garden, StackPop |
 | `build.py` | Lighting, preview, hidden-face removal, unwrap, bake, GLB export |
 | `bake_all.sh` | Bakes every islet |
-| `pack.mjs` | Meshopt geometry pack + WebP textures for the site |
+| `pack.mjs` | Meshopt geometry pack + WebP textures for the site; then run `../build-home-avif.py --atlas BAKE_DIR vN` for the AVIF set |
 
 ```bash
 # Look at one islet while modelling (about 10 s)

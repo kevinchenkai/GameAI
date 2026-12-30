@@ -1,7 +1,8 @@
 # Homepage v3 artwork
 
 Since 2026-12-25 the page uses the studio banner from `../home-v4/`. The v3 banner
-master is its source; the creation flow illustrations here remain in use.
+master is its source. The creation flow illustrations were replaced by the text-free
+process art in `../home-v7/` on 2026-12-29. Nothing here is loaded by the page any more.
 
 ## Integration
 

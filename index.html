@@ -263,14 +263,10 @@
     .flow-copy { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px; margin-bottom: 28px; align-items: end; }
     .flow-copy p:not(.section-index) { margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
     .flow-note { border-left: 2px solid var(--cyan); padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.85; }
-    .flow-visual { margin: 0; }
-    .flow-image-link { display: block; border-radius: var(--radius); cursor: zoom-in; }
-    .flow-visual img {
-      width: 100%; height: auto; aspect-ratio: 16 / 9;
-      border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
-    }
-    .flow-steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
-    .flow-steps li { min-width: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+    .flow-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+    .flow-steps li { min-width: 0; }
+    .flow-art img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius); }
+    .flow-text { padding-top: 14px; }
     .flow-step-title { display: flex; gap: 12px; align-items: baseline; }
     .flow-number { color: var(--cyan); font: 500 12px/1.5 ui-monospace, monospace; }
     .flow-steps h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; }
@@ -343,7 +339,10 @@
       .section { padding: 28px 0 44px; }
       .section h2 { font-size: 27px; }
       .details-grid { gap: 0; }
-      .flow-steps { grid-template-columns: 1fr; gap: 18px; }
+      .flow-steps { grid-template-columns: 1fr; gap: 20px; }
+      .flow-steps li { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); gap: 16px; align-items: center; }
+      .flow-text { padding-top: 0; }
+      .flow-steps p { margin-top: 4px; line-height: 1.65; }
       .detail { padding-block: 20px; }
       .records { gap: 4px 18px; }
     }
@@ -390,6 +389,8 @@
       <h1 id="page-title" class="sr-only">Codex Games</h1>
       <div class="stage" id="stage">
         <picture class="studio-art">
+          <source type="image/avif" media="(max-width: 599px)" srcset="images/promo/home-v7/key-art-square-720.avif 720w, images/promo/home-v7/key-art-square-960.avif 960w" sizes="calc(100vw - 32px)" width="960" height="960" />
+          <source type="image/avif" srcset="images/promo/home-v7/key-art-800.avif 800w, images/promo/home-v7/key-art-1200.avif 1200w, images/promo/home-v7/key-art-1600.avif 1600w" sizes="(max-width: 759px) calc(100vw - 40px), (max-width: 1264px) calc(100vw - 64px), 1200px" width="1200" height="630" />
           <source media="(max-width: 599px)" srcset="images/promo/home-v6/key-art-square-720.webp 720w, images/promo/home-v6/key-art-square-1080.webp 1080w" sizes="calc(100vw - 32px)" width="1080" height="1080" />
           <img id="studio-image" src="images/promo/home-v6/key-art-1200.webp" srcset="images/promo/home-v6/key-art-1200.webp 1200w, images/promo/home-v6/key-art-1800.webp 1800w" sizes="(max-width: 759px) calc(100vw - 40px), (max-width: 1264px) calc(100vw - 64px), 1200px" width="1200" height="630" alt="Codex Games: a charging starfighter, a warm companion, a wuxia swordsman, the Monkey King, a leaping puppy, and flying puzzle tiles." fetchpriority="high" decoding="async" />
         </picture>
@@ -409,8 +410,8 @@
         <a class="world-play" id="world-play" href="https://g.ismayday.mobi/starfighter2/" data-active="0"><span class="zh">进入</span><span class="en">Play</span> <span data-w="0"><span class="zh">星际突击队 2</span><span class="en">Star Fighter 2</span></span><span data-w="1"><span class="zh">心动陪伴</span><span class="en">Soulmate</span></span><span data-w="2"><span class="zh">武侠酒馆</span><span class="en">Wulin Tavern</span></span><span data-w="3"><span class="zh">西游取经棋</span><span class="en">Journey Ludo</span></span><span data-w="4"><span class="zh">治愈花园</span><span class="en">Garden Match</span></span><span data-w="5"><span class="zh">萌宠叠叠消</span><span class="en">StackPop</span></span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow-up-right"></use></svg></a>
       </div>
       <a class="android" href="https://g.ismayday.mobi/apk/" aria-labelledby="android-title">
-        <img class="android-bg" src="images/promo/home-android/orbit-1600.webp" width="1600" height="500" alt="" loading="lazy" decoding="async" />
-        <img class="android-phone" src="images/promo/home-android/phone-sf2-320.webp" width="320" height="694" alt="" loading="lazy" decoding="async" />
+        <picture><source type="image/avif" srcset="images/promo/home-v7/android-orbit-1600.avif" /><img class="android-bg" src="images/promo/home-android/orbit-1600.webp" width="1600" height="500" alt="" loading="lazy" decoding="async" /></picture>
+        <picture><source type="image/avif" srcset="images/promo/home-v7/android-phone-320.avif" /><img class="android-phone" src="images/promo/home-android/phone-sf2-320.webp" width="320" height="694" alt="" loading="lazy" decoding="async" /></picture>
         <div class="android-copy">
           <h2 id="android-title"><span class="zh"><span>安卓版来了，</span><span>断网也能玩</span></span><span class="en"><span>Now on Android.</span> <span>Plays offline.</span></span></h2>
           <p><span class="zh">把《星际突击队 2》装进手机，飞机上、地铁里随时出击。</span><span class="en">Install Star Fighter 2 and launch anywhere, even in flight mode.</span></p>
@@ -435,6 +436,7 @@
         <article class="game-card star">
           <a class="game-entry" href="https://g.ismayday.mobi/starfighter2/" aria-labelledby="star-title">
             <picture class="game-art">
+              <source type="image/avif" srcset="images/promo/home-v7/star-fighter-2-480.avif 480w, images/promo/home-v7/star-fighter-2-768.avif 768w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" />
               <img src="images/promo/home-v4/star-fighter-2-960.webp" srcset="images/promo/home-v4/star-fighter-2-480.webp 480w, images/promo/home-v4/star-fighter-2-960.webp 960w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" width="960" height="640" alt="" loading="lazy" decoding="async" />
             </picture>
             <div class="game-copy">
@@ -449,6 +451,7 @@
         <article class="game-card soul">
           <a class="game-entry" href="https://g.ismayday.mobi/soulmate/" aria-labelledby="soul-title">
             <picture class="game-art">
+              <source type="image/avif" srcset="images/promo/home-v7/soulmate-480.avif 480w, images/promo/home-v7/soulmate-768.avif 768w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" />
               <img src="images/promo/home-v2/soulmate-960.webp" srcset="images/promo/home-v2/soulmate-480.webp 480w, images/promo/home-v2/soulmate-960.webp 960w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" width="960" height="640" alt="" loading="lazy" decoding="async" />
             </picture>
             <div class="game-copy">
@@ -463,6 +466,7 @@
         <article class="game-card tavern">
           <a class="game-entry" href="https://g.ismayday.mobi/tavern/" aria-labelledby="tavern-title">
             <picture class="game-art">
+              <source type="image/avif" srcset="images/promo/home-v7/wulin-tavern-480.avif 480w, images/promo/home-v7/wulin-tavern-768.avif 768w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" />
               <img src="images/promo/home-v2/wulin-tavern-960.webp" srcset="images/promo/home-v2/wulin-tavern-480.webp 480w, images/promo/home-v2/wulin-tavern-960.webp 960w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" width="960" height="640" alt="" loading="lazy" decoding="async" />
             </picture>
             <div class="game-copy">
@@ -477,6 +481,7 @@
         <article class="game-card journey">
           <a class="game-entry" href="https://g.ismayday.mobi/journey/" aria-labelledby="journey-title">
             <picture class="game-art">
+              <source type="image/avif" srcset="images/promo/home-v7/journey-ludo-480.avif 480w, images/promo/home-v7/journey-ludo-768.avif 768w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" />
               <img src="images/promo/home-v2/journey-ludo-960.webp" srcset="images/promo/home-v2/journey-ludo-480.webp 480w, images/promo/home-v2/journey-ludo-960.webp 960w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" width="960" height="640" alt="" loading="lazy" decoding="async" />
             </picture>
             <div class="game-copy">
@@ -491,6 +496,7 @@
         <article class="game-card garden">
           <a class="game-entry" href="https://g.ismayday.mobi/garden/" aria-labelledby="garden-title">
             <picture class="game-art">
+              <source type="image/avif" srcset="images/promo/home-v7/garden-match-480.avif 480w, images/promo/home-v7/garden-match-768.avif 768w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" />
               <img src="images/promo/home-v2/garden-match-960.webp" srcset="images/promo/home-v2/garden-match-480.webp 480w, images/promo/home-v2/garden-match-960.webp 960w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" width="960" height="640" alt="" loading="lazy" decoding="async" />
             </picture>
             <div class="game-copy">
@@ -505,6 +511,7 @@
         <article class="game-card stack">
           <a class="game-entry" href="https://g.ismayday.mobi/stack/" aria-labelledby="stack-title">
             <picture class="game-art">
+              <source type="image/avif" srcset="images/promo/home-v7/stackpop-480.avif 480w, images/promo/home-v7/stackpop-768.avif 768w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" />
               <img src="images/promo/home-v2/stackpop-960.webp" srcset="images/promo/home-v2/stackpop-480.webp 480w, images/promo/home-v2/stackpop-960.webp 960w" sizes="(max-width: 599px) calc(100vw - 34px), (max-width: 759px) calc((100vw - 62px) / 2), (max-width: 1099px) calc((100vw - 86px) / 2), (max-width: 1264px) calc((100vw - 118px) / 3), 382px" width="960" height="640" alt="" loading="lazy" decoding="async" />
             </picture>
             <div class="game-copy">
@@ -543,18 +550,13 @@
         </div>
         <div class="flow-note"><span class="zh">人定方向，AI 协作，每次试玩都更进一步。</span><span class="en">Human direction. AI collaboration. Better with every playtest.</span></div>
       </div>
-      <figure class="flow-visual">
-        <a id="flow-link" class="flow-image-link" href="images/promo/home-v3/creation-flow-en.jpg" target="_blank" rel="noopener" aria-label="Open the full-size English game creation illustration">
-          <img id="flow-image" src="images/promo/home-v3/creation-flow-en-1600.webp" srcset="images/promo/home-v3/creation-flow-en-800.webp 800w, images/promo/home-v3/creation-flow-en-1600.webp 1600w" sizes="(max-width: 599px) calc(100vw - 32px), (max-width: 759px) calc(100vw - 40px), (max-width: 1264px) calc(100vw - 64px), 1200px" width="1600" height="900" alt="From imagination to play: Idea, World, Prototype, Art &amp; Code, Playtest, Launch &amp; Grow. Play, learn, and refine." loading="lazy" decoding="async" />
-        </a>
-      </figure>
       <ol class="flow-steps" role="list">
-        <li><div class="flow-step-title"><span class="flow-number" aria-hidden="true">01</span><h3><span class="zh">灵感</span><span class="en">Idea</span></h3></div><p><span class="zh">从一种想留下的心情，找到一个值得开玩的点子。</span><span class="en">Find a feeling we want to share, and an idea worth playing.</span></p></li>
-        <li><div class="flow-step-title"><span class="flow-number" aria-hidden="true">02</span><h3><span class="zh">世界</span><span class="en">World</span></h3></div><p><span class="zh">让角色、故事与规则，组成一个有自己气质的小世界。</span><span class="en">Give the characters, story, and rules a world of their own.</span></p></li>
-        <li><div class="flow-step-title"><span class="flow-number" aria-hidden="true">03</span><h3><span class="zh">原型</span><span class="en">Prototype</span></h3></div><p><span class="zh">先把核心玩法做出来，亲手试试它有没有趣。</span><span class="en">Build the smallest playable version and see if the fun is there.</span></p></li>
-        <li><div class="flow-step-title"><span class="flow-number" aria-hidden="true">04</span><h3><span class="zh">美术与代码</span><span class="en">Art &amp; Code</span></h3></div><p><span class="zh">与 AI 一起，让画面、声音和交互贴合这款游戏的心情。</span><span class="en">Create with AI until the visuals, sound, and interactions feel like this game.</span></p></li>
-        <li><div class="flow-step-title"><span class="flow-number" aria-hidden="true">05</span><h3><span class="zh">试玩</span><span class="en">Playtest</span></h3></div><p><span class="zh">在手机和电脑上亲自试玩，发现不顺手的地方，反复打磨。</span><span class="en">Play on phones and desktops. Notice the friction, then refine it.</span></p></li>
-        <li><div class="flow-step-title"><span class="flow-number" aria-hidden="true">06</span><h3><span class="zh">上线与成长</span><span class="en">Launch &amp; Grow</span></h3></div><p><span class="zh">把游戏交给玩家，让真实的反馈成为下一轮创作的起点。</span><span class="en">Let people play. Their feedback starts the next round of creation.</span></p></li>
+        <li><picture class="flow-art"><source type="image/avif" srcset="images/promo/home-v7/process-idea-720.avif" /><img src="images/promo/home-v7/process-idea-720.webp" width="720" height="540" alt="" loading="lazy" decoding="async" /></picture><div class="flow-text"><div class="flow-step-title"><span class="flow-number" aria-hidden="true">01</span><h3><span class="zh">灵感</span><span class="en">Idea</span></h3></div><p><span class="zh">从一种想留下的心情，找到一个值得开玩的点子。</span><span class="en">Find a feeling we want to share, and an idea worth playing.</span></p></div></li>
+        <li><picture class="flow-art"><source type="image/avif" srcset="images/promo/home-v7/process-world-720.avif" /><img src="images/promo/home-v7/process-world-720.webp" width="720" height="540" alt="" loading="lazy" decoding="async" /></picture><div class="flow-text"><div class="flow-step-title"><span class="flow-number" aria-hidden="true">02</span><h3><span class="zh">世界</span><span class="en">World</span></h3></div><p><span class="zh">让角色、故事与规则，组成一个有自己气质的小世界。</span><span class="en">Give the characters, story, and rules a world of their own.</span></p></div></li>
+        <li><picture class="flow-art"><source type="image/avif" srcset="images/promo/home-v7/process-prototype-720.avif" /><img src="images/promo/home-v7/process-prototype-720.webp" width="720" height="540" alt="" loading="lazy" decoding="async" /></picture><div class="flow-text"><div class="flow-step-title"><span class="flow-number" aria-hidden="true">03</span><h3><span class="zh">原型</span><span class="en">Prototype</span></h3></div><p><span class="zh">先把核心玩法做出来，亲手试试它有没有趣。</span><span class="en">Build the smallest playable version and see if the fun is there.</span></p></div></li>
+        <li><picture class="flow-art"><source type="image/avif" srcset="images/promo/home-v7/process-art-code-720.avif" /><img src="images/promo/home-v7/process-art-code-720.webp" width="720" height="540" alt="" loading="lazy" decoding="async" /></picture><div class="flow-text"><div class="flow-step-title"><span class="flow-number" aria-hidden="true">04</span><h3><span class="zh">美术与代码</span><span class="en">Art &amp; Code</span></h3></div><p><span class="zh">与 AI 一起，让画面、声音和交互贴合这款游戏的心情。</span><span class="en">Create with AI until the visuals, sound, and interactions feel like this game.</span></p></div></li>
+        <li><picture class="flow-art"><source type="image/avif" srcset="images/promo/home-v7/process-playtest-720.avif" /><img src="images/promo/home-v7/process-playtest-720.webp" width="720" height="540" alt="" loading="lazy" decoding="async" /></picture><div class="flow-text"><div class="flow-step-title"><span class="flow-number" aria-hidden="true">05</span><h3><span class="zh">试玩</span><span class="en">Playtest</span></h3></div><p><span class="zh">在手机和电脑上亲自试玩，发现不顺手的地方，反复打磨。</span><span class="en">Play on phones and desktops. Notice the friction, then refine it.</span></p></div></li>
+        <li><picture class="flow-art"><source type="image/avif" srcset="images/promo/home-v7/process-launch-720.avif" /><img src="images/promo/home-v7/process-launch-720.webp" width="720" height="540" alt="" loading="lazy" decoding="async" /></picture><div class="flow-text"><div class="flow-step-title"><span class="flow-number" aria-hidden="true">06</span><h3><span class="zh">上线与成长</span><span class="en">Launch &amp; Grow</span></h3></div><p><span class="zh">把游戏交给玩家，让真实的反馈成为下一轮创作的起点。</span><span class="en">Let people play. Their feedback starts the next round of creation.</span></p></div></li>
       </ol>
     </section>
   </main>
@@ -576,8 +578,6 @@
         en: { home: "Codex Games home", navigation: "Primary navigation", language: "Language", credits: "Author and ICP filing information", worlds: "Choose a world", toggle3d: "Animated 3D scene" },
         zh: { home: "Codex Games 首页", navigation: "主导航", language: "语言", credits: "作者与网站备案信息", worlds: "选择一个世界", toggle3d: "3D 动态场景" }
       };
-      const flowImage = document.getElementById("flow-image");
-      const flowLink = document.getElementById("flow-link");
       const studioImage = document.getElementById("studio-image");
       const description = document.querySelector('meta[name="description"]');
 
@@ -589,21 +589,9 @@
         document.querySelectorAll("[data-label]").forEach(element => {
           element.setAttribute("aria-label", labels[lang][element.dataset.label]);
         });
-        const suffix = lang === "zh" ? "cn" : "en";
-        const flowBase = "images/promo/home-v3/creation-flow-" + suffix;
-        const imageSource = flowBase + "-1600.webp";
-        if (flowImage.getAttribute("src") !== imageSource) {
-          flowImage.srcset = flowBase + "-800.webp 800w, " + imageSource + " 1600w";
-          flowImage.src = imageSource;
-        }
-        flowImage.alt = lang === "zh"
-          ? "让想象，成为游戏：灵感、世界、原型、美术与代码、试玩、上线与成长。试玩、反馈、打磨，持续迭代。"
-          : "From imagination to play: Idea, World, Prototype, Art & Code, Playtest, Launch & Grow. Play, learn, and refine.";
-        flowLink.href = flowBase + ".jpg";
-        flowLink.setAttribute("aria-label", lang === "zh" ? "打开中文版游戏创作流程大图" : "Open the full-size English game creation illustration");
         studioImage.alt = lang === "zh"
-          ? "Codex Games 六款游戏合集：深空战斗、心动陪伴、江湖酒馆、西游冒险、治愈花园与叠消拼图。"
-          : "Codex Games: space battles, a quiet companion, a wuxia tavern, a journey west, a growing garden, and colorful tile puzzles.";
+          ? "Codex Games 六款游戏合集：冲锋的战机、温柔的陪伴、江湖剑客、齐天大圣、飞扑的小狗与飞舞的叠消方块。"
+          : "Codex Games: a charging starfighter, a warm companion, a wuxia swordsman, the Monkey King, a leaping puppy, and flying puzzle tiles.";
         description.content = lang === "zh"
           ? "六款原创 AI Native 浏览器游戏：星际突击队 2、心动陪伴、武侠酒馆、西游取经棋、治愈花园、萌宠叠叠消。由 Seta Chen 与 Codex 一起打磨。"
           : "Six original AI Native browser games. Find your next escape in Star Fighter 2, Soulmate, Wulin Tavern, Journey Ludo, Garden Match, and StackPop.";
@@ -666,13 +654,15 @@
       try {
         const { createStage } = await import("./home-3d/stage.js?v=5");
         const tier = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760 ? "low" : "high";
+        // The browser already chose a format for the key art; follow it for the textures.
+        const avif = document.getElementById("studio-image").currentSrc.endsWith(".avif");
         const created = await createStage({
           host,
           tier,
           assets: {
             sky: tier === "low" ? "images/promo/home-3d/sky-backdrop-v1-1024.webp" : "images/promo/home-3d/sky-backdrop-v1-1600.webp",
             geometry: "images/promo/home-3d/islands/archipelago-v2.bin",
-            atlas: name => `images/promo/home-3d/islands/${name}-v2-${tier === "low" ? 1024 : 1600}.webp`
+            atlas: name => `images/promo/home-3d/islands/${name}-${avif ? "v3" : "v2"}-${tier === "low" ? 1024 : 1600}.${avif ? "avif" : "webp"}`
           },
           onPick(index) {
             if (index === current) window.location.href = tabs[index].dataset.href;

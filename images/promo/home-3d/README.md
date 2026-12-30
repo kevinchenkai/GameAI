@@ -29,5 +29,8 @@ replacing art.
 `islands/archipelago-vN.bin` holds all geometry (meshopt-compressed, then gzipped) and
 `islands/<world>-vN-{1600,1024}.webp` the baked light and colour; 1024 is for the
 low tier. They are generated from `scripts/home-3d/` with Blender; see its README.
+`v3` textures are AVIF (about a third smaller), encoded with
+`scripts/build-home-avif.py --atlas` from the 2048 px v1 bake (git `7a5efc45`); the `v2` WebP
+files are the fallback for browsers without AVIF. Geometry is still `v2`.
 `stack-tiles-v1-512.webp` is now an input of that bake and is no longer loaded by
 the page.
