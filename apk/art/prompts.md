@@ -42,3 +42,27 @@
 **wastefire-sunken-tall**，1024x1536，参考河滩和黄昏地景。另加 No people, no boats.
 
 > Tall portrait split level view at the surface of a wide still lake at dusk. The waterline runs straight across the picture at about 22 percent from the top. Above it: violet and coral evening sky, distant red mesas and a low pale yellow sun, no buildings. Below it: clear deep teal water with a large calm open middle area for text to be added later. In the bottom third lies the drowned street of an old small city: flat rooftops, rows of street lamps, a road, a few small fish, empty and silent, fading into dark teal. One single street lamp glows with a faint warm yellow light. Shafts of coral light slant down through the water. The bottom edge fades into very dark teal, almost #0c2430.
+
+### 五篇主线
+
+2026-12-30 为后四篇各出一张，未重绘，每条末尾接同样的一段风格说明。`street` 诊所墙上的红十字事后改成了绿色，因为红十字是受保护的标志。
+
+**wastefire-salt**，2048x1152，参考蜂鸟、猎人原画和黄昏地景。
+
+> Wide establishing landscape of a blinding white salt flat in a post-collapse desert, late afternoon. The ground is cracked white salt crust, the sky pale with a warm haze and thin rose clouds. Just right of centre, a battered red mail truck stands almost vertical, nose down, wedged into a wind-carved gully, its rear wheels crusted white with salt. A line of leaning utility poles runs from the left foreground into the distance, and dozens of dented aluminium lunch boxes hang from the sagging wires, swinging in the wind. Far on the left horizon stands a lone relay tower on a low rise. The small yellow-orange tank from the first reference is parked beside the red truck, a cable running from the tank to the truck. Tiny red scarf of the hunter visible at the truck door. The palette is white, bone and pale rose with a strong red accent. The bottom edge fades into plain white salt.
+
+**wastefire-bridge**，1536x1024，参考猎人原画、黄昏和河滩地景。
+
+> A broken elevated highway bridge high above a wide blue-green river at early evening, ending in mid-air. On its deck, a dozen scrapped old buses are parked nose to tail and turned into a street: awnings, serving windows with steam rising from food, strings of warm lamps, potted plants on the roofs, a few tiny travellers with bundles. Below the deck, narrow steel girders, catwalks and hanging chains, and a small figure of the hunter from the second reference (orange helmet, red scarf) climbing down from a bus floor hatch into the girders. Mist over the water. The palette is blue-green and teal with small warm yellow lights. The bottom edge fades into dark teal.
+
+**wastefire-ridge**，1536x1024，参考蜂鸟原画和黄昏地景。
+
+> A huge black mountain at dusk with a railway spiralling around it and through it, tunnel mouths glowing orange from furnaces inside. A heavy armoured train with riveted iron plates, thick smoke and glowing wheels climbs the spiral from left to right, carrying big folded demolition claws on flat wagons. On a rough maintenance track beside the rails, the small yellow-orange tank from the first reference chases the last armoured wagon, headlights on, sparks and dust flying. The palette is black, charcoal and burnt orange. Dramatic low angle. The bottom edge fades into near black.
+
+**wastefire-street**，2048x1152，参考黄昏地景和 wastefire-sunken-wide。
+
+> Wide view of a floating street on a calm turquoise lake in soft morning light. Houses built on pontoons, old barges and timber rafts are moored side by side to form a lively street: a small clinic with a brass bell, a repair workshop with a welding glow, a fish stall under a striped awning, blankets drying on roofs, plank walkways, a sleeping old dog, neighbours chatting, all seen from a slight high angle. On a floating jetty in the right foreground stands an old boxy grey-blue tow truck with one big cable drum on its side and a crooked brass horn on its cab roof, freshly repaired and polished. The water is so clear that in the foreground a drowned street with a zebra crossing and an old tram is visible beneath the surface, small fish swimming through the tram windows. Far behind, a long concrete dam closes the valley between red mesas. The palette is turquoise, aqua and cream with warm accents. The bottom edge fades into deep teal water.
+
+**wastefire-dam**，2048x1152，参考蜂鸟原画和黄昏地景。
+
+> Night thunderstorm on the crest of a gigantic concrete dam. A colossal tracked demolition fortress shaped like a whale, rusty iron plates, a gaping jaw of grinders, crane arms and a glowing furnace cannon, blocks the whole width of the dam road on the right. Facing it from the left stands the small yellow-orange tank from the first reference, headlights blazing, rain bouncing off its armour. Behind the tank a long convoy of old trucks and buses with warm headlights winds up the mountain road out of the dark. Beyond the parapet on the reservoir side, the tiny warm lights of floating houses rock on black waves. White water bursts from a jammed sluice gate below. The palette is deep slate blue and black with amber lights and one furnace-orange glow. Clear silhouettes, strong sense of scale. The bottom edge fades into near-black slate.

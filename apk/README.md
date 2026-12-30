@@ -57,7 +57,12 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 
 三个 `index.html` 都由 [`build.mjs`](wastefire/build.mjs) 生成，不要直接改。文案和版本号在 `build.mjs`，样式在 `page.css`，脚本在 `page.js`，改完运行 `node wastefire/build.mjs`。`deploy.sh` 会一起检查和发布。
 
-内容约定：只介绍能玩到的第一篇《锈溪荒野》，不剧透后续剧情，不写篇数、时长和上线时间。概念图都要标明，称为游戏画面的必须是实机截图。英文名称以游戏的英文文字表为准。
+内容约定：
+
+- 2026-12-30 KK 决定介绍全部五篇主线，让玩家了解整个故事。剧情以《世界观与全篇剧情终稿 v2.0》为准，文稿在游戏自己的仓库里。
+- 第一篇标“可以试玩”，其余标“策划中”，并在五篇开头提醒有剧透。某一篇做好后，改 `build.mjs` 里判断状态的那一行和说明文字。
+- 不写时长、地图数和上线时间。概念图都要标明，称为游戏画面的必须是实机截图。
+- 英文名称以游戏的英文文字表为准。桥市、鸣铁岭、铁颚、食铁鲸、封河工长和后四篇的篇名还没有定名，页面上是暂译，游戏定名后要跟着改。
 
 站点首页和 `/apk` 各有一个入口，都指向不带语言的地址。首页横幅的素材在 `images/promo/wastefire/`。
 
@@ -70,7 +75,7 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 | `peak-*` | 1.0-b3 调试包在 Android 14 模拟器上的画面，使用内置的虚构演示数据 |
 | `waste-*` | 游戏在桌面 Godot 中以 1200 × 540 运行的画面。中英都取自 2026-12-29 的双语开发版，场景一一对应 |
 | `icon-*` | 三个 App 的图标原画 |
-| `wastefire/assets/` 的 `hero-*`、`mine`、`river-*`、`sunken-*` | OpenAI `gpt-image-2.6-sunburst` 概念图，[提示词](art/prompts.md)，原尺寸留存在 `art/wastefire-*` |
+| `wastefire/assets/` 的 `hero-*`、`mine`、`river-*`、`sunken-*`、`salt-*`、`bridge-*`、`ridge-*`、`street-*`、`dam-*` | OpenAI `gpt-image-2.6-sunburst` 概念图，[提示词](art/prompts.md)，原尺寸留存在 `art/wastefire-*` |
 | `wastefire/assets/` 的 `story-*`、`screen-*` | 安卓实机画面，构建 6913ce3。`story-*` 只取对话框上方的画面，`screen-garage-zh` 与 `waste-garage-2` 相同 |
 | `wastefire/assets/` 的 `art-*`、`icon-1.png` | 游戏里的战车、首领和图标原画 |
 | `wastefire/assets/logo-*` | 按游戏标题画面的画法转成矢量，中文用 HarmonyOS Sans，英文用 Chakra Petch |

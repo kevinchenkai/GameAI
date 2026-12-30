@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
   <meta name="theme-color" content="#5b4684" />
-  <title>废土重燃：徒步出门，开着战车回来 | 安卓战车 RPG</title>
-  <meta name="description" content="安卓横屏战车 RPG《废土重燃》开放试玩。带着半张铜票离开锈溪镇，去矿洞找回第一辆战车，再去会会守路巨炮。" />
+  <title>废土重燃：五篇主线剧情介绍，第一篇开放试玩 | 安卓战车 RPG</title>
+  <meta name="description" content="安卓横屏战车 RPG《废土重燃》的五篇主线介绍。你带着半张铜票出门，替家里取回一辆拖车，最后要替一座城搬家。第一篇《锈溪荒野》开放试玩。" />
   <link rel="canonical" href="https://g.ismayday.mobi/apk/wastefire/zh/" />
   <link rel="alternate" hreflang="zh-CN" href="https://g.ismayday.mobi/apk/wastefire/zh/" />
   <link rel="alternate" hreflang="en" href="https://g.ismayday.mobi/apk/wastefire/en/" />
@@ -17,7 +17,7 @@
   <meta property="og:site_name" content="Codex Games" />
   <meta property="og:url" content="https://g.ismayday.mobi/apk/wastefire/zh/" />
   <meta property="og:title" content="废土重燃，徒步出门，开着战车回来" />
-  <meta property="og:description" content="安卓横屏战车 RPG，第一篇《锈溪荒野》开放试玩，不用联网。" />
+  <meta property="og:description" content="出门取一辆车，最后替一座城搬家。五篇主线介绍，第一篇《锈溪荒野》开放试玩。" />
   <meta property="og:image" content="https://g.ismayday.mobi/apk/wastefire/assets/share-zh-1.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -91,8 +91,95 @@
     .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
     .concept { position: absolute; z-index: 2; right: max(24px, calc(50vw - 590px)); bottom: 22px; font-size: 14px; color: #e9d5cf; }
 
-    .story { padding: 76px 0 104px; background: var(--ink); }
-    .story .lead { color: #dfe0d4; }
+    /* 概念图通栏，上下两端化进所在段落的底色 */
+    .scene { position: relative; }
+    .scene img { width: 100%; aspect-ratio: 16 / 9; max-height: 900px; object-fit: cover; }
+    .scene figcaption { position: absolute; right: max(24px, calc(50vw - 590px)); bottom: 26px; padding: 3px 12px; background: rgb(15 26 38 / 78%); color: var(--cream); font-size: 14px; }
+
+    .world { padding-top: 88px; background: linear-gradient(var(--ink), var(--plum) 30%, #6a4c86 55%, #3a1f3f); }
+    .world h2 { max-width: 15em; }
+    .world-text { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 26px; font-size: 18px; }
+    .world .scene { margin-top: -12px; }
+    .world .scene img { -webkit-mask: linear-gradient(transparent, #000 26% 82%, transparent); mask: linear-gradient(transparent, #000 26% 82%, transparent); }
+
+    /* 路线图画成一张摊开的旧地图，红色虚线与游戏里铜票比地图那一幕一致 */
+    .saga { padding: 40px 0 112px; background: linear-gradient(#3a1f3f, #2b1622); }
+    .saga-head { display: grid; grid-template-columns: 5fr 7fr; gap: 24px 56px; align-items: end; }
+    .jump { display: inline-flex; align-items: center; min-height: 44px; color: var(--honey); font-weight: 600; }
+    .map { position: relative; margin-top: 40px; aspect-ratio: 1180 / 420; color: #35180b; background: linear-gradient(100deg, transparent 24.8%, rgb(94 52 22 / 22%) 25%, transparent 26.5% 49.8%, rgb(94 52 22 / 22%) 50%, transparent 51.5% 74.8%, rgb(94 52 22 / 22%) 75%, transparent 76.5%), radial-gradient(70% 90% at 40% 45%, #f0d7a4, #dfb97c); transform: rotate(-0.6deg); clip-path: polygon(0 1.5%, 9% 0, 24% 1.2%, 41% 0, 58% 1.4%, 77% 0, 91% 1.2%, 100% 0, 99.6% 34%, 100% 68%, 99.4% 100%, 82% 98.7%, 66% 100%, 47% 98.6%, 29% 100%, 12% 98.8%, 0 100%, 0.5% 62%, 0 31%); }
+    .map svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .map .tall { display: none; }
+    .water { fill: #7ec3bd; stroke: #35180b; stroke-width: 2; }
+    .wave { stroke: #3d8d92; stroke-width: 2; }
+    .stream { stroke: #8fc2b4; stroke-width: 13; }
+    .hills { stroke: #a8743c; stroke-width: 2.5; }
+    .dam { stroke: #35180b; stroke-width: 13; stroke-linecap: butt; }
+    .route { stroke: #b3261e; stroke-width: 4; stroke-dasharray: 11 10; }
+    .arrow { stroke: #b3261e; stroke-width: 4; }
+    .pins circle { fill: #f0d7a4; stroke: #35180b; stroke-width: 4; }
+    .pins .here { fill: #b3261e; }
+    .map li, .place { position: absolute; transform: translate(-50%, 0); white-space: nowrap; text-align: center; }
+    .map li a { display: block; padding: 4px 8px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 700; line-height: 1.3; text-decoration: none; }
+    .map li small { display: block; font-size: 14px; font-weight: 600; }
+    .map a:focus-visible { outline-color: #35180b; }
+    .place { font-size: 15px; font-weight: 600; }
+    .s1 { left: 11%; top: 8.5%; } .s2 { left: 29.7%; top: 63.5%; } .s3 { left: 50.8%; top: 43%; } .s4 { left: 87.7%; top: 4.5%; } .s5 { left: 66%; top: 78%; }
+    .p1 { left: 50.8%; top: 11%; } .p2 { left: 50.8%; top: 81%; }
+
+    /* 五篇的底色取自各地区的色彩：红土、盐地、桥市与山腹、浮城、暴雨夜 */
+    .outline { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: auto 1fr; gap: 28px 56px; }
+    .ch-head { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .ch-head h2 small { display: block; margin-bottom: 4px; font-size: 22px; font-weight: 600; line-height: 1.4; }
+    .state { padding: 3px 14px; border: 2px dashed currentColor; border-radius: 5px; font-size: 16px; font-weight: 600; line-height: 1.6; }
+    .state.ready { border: 2px solid var(--honey); background: var(--honey); color: #2a1407; }
+    .ch-text { grid-column: 2; grid-row: 1 / span 2; font-size: 18px; text-wrap: pretty; }
+    .ch-text p + p, .world-text p + p { margin-top: 0; }
+    .ch-text p + p { margin-top: 16px; }
+    .says { grid-column: 1; display: grid; gap: 12px; align-content: start; }
+    .says dt { font-size: 15px; font-weight: 600; line-height: 1.5; }
+    .says dd { font-size: 23px; font-weight: 700; line-height: 1.4; text-wrap: balance; }
+    .c1 { padding: 100px 0 104px; background: linear-gradient(#2b1622, #8d3d1d 180px, #7a3219); }
+    .c2 { background: #fbf7f5; color: #3b1216; }
+    .c2 .scene img { -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+    .c2 .scene figcaption { bottom: 12%; }
+    .c2 .outline { padding: 24px 0 104px; }
+    .c2 h2, .c2 .says dt { color: #a81f22; }
+    .c3 { background: linear-gradient(90deg, #0b3f48 50%, #17100e 50%); }
+    .c3 .outline { grid-template-columns: 1fr 1fr; grid-template-rows: auto; gap: 24px 96px; align-items: end; padding: 96px 0 48px; }
+    .c3 .outline .ch-text { grid-row: 1; font-size: 22px; font-weight: 600; line-height: 1.6; }
+    .roads { display: grid; grid-template-columns: 1fr 1fr; }
+    .roads .scene img { aspect-ratio: 3 / 2; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+    .roads .scene figcaption { right: 20px; bottom: 20%; }
+    .road-text { max-width: 542px; padding: 8px 0 72px; }
+    .bridge .road-text { margin-left: max(24px, calc(50vw - 590px)); margin-right: 48px; }
+    .ridge .road-text { margin-inline: 48px 24px; }
+    .road-text h3 { font-size: 30px; }
+    .bridge h3 { color: #8fe3d8; }
+    .ridge h3 { color: #ff9b45; }
+    .road-text p { margin-top: 8px; }
+    .night { padding: 72px 0 80px; background: #101b2b; }
+    .night .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-items: center; }
+    .night .ch-text, .night .says { grid-column: auto; grid-row: auto; }
+    .night .says dt, .c5 .says dt { color: var(--honey); }
+    .c4 { padding-top: 96px; background: #c4e8e1; color: #06333c; }
+    .c4 .says dt { color: #0b5f69; }
+    .c4 .scene { padding-top: 48px; background: linear-gradient(#c4e8e1, #a9d9d8 24%, #0a4a55 88%); }
+    .c4 .scene img, .c5 .scene img { -webkit-mask: linear-gradient(transparent, #000 16% 84%, transparent); mask: linear-gradient(transparent, #000 16% 84%, transparent); }
+    .c5 { padding: 88px 0 104px; background: linear-gradient(#0a4a55, #0d1626 220px); }
+    .c5 .scene { margin-top: 24px; }
+    .ending { margin-top: 24px; }
+    .ending h3 { font-size: clamp(27px, 3.2vw, 40px); }
+    .ending > p { max-width: 42em; text-wrap: pretty; margin-top: 12px; font-size: 18px; }
+    .ending ul { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 36px 0 32px; }
+    .ending li { padding: 26px 30px 30px; clip-path: var(--cut); background: #8f3f1c; }
+    .ending li + li { background: #0f6470; }
+    .ending h4 { margin: 0; font-size: 26px; line-height: 1.3; }
+    .ending dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin-top: 14px; }
+    .ending dt { color: #ffd48f; font-weight: 600; }
+    .ending li p { margin-top: 14px; }
+
+    #story { padding-top: 32px; }
+    .ending h3 span { display: inline-block; }
     .reel { margin-top: 38px; }
     .reel li { display: grid; grid-template-rows: auto 1fr; }
     .reel li + li { margin-top: 24px; }
@@ -116,9 +203,9 @@
     .end .panel { grid-row: 2; }
     html:not(.js) .reel button { display: none; }
     .steps { display: flex; gap: 8px; width: min(900px, 100%); margin: 16px auto 0; }
-    .steps i { flex: 1; height: 4px; background: #2b4252; transition: background 260ms; }
+    .steps i { flex: 1; height: 4px; background: #4d1d10; transition: background 260ms; }
     .steps .done { background: var(--honey); }
-    .hint { width: min(900px, 100%); margin: 12px auto 0; color: #a9bbbd; font-size: 15px; }
+    .hint { width: min(900px, 100%); margin: 12px auto 0; color: #f0d3bd; font-size: 15px; }
 
     .cars { padding: 104px 0 96px; background: var(--ochre); color: #2b1308; }
     .cars-head { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
@@ -158,12 +245,8 @@
     .shots .screen:first-child { grid-column: 1 / -1; }
     .shots figcaption { max-width: 34em; color: #ecd9dc; }
 
-    .river { padding-top: 64px; background: linear-gradient(var(--plum), #6a4c86 240px, #7a659a); }
-    .river figure { position: relative; margin-top: -8px; }
-    .river figure img { width: 100%; min-height: 420px; object-fit: cover; -webkit-mask: linear-gradient(transparent, #000 24% 84%, transparent); mask: linear-gradient(transparent, #000 24% 84%, transparent); }
-    .river figcaption { position: absolute; right: max(24px, calc(50vw - 590px)); bottom: 26px; padding: 4px 12px; background: rgb(47 24 40 / 78%); font-size: 14px; }
-
     .lake { position: relative; min-height: clamp(720px, 56.25vw, 1120px); overflow: hidden; background: #0b5560; }
+    .lake::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 24%; background: linear-gradient(var(--plum), transparent); }
     .lake > picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
     .lake::after { content: ""; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(transparent, var(--deep)); }
     .city-copy { position: absolute; z-index: 1; left: 24px; right: 24px; top: 33%; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -203,9 +286,9 @@
     @media (min-width: 761px) and (max-height: 500px) {
       .hero { height: 480px; }
       .hero > picture img { object-position: 66% 88%; }
-      .hero-copy { top: 62px; width: min(300px, 38vw); }
+      .hero-copy { top: 58px; width: min(300px, 38vw); }
       .tagline { margin-top: 14px; font-size: 21px; }
-      .intro { font-size: 15.5px; margin-top: 4px; }
+      .intro { width: 340px; max-width: 42vw; font-size: 15.5px; line-height: 1.55; margin-top: 4px; }
       .actions { width: 420px; margin-top: 14px; }
     }
     @media (max-width: 1000px) {
@@ -213,6 +296,14 @@
       .bounty, .bounty.cannon { grid-template-columns: 270px 1fr; gap: 32px; }
       .bounty.cannon .poster { order: 0; }
       .mine { margin-inline: 0; }
+      .outline, .saga-head, .world-text, .night .wrap { grid-template-columns: 1fr; gap: 24px; }
+      .ch-text, .night .ch-text { grid-column: 1; grid-row: auto; }
+      .c3 .outline { grid-template-columns: 1fr 1fr; gap: 24px 48px; }
+      .c3 .outline .ch-text { grid-column: 2; }
+      .road-text { padding-inline: 24px; }
+      .bridge .road-text, .ridge .road-text { margin-inline: 0; }
+      .map li a { padding-inline: 2px; font-size: 15px; }
+      .map .s4 { left: 85%; }
     }
     @media (max-width: 760px) {
       body { font-size: 16.5px; }
@@ -229,7 +320,35 @@
       .actions { gap: 10px; margin-top: 18px; }
       .actions .btn { flex: 1 1 auto; padding-inline: 18px; }
       .hero .concept { right: 20px; bottom: 12px; font-size: 13px; }
-      .story { padding: 56px 0 72px; }
+      .world { padding-top: 60px; }
+      .world-text, .ch-text { font-size: 17px; }
+      .scene img, .roads .scene img { aspect-ratio: 4 / 3; }
+      .scene figcaption { right: 20px; font-size: 13px; }
+      .saga { padding: 32px 0 72px; }
+      .map { margin: 28px -8px 0; aspect-ratio: 350 / 680; }
+      .map .wide { display: none; }
+      .map .tall { display: block; }
+      .map li a { font-size: 17px; }
+      .s1 { left: 25%; top: 89.5%; } .s2 { left: 68%; top: 72.6%; } .s3 { left: 50%; top: 38%; } .map .s4 { left: 62%; top: 1.6%; } .s5 { left: 50%; top: 30%; }
+      .map .s3 a { width: 8.4em; white-space: normal; text-wrap: balance; }
+      .place { width: min-content; word-break: keep-all; white-space: normal; line-height: 1.25; transform: translate(0, -50%); }
+      .p1 { left: 26%; top: 54%; text-align: left; } .p2 { left: auto; right: 26%; top: 54%; text-align: right; }
+      .ch-head h2 small { font-size: 19px; }
+      .says dd { font-size: 21px; }
+      .c1 { padding: 72px 0; }
+      .c2 .outline { padding: 12px 0 72px; }
+      .c3 { background: #0b3f48; }
+      .c3 .outline { grid-template-columns: 1fr; padding: 72px 0 36px; }
+      .c3 .outline .ch-text { grid-column: 1; grid-row: auto; font-size: 19px; }
+      .roads { grid-template-columns: 1fr; }
+      .road-text { padding: 4px 20px 48px; }
+      .ridge { background: #17100e; }
+      .night { padding: 56px 0 60px; }
+      .c4 { padding-top: 68px; }
+      .c4 .scene { padding-top: 28px; }
+      .c5 { padding: 64px 0 72px; }
+      .ending ul { grid-template-columns: 1fr; gap: 16px; margin: 26px 0 22px; }
+      .ending li { padding: 22px 22px 26px; }
       .reel { margin: 26px -20px 0; }
       .reel img { aspect-ratio: 2.56; border-radius: 0; }
       .panel { width: calc(100% - 24px); min-height: 276px; margin-top: -22px; padding: 16px 18px 20px; }
@@ -252,10 +371,6 @@
       .screen img { border-width: 2px; border-radius: 10px; }
       .road { padding: 68px 0 48px; }
       .shots { grid-template-columns: 1fr; gap: 28px; margin-top: 30px; }
-      .river { padding-top: 40px; }
-      .river figure { margin-top: 0; padding-bottom: 18px; }
-      .river figure img { min-height: 268px; object-position: 58% 50%; }
-      .river figcaption { position: static; margin: 0 20px; padding: 0; background: none; }
       .lake { min-height: max(720px, 100svh); }
       .lake > picture img { object-position: 50% 0; }
       .city-copy { left: 20px; right: 20px; top: 27%; }
@@ -266,6 +381,11 @@
       .facts { padding: 28px 0 56px; }
       .facts dl { grid-template-columns: 1fr; gap: 0; }
       .facts dd { margin-bottom: 12px; }
+    }
+    @media (max-width: 360px) {
+      .map li a { font-size: 15px; line-height: 1.2; }
+      .map li small { font-size: 12.5px; }
+      .place { font-size: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -286,17 +406,60 @@
         <h1><img src="../assets/logo-zh-1.svg" width="388" height="104" alt="废土重燃" /></h1>
         <p class="plate"><span>锈溪荒野</span></p>
         <p class="tagline"><span>徒步出门，</span><span>开着战车回来。</span></p>
-        <p class="intro"><span>安卓横屏战车 RPG。</span><span>试玩版可以玩第一篇《锈溪荒野》，</span><span>不用联网。</span></p>
-        <p class="actions"><a class="btn" href="../../Wastefire-6913ce3-arm64.apk" download>下载试玩版</a><a class="btn steel" href="#story">先看一段剧情</a></p>
+        <p class="intro"><span>安卓横屏战车 RPG，一共五篇主线。</span><span>第一篇《锈溪荒野》现在就能玩，</span><span>不用联网。</span></p>
+        <p class="actions"><a class="btn" href="../../Wastefire-6913ce3-arm64.apk" download>下载试玩版</a><a class="btn steel" href="#saga">看五篇主线</a></p>
         <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
       </div>
       <p class="concept">概念图</p>
     </section>
 
-    <section class="story" id="story" aria-labelledby="t-story">
+    <section class="world" aria-labelledby="t-world">
       <div class="wrap">
-        <h2 id="t-story"><span>灯座底下的</span><span>半张票</span></h2>
-        <p class="lead">离家那天，你收拾工具，胳膊碰歪了门灯。灯座底下掉出半张铜票，刻着“白汀，七号乙”。你问父亲：家里还有辆车？</p>
+        <h2 id="t-world"><span>出门取一辆车，</span><span>最后替一座城搬家</span></h2>
+        <div class="world-text"><p>四十三年前，一场旱灾加上断电，断了长汀河沿岸的供应。活下来的人把电梯拆成绞盘，把消防车改成装甲水罐，把客车架在断桥上当铺面。</p><p>你是锈溪镇修理铺家的孩子，靠接悬赏挣钱。父亲有半张铜票，能去白汀市取回家里的七号拖车。可白汀十二年前就被水淹了，名册上登记的人口是零。</p></div>
+      </div>
+      <figure class="scene"><picture><source media="(max-width: 760px)" srcset="../assets/river-small-1.webp" /><img src="../assets/river-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="黄昏的大河边，左岸是用旧电梯改成的绞盘，右岸一辆红色消防车改成的水罐车正在取水" /></picture><figcaption>概念图</figcaption></figure>
+    </section>
+
+    <section class="saga" id="saga" aria-labelledby="t-saga">
+      <div class="wrap">
+        <div class="saga-head">
+          <h2 id="t-saga"><span>沿河往上开，</span><span>五篇主线</span></h2>
+          <div><p>第一篇已经做好，可以试玩。后面四篇是策划大纲，做的时候可能会调整。</p><p>下面会讲到后面的剧情。 <a class="jump" href="#play">想自己去发现，先看第一篇怎么玩</a></p></div>
+        </div>
+        <nav class="map" aria-label="五篇主线的路线图">
+          <svg class="wide" viewBox="0 0 1180 420" aria-hidden="true">
+            <path class="water" d="M884 0C846 52 872 86 852 120V310C878 344 848 380 872 420H1180V0Z" />
+            <path class="wave" d="M896 84q9-8 18 0t18 0M1096 60q9-8 18 0t18 0M910 356q9-8 18 0t18 0 18 0M1010 330q9-8 18 0t18 0 18 0M1096 372q9-8 18 0t18 0 18 0M1112 214q9-8 18 0t18 0" />
+            <path class="stream" d="M852 214C780 186 700 116 600 94S420 40 330 108 180 296 0 330" />
+            <path class="hills" d="M476 392l22-34 16 22 10-14 20 26M252 92l24-36 18 24 12-16 24 28M420 170l16-24 12 16 16-20 20 28" />
+            <path class="dam" d="M852 116V314" />
+            <path class="route" d="M130 120C186 216 262 250 350 250M350 250C440 236 500 118 600 94S790 128 852 188M350 250C440 268 500 326 600 325S790 300 852 240M852 188C900 128 960 102 1035 104M1035 104C1140 226 1000 306 872 220" />
+            <path class="arrow" d="M886 212l-16 7 10 14" />
+            <g class="pins"><circle cx="130" cy="120" r="9" class="here" /><circle cx="350" cy="250" r="9" /><circle cx="600" cy="94" r="9" /><circle cx="600" cy="325" r="9" /><circle cx="852" cy="214" r="9" /><circle cx="1035" cy="104" r="9" /></g>
+          </svg>
+          <svg class="tall" viewBox="0 0 350 680" aria-hidden="true">
+            <path class="water" d="M0 0H350V176C318 168 292 200 262 190H88C60 200 30 172 0 184Z" />
+            <path class="wave" d="M24 44q8-7 16 0t16 0 16 0M36 128q8-7 16 0t16 0M286 140q8-7 16 0t16 0" />
+            <path class="stream" d="M132 192C126 250 92 310 75 362S60 460 0 500" />
+            <path class="hills" d="M284 420l20-32 16 20 12-14 14 22M18 270l16-24 12 16 16-20M290 262l14-22 12 16 14-18 14 22M190 630l20-32 16 20 12-14 20 26" />
+            <path class="dam" d="M86 190H264" />
+            <path class="route" d="M82 596C78 530 120 484 175 482M175 482C120 476 80 440 75 362S96 240 122 194M175 482C230 476 270 440 275 362S250 240 222 194M222 194C250 150 262 100 226 66M226 66C130 70 130 130 172 180" />
+            <path class="arrow" d="M154 172l19 10 1-20" />
+            <g class="pins"><circle cx="82" cy="596" r="8" class="here" /><circle cx="175" cy="482" r="8" /><circle cx="75" cy="362" r="8" /><circle cx="275" cy="362" r="8" /><circle cx="175" cy="190" r="8" /><circle cx="226" cy="66" r="8" /></g>
+          </svg>
+          <ol><li class="s1"><a href="#ch1"><small>第一篇</small>锈溪荒野</a></li><li class="s2"><a href="#ch2"><small>第二篇</small>盐风邮路</a></li><li class="s3"><a href="#ch3"><small>第三篇</small>断桥与空山</a></li><li class="s4"><a href="#ch4"><small>第四篇</small>白汀照常营业</a></li><li class="s5"><a href="#ch5"><small>第五篇</small>四十分钟</a></li></ol>
+          <span class="place p1">桥市</span><span class="place p2">鸣铁岭</span>
+        </nav>
+      </div>
+    </section>
+
+    <section class="chapter c1" id="ch1" aria-labelledby="t-ch1">
+      <div class="wrap outline">
+        <div class="ch-head"><h2 id="t-ch1"><small>第一篇</small> <span>锈溪荒野</span></h2><p class="state ready">可以试玩</p></div>
+        <div class="ch-text"><p>离家那天，你胳膊碰歪了门灯，灯座底下掉出半张铜票，刻着“白汀，七号乙”。父亲不愿多说，只叫你先去北边矿洞，把那台小的开回来。</p><p>你从矿洞开出战车蜂鸟，在风车镇和机械师麦穗搭伙，又打掉了风口的守路巨炮。冒烟的炮座里却响起广播：七号拖车修好了，请凭票来取。</p><p>回家一问，父亲才承认，发大水那年他用七号拖过一间诊所。诊所的人上了岸，车架裂了，车就留在了白汀。</p></div>
+      </div>
+      <div class="wrap" id="story">
         <ol class="reel" aria-label="剧情片段" data-progress="第 {n} 段，共 4 段">
           <li class="on">
             <img src="../assets/story-father-zh-1.webp" width="1600" height="433" loading="lazy" decoding="async" alt="父亲侧过脸，面前是那张刻着“白汀市 七号乙 取车凭证”的铜票" />
@@ -315,17 +478,68 @@
             <div class="panel"><h3>锈溪荒野</h3><p>铜票按在地图上比了比。白汀那一格，画的全是水。</p><button type="button" class="btn">回家问父亲</button></div>
           </li>
           <li class="end">
-            <div class="panel"><h3>猎人</h3><p>父亲会怎么说，得你自己把车开回去问。</p><a class="btn" href="../../Wastefire-6913ce3-arm64.apk" download>下载试玩版</a><button type="button" class="btn steel">从头再看</button></div>
+            <div class="panel"><h3>锈溪荒野</h3><p>这四幕都在第一篇里，现在就能玩。</p><a class="btn" href="../../Wastefire-6913ce3-arm64.apk" download>下载试玩版</a><button type="button" class="btn steel">从头再看</button></div>
           </li>
         </ol>
-        <p class="hint">画面和台词都来自游戏。点按钮，接着往下演。</p>
+        <p class="hint">第一篇的四幕，画面和台词都来自游戏。点按钮，接着往下演。</p>
       </div>
     </section>
 
-    <section class="cars" aria-labelledby="t-cars">
+    <section class="chapter c2" id="ch2" aria-labelledby="t-ch2">
+      <figure class="scene"><picture><source media="(max-width: 760px)" srcset="../assets/salt-small-1.webp" /><img src="../assets/salt-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="白得刺眼的盐地上，一辆红色邮车竖着卡在沟里，电线上挂满铝饭盒，橙色战车停在旁边给它供电" /></picture><figcaption>概念图</figcaption></figure>
+      <div class="wrap outline">
+        <div class="ch-head"><h2 id="t-ch2"><small>第二篇</small> <span>盐风邮路</span></h2><p class="state">策划中</p></div>
+        <div class="ch-text"><p>盐地白得刺眼，一辆红色邮车竖着卡在风蚀沟里。同行罗满斗抢走了最后一班领路车，你只能自己找路，再把战车停过去给邮车供电，拨通白汀的电话。</p><p>电话那头真有人接。报务员丁响手里那封公函盖着“无人”，收件人却正在电话里说话。白汀一直有人住，是有人把它从名册上注销了。</p><p>铁颚商团冲进转信塔，拆走白汀申诉的线路，只留下催你取车的广播。首领顾长河点亮了断电的诊所，又递来一张高价委托，请你护送七号出库。背面的小字，把“车已交付”和“场地已清空”印在了同一栏。</p></div>
+          <dl class="says"><div><dt>白汀来电</dt><dd>麻烦等一下，我这儿有个轮胎挡着门。</dd></div></dl>
+      </div>
+    </section>
+
+    <section class="chapter c3" id="ch3" aria-labelledby="t-ch3">
+      <div class="wrap outline">
+        <div class="ch-head"><h2 id="t-ch3"><small>第三篇</small> <span>断桥</span><span>与空山</span></h2><p class="state">策划中</p></div>
+        <div class="ch-text"><p>进山有两条路，走通一条就能到白汀。另一条以后也能回来走。</p></div>
+      </div>
+      <div class="roads">
+        <div class="bridge"><figure class="scene"><img src="../assets/bridge-1.webp" width="1200" height="800" loading="lazy" decoding="async" alt="黄昏的断桥上停满旧公交车，车窗里亮着灯，猎人正往桥下的钢梁爬" /><figcaption>概念图</figcaption></figure><div class="road-text"><h3>桥市</h3><p>报废的公交车在断桥上首尾相接，成了一条街。铁颚占了运车台，拦下带着白汀门牌的旅客。你把车停在收费岛，从车厢爬下桥腹，徒步打过去。</p></div></div>
+        <div class="ridge"><figure class="scene"><img src="../assets/ridge-1.webp" width="1200" height="800" loading="lazy" decoding="async" alt="黑色山体上铁轨盘旋，装甲列车冒着浓烟上山，橙色战车在旁边的便道上追赶" /><figcaption>概念图</figcaption></figure><div class="road-text"><h3>鸣铁岭</h3><p>铁轨绕着山盘旋，装甲列车正把拆解夹具往山上运。你开车沿检修道追上去，截下武装尾车，救出被扣的司机。麦穗在旧车堆里认出了师父的铭牌，还有自己当年的拆车签名。</p></div></div>
+      </div>
+      <div class="night"><div class="wrap">
+          <div class="ch-text"><p>两条路都查到同一个晚上。十二年前发大水，大坝原定十一点开闸分洪。为了等一间诊所和一列末班车脱险，坝上拖了四十分钟。</p><p>闸门最后没能打开，低处的旧城被淹。后来，各家的记录都抹掉了这四十分钟。</p></div>
+          <dl class="says"><div><dt>坝务队长严汛</dt><dd>上次我等了四十分钟。</dd></div></dl>
+      </div></div>
+    </section>
+
+    <section class="chapter c4" id="ch4" aria-labelledby="t-ch4">
+      <div class="wrap outline">
+        <div class="ch-head"><h2 id="t-ch4"><small>第四篇</small> <span>白汀</span><span>照常营业</span></h2><p class="state">策划中</p></div>
+        <div class="ch-text"><p>旧城沉在水下，街坊把门牌钉在浮屋上，诊所、修理台和早市照常营业。保管员何照翻开十二本账簿：每年都有人替你家交停车费，今年这笔，是拿鱼抵的。</p><p>盖章，取车，七号终于能开回家。可这张救援单，也是旧城最后一道拆除禁令。单子一结，顾长河就递上早已备好的拆城令，要放低水位，拆走水底的发电机。</p><p>你回头下到半淹的旧银行，找到当年的录音。那晚有两个人求坝上再等一等，其中一个是父亲。</p></div>
+          <dl class="says"><div><dt>调度台</dt><dd>白汀市。登记人口，零。</dd></div><div><dt>何照</dt><dd>等一下。我这边排着队呢。</dd></div></dl>
+      </div>
+      <figure class="scene"><picture><source media="(max-width: 760px)" srcset="../assets/street-small-1.webp" /><img src="../assets/street-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="湖面上用浮箱和旧驳船拼成的街道，诊所、修理铺和鱼摊挨在一起，码头停着一辆灰蓝色拖车，水下能看见旧城的斑马线和电车" /></picture><figcaption>概念图</figcaption></figure>
+    </section>
+
+    <section class="chapter c5" id="ch5" aria-labelledby="t-ch5">
+      <div class="wrap outline">
+        <div class="ch-head"><h2 id="t-ch5"><small>第五篇</small> <span>四十分钟</span></h2><p class="state">策划中</p></div>
+        <div class="ch-text"><p>暴雨夜，你领着一队空车上山接人。顾长河开着拆解堡垒食铁鲸堵住坝顶，抢开了主闸。严汛合上应急制动，只够再撑四十分钟。</p><p>打倒食铁鲸，还有封河工长。这台无人机械只认旧工单，反复报“人数零”。丁响拿着门牌簿，在电台里一条街一条街地点名。每有一条街应答，它就得停下来复核，你趁这时开火。</p></div>
+          <dl class="says"><div><dt>封河工长</dt><dd>复核，鱼街。登记人数，零。</dd></div><div><dt>何照</dt><dd>白汀市车辆保管所，何照。</dd></div><div><dt>封河工长</dt><dd>请报人数。</dd></div><div><dt>何照</dt><dd>请稍等。排到门外了。</dd></div></dl>
+      </div>
+      <figure class="scene"><picture><source media="(max-width: 760px)" srcset="../assets/dam-small-1.webp" /><img src="../assets/dam-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="暴雨夜的坝顶，橙色战车亮着灯，迎面是一台鲸鱼形状的巨型拆解机器，身后的山路上排着一长串车灯" /></picture><figcaption>概念图</figcaption></figure>
+      <div class="wrap ending">
+        <h3><span>人救下了，</span><span>街怎么办</span></h3>
+        <p>水在退，炉街、铃街、鱼街三条浮街快要搁在断楼上。怎么救，由你决定。</p>
+        <ul>
+          <li><h4>高岸新街</h4><dl><dt>保住</dt><dd>运粮的铁路，和一条完整的浮街。</dd><dt>代价</dt><dd>另外两条街的人搬上高岸，老街没了。</dd></dl><p>愿意把一辆参战的战车锁在旧堤上当锚，就能多保一条街。车以后可以领回来。</p></li>
+          <li><h4>三街出航</h4><dl><dt>保住</dt><dd>三条街一起漂进深水新湾。</dd><dt>代价</dt><dd>分洪冲毁谷底的铁路，锈溪的冬粮要靠你护运。</dd></dl></li>
+        </ul>
+        <p>两种结局之后，都能继续在荒野上跑。不想往前走了，也可以回家退休，故事就停在那里。</p>
+      </div>
+    </section>
+
+    <section class="cars" id="play" aria-labelledby="t-cars">
       <div class="wrap">
         <div class="cars-head">
-          <div><h2 id="t-cars"><span>两辆车，</span><span>都要自己开回来</span></h2><p class="lead">出门时，你手里只有一根木棍和两份药。</p></div>
+          <div><h2 id="t-cars"><span>两辆车，</span><span>都要自己开回来</span></h2><p class="lead">试玩版从锈溪镇开始。出门时，你手里只有一根木棍和两份药。</p></div>
           <figure class="mine"><img src="../assets/mine-1.webp" width="1400" height="933" loading="lazy" decoding="async" alt="猎人提着灯站在废弃矿洞里，光柱照着检修台上的橙色战车" /><figcaption>概念图</figcaption></figure>
         </div>
         <ul class="pair">
@@ -367,20 +581,12 @@
       </div>
     </section>
 
-    <section class="river" aria-labelledby="t-river">
-      <div class="wrap">
-        <h2 id="t-river"><span>每样旧东西，</span><span>都有第二份工作</span></h2>
-        <p class="lead">大旱过后，长汀河沿岸的人把电梯拆成绞盘，把消防车改成装甲水罐。</p>
-      </div>
-      <figure><picture><source media="(max-width: 760px)" srcset="../assets/river-small-1.webp" /><img src="../assets/river-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="黄昏的大河边，左岸是用旧电梯改成的绞盘，右岸一辆红色消防车改成的水罐车正在取水" /></picture><figcaption>概念图。试玩版的故事发生在锈溪荒野。</figcaption></figure>
-    </section>
-
     <section class="city" id="download" aria-labelledby="t-city">
       <div class="lake">
         <picture><source media="(max-width: 760px)" srcset="../assets/sunken-tall-1.webp" /><img src="../assets/sunken-wide-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="湖面下是一条被淹没的街道，远处有一盏路灯还亮着" /></picture>
         <div class="city-copy">
-          <h2 id="t-city"><span>票上的城市，</span><span>早就沉在水下。</span></h2>
-          <p class="lead">广播却说，车修好了，请来取。</p>
+          <h2 id="t-city"><span>先从</span><span>第一篇开始</span></h2>
+          <p class="lead">取车票已经在你兜里了。</p>
           <a class="ticket" href="../../Wastefire-6913ce3-arm64.apk" download>
             <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" /><circle cx="32" cy="32" r="25" stroke-dasharray="1.5 3.4" /><circle class="sun" cx="32" cy="23" r="8" /><path d="M13 39q4.75-5 9.500 0t9.500 0 9.500 0 9.500 0M17 47q3.750-4 7.500 0t7.500 0 7.500 0 7.500 0" /></svg>
             <span class="ticket-text"><small>锈溪荒野</small><b>下载试玩版</b><small>安卓 arm64，66.4 MB</small></span>
@@ -390,7 +596,7 @@
         <p class="concept">概念图</p>
       </div>
       <div class="wrap facts">
-        <p>这是试玩版，第一篇还在打磨。已装过试玩版的，直接安装即可，存档会保留。</p>
+        <p>这是试玩版，只有第一篇，还在打磨。后面四篇还没有开发。已装过试玩版的，直接安装即可，存档会保留。</p>
         <dl><dt>版本</dt><dd>0.1.1，构建 6913ce3</dd><dt>系统</dt><dd>仅支持 arm64 手机。只在 Android 14 和 17 的模拟器上完整测过</dd><dt>玩法</dt><dd>横屏，单机，中文和英文</dd><dt>权限</dt><dd>没有申请任何权限，不用联网</dd><dt>安装包</dt><dd>66.4 MB，下载可能要几分钟。系统询问时，允许浏览器安装应用即可</dd></dl>
       </div>
     </section>
