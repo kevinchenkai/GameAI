@@ -1,0 +1,32 @@
+apk/index.html
+  s_90a125935c0124::t_e7428c43d42880 1-50,52-54,56-98,100,102-103,106-109,112-116,119-126,128-147,149-203,205-264,266-332
+  s_90a125935c0124::t_734e81a4d40ed4 51,55,101,110-111,117-118,127,148
+  s_90a125935c0124::t_130d33333722a5 99,104-105,204
+  s_90a125935c0124::t_80a552db9d26b1 265
+apk/art/prompts.md
+  s_90a125935c0124::t_80a552db9d26b1 1-14
+AGENTS.md
+  s_90a125935c0124::t_80a552db9d26b1 21,49
+apk/assets/Inter-OFL.txt
+  s_90a125935c0124::t_e7428c43d42880 1-93
+apk/README.md
+  s_90a125935c0124::t_80a552db9d26b1 1-39
+apk/deploy.sh
+  s_90a125935c0124::t_80a552db9d26b1 1-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "0fa1c409448c241c874320faff186bdafbefa6b8",
+  "prompts": {},
+  "sessions": {
+    "s_90a125935c0124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20427a9e-2d0c-4cbc-96c0-9ebfce027f61",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
