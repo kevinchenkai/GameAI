@@ -45,6 +45,22 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 
 微信会拦截安装包，页面在微信里会提示换浏览器打开。
 
+## 废土重燃宣传页
+
+[`wastefire/`](wastefire/) 是单独的宣传页，每种语言各有可以直接分享的地址：
+
+| 地址 | 内容 |
+| --- | --- |
+| https://g.ismayday.mobi/apk/wastefire/ | 按 `codex-games-lang` 或浏览器语言跳到下面两页，规则和首页、`/apk` 一致 |
+| https://g.ismayday.mobi/apk/wastefire/zh/ | 中文 |
+| https://g.ismayday.mobi/apk/wastefire/en/ | 英文 |
+
+三个 `index.html` 都由 [`build.mjs`](wastefire/build.mjs) 生成，不要直接改。文案和版本号在 `build.mjs`，样式在 `page.css`，脚本在 `page.js`，改完运行 `node wastefire/build.mjs`。`deploy.sh` 会一起检查和发布。
+
+内容约定：只介绍能玩到的第一篇《锈溪荒野》，不剧透后续剧情，不写篇数、时长和上线时间。概念图都要标明，称为游戏画面的必须是实机截图。英文名称以游戏的英文文字表为准。
+
+站点首页和 `/apk` 各有一个入口，都指向不带语言的地址。首页横幅的素材在 `images/promo/wastefire/`。
+
 ## 素材来源
 
 | 素材 | 来源 |
@@ -54,5 +70,10 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 | `peak-*` | 1.0-b3 调试包在 Android 14 模拟器上的画面，使用内置的虚构演示数据 |
 | `waste-*` | 游戏在桌面 Godot 中以 1200 × 540 运行的画面。中英都取自 2026-12-29 的双语开发版，场景一一对应 |
 | `icon-*` | 三个 App 的图标原画 |
+| `wastefire/assets/` 的 `hero-*`、`mine`、`river-*`、`sunken-*` | OpenAI `gpt-image-2.6-sunburst` 概念图，[提示词](art/prompts.md)，原尺寸留存在 `art/wastefire-*` |
+| `wastefire/assets/` 的 `story-*`、`screen-*` | 安卓实机画面，构建 6913ce3。`story-*` 只取对话框上方的画面，`screen-garage-zh` 与 `waste-garage-2` 相同 |
+| `wastefire/assets/` 的 `art-*`、`icon-1.png` | 游戏里的战车、首领和图标原画 |
+| `wastefire/assets/logo-*` | 按游戏标题画面的画法转成矢量，中文用 HarmonyOS Sans，英文用 Chakra Petch |
+| `wastefire/assets/chakra-*` | Chakra Petch 的西文子集，[OFL 许可](wastefire/assets/ChakraPetch-OFL.txt) |
 | `share-*.jpg` | 用上面的素材拼成的分享图，默认用英文版 |
 | `inter-display-1.woff` | Inter 的英文数字子集，[OFL 许可](assets/Inter-OFL.txt) |

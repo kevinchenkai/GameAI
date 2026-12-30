@@ -18,7 +18,7 @@
 | [`stack/`](./stack/) | StackPop 萌宠叠叠消 | Phaser 3 + TS + Vite | [CLAUDE.md](./stack/CLAUDE.md) |
 | [`starfighter2/`](./starfighter2/) | Star Fighter 2（首页名“星际突击队 2”） | Three.js + TS + Vite | [AGENTS.md](./starfighter2/AGENTS.md) · [README.md](./starfighter2/README.md) |
 | [`apec26/`](./apec26/) | APEC26 深圳城市旅行指南 | 静态 H5 + 微信小程序 | 先读 [README.md](./apec26/README.md) |
-| [`apk/`](./apk/) | 安卓 App 首页（介绍 Star Fighter 2、废土重燃、PeakCompass） | 单文件静态 HTML | 暂无，先读 [README.md](./apk/README.md) |
+| [`apk/`](./apk/) | 安卓 App 首页（介绍 Star Fighter 2、废土重燃、PeakCompass），含废土重燃宣传页 | 静态 HTML | 暂无，先读 [README.md](./apk/README.md) |
 | [`eve/`](./eve/) | Eve | 见 `eve/docs/` | 暂无，先读 `eve/docs/` |
 | [`h3/`](./h3/) | MiniMax-H3 作品展示页 | 静态 HTML + Python 构建 | 暂无，先读 [README.md](./h3/README.md) |
 | `index.html`、`home-3d/` | Codex Games 站点首页与 3D Hero | HTML + three.js | — |

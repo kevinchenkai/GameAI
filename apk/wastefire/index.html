@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- 由 build.mjs 生成 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wastefire 废土重燃</title>
+  <meta name="description" content="Wastefire is a landscape tank RPG for Android, now open for playtesting. Leave Rust Creek with half a brass ticket, bring back your first tank from the mine, then face the Warden Cannon." />
+  <link rel="canonical" href="https://g.ismayday.mobi/apk/wastefire/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://g.ismayday.mobi/apk/wastefire/zh/" />
+  <link rel="alternate" hreflang="en" href="https://g.ismayday.mobi/apk/wastefire/en/" />
+  <link rel="icon" type="image/png" href="assets/icon-1.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://g.ismayday.mobi/apk/wastefire/" />
+  <meta property="og:title" content="Wastefire: leave on foot, come home in a tank" />
+  <meta property="og:description" content="A landscape tank RPG for Android. Chapter one, Rust Creek Wilds, is open for playtesting and needs no connection." />
+  <meta property="og:image" content="https://g.ismayday.mobi/apk/wastefire/assets/share-en-1.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    (() => {
+      const preferred = (navigator.languages || [navigator.language]).find((tag) => /^(zh|en)\b/i.test(tag)) || 'en'
+      let lang = /^zh/i.test(preferred) ? 'zh' : 'en'
+      try { lang = localStorage.getItem('codex-games-lang') || lang } catch { /* 存储被禁用时按浏览器语言 */ }
+      location.replace((lang === 'zh' ? 'zh/' : 'en/') + location.hash)
+    })()
+  </script>
+  <style>body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 16px; background: #2f1c33; font: 18px/1.6 system-ui, sans-serif; text-align: center; } a { color: #fff0cb; }</style>
+</head>
+<body>
+  <a href="zh/" lang="zh-CN">废土重燃 中文页</a>
+  <a href="en/">Wastefire in English</a>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<!-- 由 build.mjs 生成，请改 build.mjs、page.css 或 page.js -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+  <meta name="theme-color" content="#5b4684" />
+  <title>废土重燃：徒步出门，开着战车回来 | 安卓战车 RPG</title>
+  <meta name="description" content="安卓横屏战车 RPG《废土重燃》开放试玩。带着半张铜票离开锈溪镇，去矿洞找回第一辆战车，再去会会守路巨炮。" />
+  <link rel="canonical" href="https://g.ismayday.mobi/apk/wastefire/zh/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://g.ismayday.mobi/apk/wastefire/zh/" />
+  <link rel="alternate" hreflang="en" href="https://g.ismayday.mobi/apk/wastefire/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://g.ismayday.mobi/apk/wastefire/" />
+  <link rel="icon" type="image/png" href="../assets/icon-1.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Codex Games" />
+  <meta property="og:url" content="https://g.ismayday.mobi/apk/wastefire/zh/" />
+  <meta property="og:title" content="废土重燃，徒步出门，开着战车回来" />
+  <meta property="og:description" content="安卓横屏战车 RPG，第一篇《锈溪荒野》开放试玩，不用联网。" />
+  <meta property="og:image" content="https://g.ismayday.mobi/apk/wastefire/assets/share-zh-1.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preload" as="image" type="image/webp" href="../assets/hero-tall-1.webp" media="(max-width: 760px)" />
+  <link rel="preload" as="image" type="image/webp" href="../assets/hero-wide-1.webp" media="(min-width: 760.1px)" />
+  <style>
+@font-face { font-family: "Chakra Petch"; font-weight: 400; font-display: swap; src: url("../assets/chakra-regular-1.woff") format("woff"); unicode-range: U+20-7E; }
+    @font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url("../assets/chakra-semibold-1.woff") format("woff"); unicode-range: U+20-7E; }
+    :root {
+      --ink: #0f1a26; --panel: #182a39; --steel: #52707f; --honey: #ffb347; --cream: #fff0cb; --rust: #a4411f;
+      --ochre: #dd9c5b; --plum: #32193a; --deep: #012732; --mint: #83f0cf;
+      --cut: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+      font-family: "Chakra Petch", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--ink); color: var(--cream); font-size: 17px; line-height: 1.75; overflow-x: hidden; }
+    img { display: block; max-width: 100%; height: auto; }
+    h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+    ul, ol { list-style: none; }
+    a { color: inherit; text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+    .wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    /* 标题沿用游戏标题字的斜切 */
+    h2 { font-size: clamp(31px, 4.4vw, 56px); line-height: 1.18; font-weight: 700; text-wrap: balance; }
+    h2 span { display: inline-block; transform: skewX(-7deg); }
+    .tagline span, .intro span { display: inline-block; }
+    .nb { white-space: nowrap; }
+    h3 { font-size: 24px; line-height: 1.3; font-weight: 700; }
+    .lead { max-width: 38em; margin-top: 16px; font-size: clamp(17px, 1.35vw, 19px); text-wrap: pretty; }
+    figcaption { font-size: 15px; line-height: 1.6; }
+
+    .btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 28px; border: 0;
+      background: linear-gradient(#ffd27c, #f3a236); color: #2a1407; font: inherit; font-weight: 700; line-height: 1.25; text-decoration: none; cursor: pointer;
+      clip-path: var(--cut); transition: filter 160ms;
+    }
+    .btn::before { content: ""; position: absolute; inset: 3px; clip-path: var(--cut); background: linear-gradient(#ffc765, #eb9a33); z-index: -1; }
+    .btn { isolation: isolate; }
+    .btn.steel { background: linear-gradient(#8fb0ba, #3f6270); color: #eef6f3; }
+    .btn.steel::before { background: linear-gradient(#35566a, #1c3344); }
+    .btn:active { filter: brightness(0.9); }
+    .btn:focus-visible { outline-offset: -7px; outline-color: var(--ink); }
+    .btn.steel:focus-visible { outline-color: var(--mint); }
+    .wechat { margin-top: 14px; padding: 10px 14px; background: var(--ink); color: var(--cream); font-size: 15px; line-height: 1.6; }
+
+    .top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: max(16px, env(safe-area-inset-top)) max(24px, calc(50vw - 590px)) 0; }
+    .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; font-weight: 600; text-decoration: none; }
+    .back svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .lang { display: flex; padding: 3px; border: 1.5px solid #6d8a99; border-radius: 8px; background: var(--ink); }
+    .lang a { display: grid; place-items: center; min-width: 52px; min-height: 40px; border-radius: 5px; color: #b9c8ca; font-size: 15px; font-weight: 600; text-decoration: none; }
+    .lang [aria-current] { background: var(--honey); color: #2a1407; }
+
+    .hero { position: relative; height: clamp(600px, 100svh, 1020px); overflow: hidden; background: #5b4684; }
+    .hero > picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 72%; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 82%, var(--ink)), radial-gradient(90% 90% at 0 62%, rgb(40 18 44 / 62%), transparent 62%); }
+    .embers { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .hero-copy { position: absolute; z-index: 2; left: max(24px, calc(50vw - 590px)); top: 13.5%; width: min(520px, 44vw); }
+    .hero h1 img { width: 100%; }
+    .plate { display: flex; align-items: center; margin-top: 10px; font-size: 18px; font-weight: 600; line-height: 1.3; }
+    .plate::before, .plate::after { content: ""; flex: 1; height: 3px; background: var(--honey); box-shadow: 0 0 0 1px #251c25; }
+    .plate span { display: inline-flex; align-items: center; gap: 12px; padding: 6px 18px 6px 14px; border: 1.5px solid var(--honey); border-radius: 5px; background: #122331; }
+    .plate span::before, .panel h3::before { content: ""; width: 20px; height: 11px; background: repeating-linear-gradient(90deg, var(--honey) 0 5px, transparent 5px 8px); transform: skewX(-28deg); }
+    .tagline { margin-top: clamp(24px, 4.4vh, 44px); font-size: clamp(23px, 2.2vw, 31px); font-weight: 700; line-height: 1.35; text-shadow: 0 2px 14px rgb(40 18 44 / 70%); text-wrap: balance; }
+    .intro { margin-top: 8px; max-width: 21em; line-height: 1.65; text-shadow: 0 1px 10px rgb(40 18 44 / 90%); text-wrap: pretty; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+    .concept { position: absolute; z-index: 2; right: max(24px, calc(50vw - 590px)); bottom: 22px; font-size: 14px; color: #e9d5cf; }
+
+    .story { padding: 76px 0 104px; background: var(--ink); }
+    .story .lead { color: #dfe0d4; }
+    .reel { margin-top: 38px; }
+    .reel li { display: grid; grid-template-rows: auto 1fr; }
+    .reel li + li { margin-top: 24px; }
+    .reel img { width: 100%; aspect-ratio: 4; object-fit: cover; object-position: 50% 45%; border-radius: 14px 14px 0 0; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
+    .panel {
+      position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; gap: 0 14px; align-items: start; width: min(900px, 100%); min-height: 232px; margin: -34px auto 0; padding: 20px 30px 26px;
+      clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+      background: linear-gradient(90deg, var(--honey) 46px, var(--steel) 46px calc(100% - 46px), var(--honey) calc(100% - 46px)) top / 100% 3px no-repeat, linear-gradient(90deg, var(--honey) 46px, var(--steel) 46px calc(100% - 46px), var(--honey) calc(100% - 46px)) bottom / 100% 3px no-repeat, var(--steel);
+    }
+    .panel::before { content: ""; position: absolute; z-index: -1; inset: 3px; clip-path: inherit; background: linear-gradient(#1d3243, #101d29); }
+    .panel:focus { outline: 0; }
+    .panel h3 { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding-bottom: 9px; border-bottom: 1px solid #3c5666; color: var(--honey); font-size: 20px; }
+    .panel p { grid-column: 1 / -1; padding: 12px 0 16px; font-size: 19px; line-height: 1.65; text-wrap: pretty; }
+    .panel .btn { grid-column: 2; justify-self: end; }
+    .panel a.btn { grid-column: 1; }
+    .js .reel { display: grid; }
+    .js .reel li { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; transition: opacity 260ms, visibility 0s 260ms; }
+    .js .reel .on { visibility: visible; opacity: 1; transition: opacity 260ms; }
+    .js .reel .last .panel { visibility: hidden; }
+    .js .reel .end { align-items: end; }
+    .end .panel { grid-row: 2; }
+    html:not(.js) .reel button { display: none; }
+    .steps { display: flex; gap: 8px; width: min(900px, 100%); margin: 16px auto 0; }
+    .steps i { flex: 1; height: 4px; background: #2b4252; transition: background 260ms; }
+    .steps .done { background: var(--honey); }
+    .hint { width: min(900px, 100%); margin: 12px auto 0; color: #a9bbbd; font-size: 15px; }
+
+    .cars { padding: 104px 0 96px; background: var(--ochre); color: #2b1308; }
+    .cars-head { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+    .mine { position: relative; margin-right: min(0px, calc(590px - 50vw)); }
+    .mine img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 22px); }
+    .mine figcaption { position: absolute; left: 0; bottom: 0; padding: 4px 12px; background: var(--ochre); font-size: 14px; }
+    .pair { display: grid; grid-template-columns: 58fr 42fr; gap: 24px 64px; margin-top: 72px; }
+    .car { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start; }
+    .car img { align-self: end; justify-self: start; filter: drop-shadow(0 20px 12px rgb(74 26 10 / 42%)); }
+    .hummingbird img { width: min(560px, 100%); }
+    .mule img { width: min(410px, 92%); }
+    .car h3 { margin-top: 8px; font-size: 30px; }
+    .car p { max-width: 27em; text-wrap: pretty; }
+    .car .guns { font-weight: 700; }
+    .garage { display: grid; grid-template-columns: 4fr 8fr; gap: 56px; align-items: center; margin-top: 88px; }
+    .garage p { margin-top: 10px; }
+
+    .screen img { width: 100%; border: 3px solid var(--ink); border-radius: 14px; background: var(--ink); }
+    .screen figcaption { margin-top: 12px; }
+
+    .board { padding: 96px 0 112px; background: #6b2a1b; }
+    .bounties { display: grid; gap: 72px; margin-top: 56px; }
+    .bounty { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: center; }
+    .bounty.cannon { grid-template-columns: 1fr 340px; }
+    .bounty.cannon .poster { order: 2; transform: rotate(1.6deg); }
+    .poster { position: relative; padding: 24px 26px 22px; background: linear-gradient(100deg, #f1d8a6, #e8c78d); color: #33170c; transform: rotate(-1.8deg); clip-path: polygon(0 0, 100% 0, 100% 97%, 93% 100%, 78% 98.4%, 55% 100%, 30% 98.6%, 12% 100%, 0 98.2%); }
+    .poster::before { content: ""; position: absolute; left: 50%; top: 9px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c9d8da, #48606c); }
+    .wanted { font-size: 30px; font-weight: 700; line-height: 1.2; text-align: center; }
+    .poster img { width: 100%; height: 200px; margin: 10px 0 14px; object-fit: contain; }
+    .poster p { font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+    .poster .wanted { font-size: 30px; }
+    .poster .reward { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; padding-top: 10px; border-top: 2px solid #33170c; font-size: 30px; font-weight: 700; line-height: 1.2; }
+    .reward span { font-size: 17px; }
+
+    .road { padding: 100px 0 72px; background: var(--plum); }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 32px; margin-top: 44px; }
+    .shots .screen:first-child { grid-column: 1 / -1; }
+    .shots figcaption { max-width: 34em; color: #ecd9dc; }
+
+    .river { padding-top: 64px; background: linear-gradient(var(--plum), #6a4c86 240px, #7a659a); }
+    .river figure { position: relative; margin-top: -8px; }
+    .river figure img { width: 100%; min-height: 420px; object-fit: cover; -webkit-mask: linear-gradient(transparent, #000 24% 84%, transparent); mask: linear-gradient(transparent, #000 24% 84%, transparent); }
+    .river figcaption { position: absolute; right: max(24px, calc(50vw - 590px)); bottom: 26px; padding: 4px 12px; background: rgb(47 24 40 / 78%); font-size: 14px; }
+
+    .lake { position: relative; min-height: clamp(720px, 56.25vw, 1120px); overflow: hidden; background: #0b5560; }
+    .lake > picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+    .lake::after { content: ""; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(transparent, var(--deep)); }
+    .city-copy { position: absolute; z-index: 1; left: 24px; right: 24px; top: 33%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .city .lead { margin-top: 12px; font-size: clamp(19px, 1.8vw, 25px); }
+    .ticket {
+      display: flex; align-items: center; gap: 26px; margin-top: 40px; padding: 26px 62px 26px 58px; color: #46200e; text-align: left; text-decoration: none;
+      background: radial-gradient(circle at 26px 50%, transparent 9px, #7a3d1c 9.5px 12px, transparent 12.5px), linear-gradient(90deg, transparent calc(100% - 44px), rgb(94 40 16 / 70%) calc(100% - 44px) calc(100% - 42px), transparent calc(100% - 42px)), linear-gradient(172deg, #f7d594, #dda15d 52%, #b86a3a);
+      clip-path: polygon(0 0, calc(100% - 4px) 0, calc(100% - 14px) 10%, 100% 20%, calc(100% - 14px) 30%, 100% 40%, calc(100% - 14px) 50%, 100% 60%, calc(100% - 14px) 70%, 100% 80%, calc(100% - 14px) 90%, calc(100% - 4px) 100%, 0 100%);
+      transform: rotate(-3.5deg); transition: transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    .ticket svg { flex: none; width: 92px; height: 92px; fill: none; stroke: #6b3216; stroke-width: 1.8; }
+    .ticket .sun { fill: #6b3216; stroke: none; }
+    .ticket-text { display: grid; }
+    .ticket b { font-size: clamp(27px, 2.7vw, 36px); line-height: 1.3; }
+    .ticket small { font-size: 16px; font-weight: 600; line-height: 1.5; }
+    .ticket:focus-visible { outline-color: var(--ink); outline-offset: -8px; }
+    .city .wechat { max-width: 30em; }
+    .city { background: var(--deep); }
+    .facts { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; padding: 40px 0 72px; }
+    .facts > p { max-width: 24em; text-wrap: pretty; }
+    .facts dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; font-size: 16px; line-height: 1.65; }
+    .facts dt { color: var(--mint); }
+
+    footer { padding: 28px 0 max(32px, env(safe-area-inset-bottom)); background: #001d26; color: #b7cbcb; font-size: 14.5px; }
+    .credits { max-width: 56em; }
+    .links { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 8px; }
+    .links a { display: inline-flex; align-items: center; min-height: 34px; }
+
+    @media (hover: hover) {
+      .btn:hover { filter: brightness(1.08); }
+      .ticket:hover { transform: rotate(0) scale(1.02); }
+      .back:hover, .links a:hover { color: var(--honey); }
+    }
+    @media (min-width: 761px) and (max-width: 1100px) {
+      .intro { max-width: 16.5em; }
+    }
+    @media (min-width: 761px) and (max-height: 500px) {
+      .hero { height: 480px; }
+      .hero > picture img { object-position: 66% 88%; }
+      .hero-copy { top: 62px; width: min(300px, 38vw); }
+      .tagline { margin-top: 14px; font-size: 21px; }
+      .intro { font-size: 15.5px; margin-top: 4px; }
+      .actions { width: 420px; margin-top: 14px; }
+    }
+    @media (max-width: 1000px) {
+      .cars-head, .garage, .facts { grid-template-columns: 1fr; gap: 32px; }
+      .bounty, .bounty.cannon { grid-template-columns: 270px 1fr; gap: 32px; }
+      .bounty.cannon .poster { order: 0; }
+      .mine { margin-inline: 0; }
+    }
+    @media (max-width: 760px) {
+      body { font-size: 16.5px; }
+      .wrap { width: calc(100% - 40px); }
+      .top { padding-inline: 20px 16px; }
+      .hero { height: auto; background: linear-gradient(#695792 40%, #372335 60%, var(--ink)); }
+      .hero > picture img { inset: 0 auto auto -3%; width: 107%; max-width: none; height: auto; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+      .hero::after { background: linear-gradient(transparent 82%, var(--ink)); }
+      .hero-copy { position: relative; inset: auto; width: auto; min-height: clamp(600px, 100svh, 860px); padding: 84px 20px 46px; display: flex; flex-direction: column; }
+      .hero h1 { align-self: center; width: min(330px, 100%); }
+      .plate { align-self: center; width: min(330px, 100%); font-size: 16px; margin-top: 8px; }
+      .tagline { margin-top: auto; padding-top: calc(118vw - 190px); font-size: 25px; }
+      .intro { margin-top: 6px; }
+      .actions { gap: 10px; margin-top: 18px; }
+      .actions .btn { flex: 1 1 auto; padding-inline: 18px; }
+      .hero .concept { right: 20px; bottom: 12px; font-size: 13px; }
+      .story { padding: 56px 0 72px; }
+      .reel { margin: 26px -20px 0; }
+      .reel img { aspect-ratio: 2.56; border-radius: 0; }
+      .panel { width: calc(100% - 24px); min-height: 276px; margin-top: -22px; padding: 16px 18px 20px; }
+      .panel p { font-size: 17.5px; }
+      .panel button.btn:only-of-type { grid-column: 1 / -1; }
+      .panel .btn { padding-inline: 18px; }
+      .end .btn, .end a.btn { grid-column: 1 / -1; justify-self: stretch; }
+      .end .btn + .btn { margin-top: 8px; }
+      .cars { padding: 68px 0 64px; }
+      .mine { margin-inline: -20px; }
+      .mine img { clip-path: none; }
+      .pair { grid-template-columns: 1fr; gap: 44px; margin-top: 44px; }
+      .car { display: block; }
+      .car h3 { margin-top: 18px; font-size: 26px; }
+      .garage { margin-top: 56px; }
+      .board { padding: 68px 0 72px; }
+      .bounties { gap: 60px; margin-top: 38px; }
+      .bounty, .bounty.cannon { grid-template-columns: 1fr; gap: 26px; }
+      .poster { width: min(330px, 100%); margin-inline: auto; }
+      .screen img { border-width: 2px; border-radius: 10px; }
+      .road { padding: 68px 0 48px; }
+      .shots { grid-template-columns: 1fr; gap: 28px; margin-top: 30px; }
+      .river { padding-top: 40px; }
+      .river figure { margin-top: 0; padding-bottom: 18px; }
+      .river figure img { min-height: 268px; object-position: 58% 50%; }
+      .river figcaption { position: static; margin: 0 20px; padding: 0; background: none; }
+      .lake { min-height: max(720px, 100svh); }
+      .lake > picture img { object-position: 50% 0; }
+      .city-copy { left: 20px; right: 20px; top: 27%; }
+      .ticket { gap: 14px; margin-top: 34px; padding: 22px 60px 22px 46px; }
+      .ticket svg { width: 62px; height: 62px; }
+      .ticket b { font-size: 24px; }
+      .ticket small { font-size: 14px; }
+      .facts { padding: 28px 0 56px; }
+      .facts dl { grid-template-columns: 1fr; gap: 0; }
+      .facts dd { margin-bottom: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="https://g.ismayday.mobi/apk/"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1 3 6l5 5" /></svg>安卓 App</a>
+    <nav class="lang" aria-label="语言"><a href="../zh/" lang="zh-CN" hreflang="zh-CN" data-lang="zh" aria-current="true">中文</a><a href="../en/" lang="en" hreflang="en" data-lang="en">EN</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <picture><source media="(max-width: 760px)" srcset="../assets/hero-tall-1.webp" /><img src="../assets/hero-wide-1.webp" width="1920" height="1080" fetchpriority="high" decoding="async" alt="黄昏的荒野公路上，橙色战车亮着车灯，身后扬起一路沙尘" /></picture>
+      <canvas class="embers" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+        <h1><img src="../assets/logo-zh-1.svg" width="388" height="104" alt="废土重燃" /></h1>
+        <p class="plate"><span>锈溪荒野</span></p>
+        <p class="tagline"><span>徒步出门，</span><span>开着战车回来。</span></p>
+        <p class="intro"><span>安卓横屏战车 RPG。</span><span>试玩版可以玩第一篇《锈溪荒野》，</span><span>不用联网。</span></p>
+        <p class="actions"><a class="btn" href="../../Wastefire-6913ce3-arm64.apk" download>下载试玩版</a><a class="btn steel" href="#story">先看一段剧情</a></p>
+        <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
+      </div>
+      <p class="concept">概念图</p>
+    </section>
+
+    <section class="story" id="story" aria-labelledby="t-story">
+      <div class="wrap">
+        <h2 id="t-story"><span>灯座底下的</span><span>半张票</span></h2>
+        <p class="lead">离家那天，你收拾工具，胳膊碰歪了门灯。灯座底下掉出半张铜票，刻着“白汀，七号乙”。你问父亲：家里还有辆车？</p>
+        <ol class="reel" aria-label="剧情片段" data-progress="第 {n} 段，共 4 段">
+          <li class="on">
+            <img src="../assets/story-father-zh-1.webp" width="1600" height="433" loading="lazy" decoding="async" alt="父亲侧过脸，面前是那张刻着“白汀市 七号乙 取车凭证”的铜票" />
+            <div class="panel"><h3>父亲</h3><p>我说的是车库空了。</p><button type="button" class="btn">我去开回来</button></div>
+          </li>
+          <li>
+            <img src="../assets/story-barley-zh-1.webp" width="1600" height="337" loading="lazy" decoding="async" alt="机械师麦穗戴着绿色头盔，低头打量那张铜票" />
+            <div class="panel"><h3>麦穗</h3><p>等等，你兜里那张是救援车的取车票。七号乙……这辆车是谁说报废的？</p><button type="button" class="btn">没人说报废</button></div>
+          </li>
+          <li>
+            <img src="../assets/story-radio-zh-1.webp" width="1600" height="400" loading="lazy" decoding="async" alt="冒着黑烟的守路巨炮旁边，收发盒的屏幕上跳着波形" />
+            <div class="panel"><h3>车辆保管所</h3><p>锈溪修理铺，七号乙拖车已经修好。请凭票到白汀市车辆保管所领取。</p><button type="button" class="btn">拿票比地图</button></div>
+          </li>
+          <li>
+            <img src="../assets/story-map-zh-1.webp" width="1600" height="400" loading="lazy" decoding="async" alt="猎人把铜票按在地图上，标着白汀市的地方是一片蓝色" />
+            <div class="panel"><h3>锈溪荒野</h3><p>铜票按在地图上比了比。白汀那一格，画的全是水。</p><button type="button" class="btn">回家问父亲</button></div>
+          </li>
+          <li class="end">
+            <div class="panel"><h3>猎人</h3><p>父亲会怎么说，得你自己把车开回去问。</p><a class="btn" href="../../Wastefire-6913ce3-arm64.apk" download>下载试玩版</a><button type="button" class="btn steel">从头再看</button></div>
+          </li>
+        </ol>
+        <p class="hint">画面和台词都来自游戏。点按钮，接着往下演。</p>
+      </div>
+    </section>
+
+    <section class="cars" aria-labelledby="t-cars">
+      <div class="wrap">
+        <div class="cars-head">
+          <div><h2 id="t-cars"><span>两辆车，</span><span>都要自己开回来</span></h2><p class="lead">出门时，你手里只有一根木棍和两份药。</p></div>
+          <figure class="mine"><img src="../assets/mine-1.webp" width="1400" height="933" loading="lazy" decoding="async" alt="猎人提着灯站在废弃矿洞里，光柱照着检修台上的橙色战车" /><figcaption>概念图</figcaption></figure>
+        </div>
+        <ul class="pair">
+        <li class="car hummingbird"><img src="../assets/art-hummingbird-1.webp" width="739" height="436" loading="lazy" decoding="async" alt="橙色履带战车蜂鸟，炮塔上有一道红色条纹" /><h3>蜂鸟</h3><p>听说老矿洞的检修台上，还架着一辆能动的。把它开出来，它就是你的第一辆战车。</p><p class="guns">出厂配 37 mm 炮和 7 mm 机枪</p></li>
+        <li class="car mule"><img src="../assets/art-mule-1.webp" width="502" height="350" loading="lazy" decoding="async" alt="墨绿色六轮武装卡车老骡子" /><h3>老骡子</h3><p>停在风车镇的工坊，就差一根车轴。找来车轴，麦穗当场给它装上，以后你们一人开一辆。</p><p class="guns">出厂配双联机枪</p></li>
+        </ul>
+        <div class="garage">
+          <div><h3>六个位置都能换</h3><p>底盘、引擎、火控、主炮、副炮、特殊炮。换之前先看载重，别装超了。</p></div>
+          <figure class="screen"><img src="../assets/screen-garage-zh-1.webp" width="1200" height="540" loading="lazy" decoding="async" alt="改装界面，正在比较轻型引擎和中型引擎的载重与重量" /></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="board" aria-labelledby="t-board">
+      <div class="wrap">
+        <h2 id="t-board"><span>办事处贴着</span><span>两张悬赏</span></h2>
+        <p class="lead">回合制车战。先看清炮口对着谁，再决定开火，还是防御。</p>
+        <ul class="bounties">
+        <li class="bounty lurker">
+          <div class="poster"><p class="wanted">悬赏</p><img src="../assets/art-lurker-1.webp" width="618" height="465" loading="lazy" decoding="async" alt="" /><h3>泥沼潜伏者</h3><p>盘踞河滩，双爪连抓，喷酸腐蚀装甲。怕火，怕电。</p><p class="reward"><span>赏金</span> 1,200 G</p></div>
+          <figure class="screen"><img src="../assets/screen-lurker-zh-1.webp" width="1280" height="576" loading="lazy" decoding="async" alt="河滩战斗：蜂鸟对着泥沼潜伏者，下方是主炮、副炮、防御等指令" /><figcaption>主炮要省着打，副炮不限弹药。</figcaption></figure>
+        </li>
+        <li class="bounty cannon">
+          <div class="poster"><p class="wanted">悬赏</p><img src="../assets/art-cannon-1.webp" width="754" height="489" loading="lazy" decoding="async" alt="" /><h3>守路巨炮</h3><p>守着东区风口的路。重炮先锁定再开火，被锁定的人要防御。装甲厚，耐火。</p><p class="reward"><span>赏金</span> 2,800 G</p></div>
+          <figure class="screen"><img src="../assets/screen-cannon-zh-1.webp" width="1280" height="576" loading="lazy" decoding="async" alt="守路巨炮的炮口锁定蜂鸟，蜂鸟身上亮起防御标记，老骡子在一旁开火" /><figcaption>重炮锁定了猎人。猎人防御，麦穗接着开火。</figcaption></figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="road" aria-labelledby="t-road">
+      <div class="wrap">
+        <h2 id="t-road"><span>不打仗的时候，</span><span>也有路要赶</span></h2>
+        <div class="shots">
+        <figure class="screen"><img src="../assets/screen-road-zh-1.webp" width="1600" height="720" loading="lazy" decoding="async" alt="俯视的红土荒野，蜂鸟和老骡子停在风车镇外的车位上" /><figcaption>两辆车一起上路，刚开出风车镇。</figcaption></figure>
+        <figure class="screen"><img src="../assets/screen-town-zh-1.webp" width="1280" height="576" loading="lazy" decoding="async" alt="锈溪镇街道，修理铺、装备店和办事处围着一块车坪" /><figcaption>锈溪镇。补给、买装备、接悬赏，出了东门就是荒野。</figcaption></figure>
+        <figure class="screen"><img src="../assets/screen-map-zh-1.webp" width="1280" height="576" loading="lazy" decoding="async" alt="锈溪镇的区域地图，右侧列出医疗点、办事处、装备店和牵引服务" /><figcaption>在地图上选好去处，跟着引导走就行。</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="river" aria-labelledby="t-river">
+      <div class="wrap">
+        <h2 id="t-river"><span>每样旧东西，</span><span>都有第二份工作</span></h2>
+        <p class="lead">大旱过后，长汀河沿岸的人把电梯拆成绞盘，把消防车改成装甲水罐。</p>
+      </div>
+      <figure><picture><source media="(max-width: 760px)" srcset="../assets/river-small-1.webp" /><img src="../assets/river-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="黄昏的大河边，左岸是用旧电梯改成的绞盘，右岸一辆红色消防车改成的水罐车正在取水" /></picture><figcaption>概念图。试玩版的故事发生在锈溪荒野。</figcaption></figure>
+    </section>
+
+    <section class="city" id="download" aria-labelledby="t-city">
+      <div class="lake">
+        <picture><source media="(max-width: 760px)" srcset="../assets/sunken-tall-1.webp" /><img src="../assets/sunken-wide-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="湖面下是一条被淹没的街道，远处有一盏路灯还亮着" /></picture>
+        <div class="city-copy">
+          <h2 id="t-city"><span>票上的城市，</span><span>早就沉在水下。</span></h2>
+          <p class="lead">广播却说，车修好了，请来取。</p>
+          <a class="ticket" href="../../Wastefire-6913ce3-arm64.apk" download>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" /><circle cx="32" cy="32" r="25" stroke-dasharray="1.5 3.4" /><circle class="sun" cx="32" cy="23" r="8" /><path d="M13 39q4.75-5 9.500 0t9.500 0 9.500 0 9.500 0M17 47q3.750-4 7.500 0t7.500 0 7.500 0 7.500 0" /></svg>
+            <span class="ticket-text"><small>锈溪荒野</small><b>下载试玩版</b><small>安卓 arm64，66.4 MB</small></span>
+          </a>
+          <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
+        </div>
+        <p class="concept">概念图</p>
+      </div>
+      <div class="wrap facts">
+        <p>这是试玩版，第一篇还在打磨。已装过试玩版的，直接安装即可，存档会保留。</p>
+        <dl><dt>版本</dt><dd>0.1.1，构建 6913ce3</dd><dt>系统</dt><dd>仅支持 arm64 手机。只在 Android 14 和 17 的模拟器上完整测过</dd><dt>玩法</dt><dd>横屏，单机，中文和英文</dd><dt>权限</dt><dd>没有申请任何权限，不用联网</dd><dt>安装包</dt><dd>66.4 MB，下载可能要几分钟。系统询问时，允许浏览器安装应用即可</dd></dl>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p class="credits">使用 <a href="https://godotengine.org/license" rel="noopener">Godot Engine</a> 制作（MIT 许可）。标题字使用 HarmonyOS Sans，西文使用 <a href="../assets/ChakraPetch-OFL.txt">Chakra Petch</a>。标明概念图的画面由 OpenAI 图像模型绘制，其余画面来自游戏。</p>
+      <p class="links"><a href="https://g.ismayday.mobi/apk/">安卓 App</a><a href="https://g.ismayday.mobi/">Codex Games</a></p>
+      <p class="links" aria-label="网站备案信息"><a href="https://ismayday.mobi/" rel="noopener">Seta Chen</a><a href="https://beian.miit.gov.cn/" rel="noopener">京ICP备18049801号</a><a href="https://beian.miit.gov.cn/" rel="noopener">京ICP备18049801号-1</a></p>
+    </div>
+  </footer>
+  <script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
+  // 手动选择的语言与站点首页、/apk 共用，打开页面本身不改这个设置
+  document.querySelectorAll('.lang a').forEach((link) => link.addEventListener('click', () => {
+    try { localStorage.setItem('codex-games-lang', link.dataset.lang) } catch { /* 存储被禁用时只切换当前页面 */ }
+  }))
+
+  if (/MicroMessenger/i.test(navigator.userAgent)) document.querySelectorAll('.wechat').forEach((tip) => { tip.hidden = false })
+
+  // 剧情：按游戏里的按钮前进
+  const reel = document.querySelector('.reel')
+  const scenes = [...reel.children]
+  const status = document.createElement('p')
+  status.className = 'steps'
+  status.innerHTML = '<i></i><i></i><i></i><i></i><span class="sr"></span>'
+  reel.after(status)
+  const show = (next, focus) => {
+    scenes.forEach((scene, i) => { scene.classList.toggle('on', i === next || (next === 4 && i === 3)); scene.classList.toggle('last', next === 4 && i === 3) })
+    ;[...status.querySelectorAll('i')].forEach((bar, i) => bar.classList.toggle('done', i <= next))
+    status.lastChild.textContent = reel.dataset.progress.replace('{n}', Math.min(next + 1, 4))
+    if (focus) {
+      const line = scenes[next].querySelector('.panel')
+      line.tabIndex = -1
+      line.focus({ preventScroll: true })
+    }
+  }
+  scenes.forEach((scene, i) => scene.querySelector('button').addEventListener('click', () => show((i + 1) % 5, true)))
+  show(0)
+
+  // 标题画面的火星，和游戏一样是小方块
+  const canvas = document.querySelector('.embers')
+  const pen = canvas.getContext('2d')
+  let sparks = [], frame = 0, last = 0, seen = true
+  const size = () => {
+    const ratio = Math.min(devicePixelRatio || 1, 2)
+    canvas.width = canvas.clientWidth * ratio
+    canvas.height = canvas.clientHeight * ratio
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0)
+  }
+  const spark = (fresh) => ({ x: Math.random() * canvas.clientWidth, y: canvas.clientHeight * (fresh ? 1.02 : 0.45 + Math.random() * 0.55), up: 14 + Math.random() * 26, side: 6 + Math.random() * 16, px: 2 + Math.random() * 3, phase: Math.random() * 6 })
+  const tick = (now) => {
+    const step = Math.min(now - last, 60) / 1000, w = canvas.clientWidth, h = canvas.clientHeight
+    last = now
+    pen.clearRect(0, 0, w, h)
+    sparks.forEach((s, i) => {
+      s.y -= s.up * step
+      s.x += (s.side + Math.sin(now / 900 + s.phase) * 12) * step
+      const life = (s.y / h - 0.4) / 0.6
+      if (life <= 0 || s.x > w) { sparks[i] = spark(true); return }
+      pen.globalAlpha = Math.min(1, life * 1.4) * (0.55 + 0.45 * Math.sin(now / 240 + s.phase))
+      pen.fillStyle = i % 3 ? '#ffb04a' : '#ff7a3d'
+      pen.fillRect(s.x, s.y, s.px, s.px)
+    })
+    frame = requestAnimationFrame(tick)
+  }
+  const run = () => {
+    cancelAnimationFrame(frame)
+    if (reduced.matches || !seen || document.hidden) { if (reduced.matches) pen.clearRect(0, 0, canvas.width, canvas.height); return }
+    last = performance.now()
+    frame = requestAnimationFrame(tick)
+  }
+  size()
+  sparks = Array.from({ length: canvas.clientWidth < 700 ? 16 : 34 }, () => spark(false))
+  addEventListener('resize', size)
+  document.addEventListener('visibilitychange', run)
+  reduced.addEventListener('change', run)
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run() }).observe(canvas)
+})()
+  </script>
+</body>
+</html>

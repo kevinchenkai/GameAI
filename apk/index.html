@@ -157,6 +157,9 @@
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 40px; padding-block: 6px max(34px, env(safe-area-inset-bottom)); }
     footer p { max-width: 44em; text-wrap: balance; }
     footer a { text-underline-offset: 4px; }
+    .records { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+    .records a { min-height: 32px; display: inline-flex; align-items: center; text-decoration: none; }
+    .records a:hover { text-decoration: underline; }
 
     /* 高度计：滚动时从轨道降到地面 */
     .alt { position: fixed; z-index: 5; top: max(18px, env(safe-area-inset-top)); right: var(--gutter); transform: translateY(var(--clear, 58px)); }
@@ -290,7 +293,7 @@
             <h2 id="t-waste"><span class="zh">废土重燃</span><span class="en">Wastefire</span></h2>
             <p class="lead"><span class="zh">徒步出门，开着战车回来。</span><span class="en">Leave on foot. Come home in a tank.</span></p>
             <p><span class="zh">从锈溪镇出发，下矿洞找到第一辆战车，接悬赏、换主炮，再去会会守在路口的巨炮。</span><span class="en">Set out from Rust Creek and find your first tank down in the mine. Take on bounties, fit a bigger gun, then go and face the Warden Cannon that guards the road.</span></p>
-            <p class="actions"><a class="button" href="Wastefire-6913ce3-arm64.apk" download><span class="zh">下载试玩版</span><span class="en">Download playtest APK</span></a></p>
+            <p class="actions"><a class="button" href="Wastefire-6913ce3-arm64.apk" download><span class="zh">下载试玩版</span><span class="en">Download playtest APK</span></a> <a class="plain" href="https://g.ismayday.mobi/apk/wastefire/"><span class="zh">看游戏介绍</span><span class="en">Explore the game</span></a></p>
             <p class="wechat" hidden><span class="zh">微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</span><span class="en">WeChat blocks this download. Tap the menu in the top right corner and open this page in your browser.</span></p>
             <p class="note"><span class="zh">这是试玩版，第一篇还在打磨。已装过试玩版的，直接安装即可，存档会保留。</span><span class="en">This is a playtest, and chapter one is still being polished. If you have an earlier playtest, install over it and your saves stay.</span></p>
           </div>
@@ -331,6 +334,11 @@
     <div class="wrap">
       <p><span class="zh">安装时如果系统询问，允许浏览器安装应用即可。手机里的画面都来自实际运行的版本，PeakCompass 显示的是演示位置。背景画由 OpenAI 图像模型绘制。</span><span class="en">If Android asks during installation, allow your browser to install apps. Every phone screen comes from a running build, and PeakCompass shows a demo location. The background art was made with an OpenAI image model.</span></p>
       <p><a href="https://g.ismayday.mobi/"><span class="zh">去 Codex Games 玩网页游戏</span><span class="en">Play the web games at Codex Games</span></a></p>
+      <div class="records" aria-label="Author and ICP filing information" data-zh="作者与网站备案信息" data-en="Author and ICP filing information">
+        <a href="https://ismayday.mobi/" rel="noopener">Seta Chen</a>
+        <a href="https://beian.miit.gov.cn/" rel="noopener">京ICP备18049801号</a>
+        <a href="https://beian.miit.gov.cn/" rel="noopener">京ICP备18049801号-1</a>
+      </div>
     </div>
   </footer>
 

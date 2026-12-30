@@ -201,6 +201,13 @@
     .android-copy h2 span span { display: inline-block; }
     .android-apps { display: inline-flex; align-items: center; gap: 8px; color: #c6d0ea; font-size: 13px; }
     .android-apps img { width: 34px; height: 34px; border-radius: 9px; }
+    .wastefire { margin-top: 12px; border-color: rgba(255, 179, 71, 0.42); background: #3a2140; }
+    .wastefire::before { background: linear-gradient(90deg, rgba(50, 25, 58, 0.86) 18%, rgba(50, 25, 58, 0.5) 42%, rgba(50, 25, 58, 0) 62%); }
+    .wastefire .android-bg { object-position: 100% 60%; }
+    .wastefire h2 img { display: block; width: auto; height: 60px; margin-left: -5px; }
+    .wastefire .en img { height: 46px; }
+    .wastefire p { max-width: 460px; color: #fbeedd; }
+    .wastefire .android-cta { background: #ffb347; color: #2a1407; }
     .intro-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 32px; margin-top: 18px; }
     .section-index {
       margin: 0 0 10px; color: var(--cyan);
@@ -288,6 +295,8 @@
       .site-nav a:hover, .records a:hover { color: var(--cyan); }
       .nav-android:hover, .android:hover .android-cta { background: #86f0b5; }
       .android:hover { border-color: var(--android); }
+      .wastefire:hover { border-color: #ffb347; }
+      .wastefire:hover .android-cta { background: #ffc673; }
       .android:hover .android-phone { transform: rotate(4deg) translateY(-6px); }
       .game-card:hover { transform: translateY(-3px); border-color: var(--accent); }
       .world-tab:hover { color: var(--ink); border-color: var(--accent); }
@@ -312,6 +321,11 @@
       .android::before { background: linear-gradient(90deg, #050f2b 30%, rgba(5, 15, 43, 0.78) 62%, rgba(5, 15, 43, 0.2)); }
       .android-copy { max-width: none; padding-right: 128px; }
       .android-copy h2 { font-size: 22px; }
+      .wastefire { padding-bottom: min(46vw, 300px); }
+      .wastefire .android-copy { padding-right: 0; }
+      .wastefire .android-bg { inset: auto 0 0 auto; width: 200%; max-width: none; height: auto; -webkit-mask: linear-gradient(transparent, #000 34%); mask: linear-gradient(transparent, #000 34%); }
+      .android.wastefire::before { background: linear-gradient(rgba(50, 25, 58, 0.5) 30%, rgba(50, 25, 58, 0) 62%); }
+      .wastefire:hover .android-bg { transform: none; }
       .android-phone { right: 14px; top: 20px; width: 104px; border-width: 3px; border-radius: 14px; }
       .intro-line { font-size: 21px; }
       .catalog-note { display: none; }
@@ -424,6 +438,14 @@
             <span class="android-cta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#download"></use></svg><span class="zh">下载安卓版</span><span class="en">Get it for Android</span></span>
             <span class="android-apps"><img src="images/promo/home-android/icon-sf2-96.webp" width="96" height="96" alt="" loading="lazy" decoding="async" /><img src="images/promo/home-android/icon-peak-96.webp" width="96" height="96" alt="" loading="lazy" decoding="async" /><span class="zh">还有登山指南针 PeakCompass</span><span class="en">Plus PeakCompass for hikers</span></span>
           </div>
+        </div>
+      </a>
+      <a class="android wastefire" href="https://g.ismayday.mobi/apk/wastefire/" aria-labelledby="wastefire-title">
+        <picture><source type="image/avif" srcset="images/promo/wastefire/banner-1600.avif" /><img class="android-bg" src="images/promo/wastefire/banner-1600.webp" width="1600" height="500" alt="" loading="lazy" decoding="async" /></picture>
+        <div class="android-copy">
+          <h2 id="wastefire-title"><span class="zh"><img src="images/promo/wastefire/logo-zh.svg" width="388" height="104" alt="废土重燃" /></span><span class="en"><img src="images/promo/wastefire/logo-en.svg" width="524" height="92" alt="Wastefire" /></span></h2>
+          <p><span class="zh">徒步出门，开着战车回来。安卓战车 RPG，第一篇开放试玩。</span><span class="en">Leave on foot. Come home in a tank. Chapter one of this Android tank RPG is open for playtesting.</span></p>
+          <div class="android-row"><span class="android-cta"><span class="zh">看游戏介绍</span><span class="en">Explore the game</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow-up-right"></use></svg></span></div>
         </div>
       </a>
       <div class="intro-copy">
