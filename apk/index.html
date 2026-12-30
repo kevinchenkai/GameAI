@@ -111,7 +111,9 @@
     .copy .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 28px; }
     .plain { padding: 10px 0; font-weight: 600; text-underline-offset: 6px; text-decoration-thickness: 1px; }
     .plain:hover { text-decoration-thickness: 2px; }
-    .copy .wechat { font-size: 15px; color: var(--sun); }
+    .copy .wechat, .copy .note { font-size: 15px; }
+    .copy .wechat { color: var(--sun); }
+    .facts a { text-underline-offset: 4px; }
 
     .fighter { --quiet: #a9b6e6; padding-block: clamp(72px, 11vw, 150px) clamp(70px, 9vw, 120px); background: linear-gradient(var(--space), var(--dusk)); }
     .fighter .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(36px, 5vw, 76px); align-items: center; }
@@ -227,7 +229,7 @@
     <ul class="wrap index">
       <li><a href="#star-fighter-2"><img src="assets/icon-sf2-1.webp" width="192" height="192" alt="" /><span><b>Star Fighter 2</b><span><span class="zh">太空射击</span><span class="en">Space shooter</span></span></span></a></li>
       <li><a href="#peakcompass"><img src="assets/icon-peak-1.webp" width="192" height="192" alt="" /><span><b>PeakCompass</b><span><span class="zh">海拔与指南针</span><span class="en">Altitude and compass</span></span></span></a></li>
-      <li><a href="#wasteland"><img src="assets/icon-waste-1.webp" width="192" height="192" alt="" /><span><b><span class="zh">废土重燃</span><span class="en">Wastefire</span></b><span><span class="zh">战车 RPG，开发中</span><span class="en">Tank RPG, in development</span></span></span></a></li>
+      <li><a href="#wasteland"><img src="assets/icon-waste-1.webp" width="192" height="192" alt="" /><span><b><span class="zh">废土重燃</span><span class="en">Wastefire</span></b><span><span class="zh">战车 RPG，开放试玩</span><span class="en">Tank RPG, playtest open</span></span></span></a></li>
     </ul>
   </header>
 
@@ -288,10 +290,17 @@
             <h2 id="t-waste"><span class="zh">废土重燃</span><span class="en">Wastefire</span></h2>
             <p class="lead"><span class="zh">徒步出门，开着战车回来。</span><span class="en">Leave on foot. Come home in a tank.</span></p>
             <p><span class="zh">从锈溪镇出发，下矿洞找到第一辆战车，接悬赏、换主炮，再去会会守在路口的巨炮。</span><span class="en">Set out from Rust Creek and find your first tank down in the mine. Take on bounties, fit a bigger gun, then go and face the Warden Cannon that guards the road.</span></p>
+            <p class="actions"><a class="button" href="Wastefire-2a31ea7-arm64.apk" download><span class="zh">下载试玩版</span><span class="en">Download playtest APK</span></a></p>
+            <p class="wechat" hidden><span class="zh">微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</span><span class="en">WeChat blocks this download. Tap the menu in the top right corner and open this page in your browser.</span></p>
+            <p class="note"><span class="zh">这是开发试玩版。以后换正式版可能要先卸载重装，试玩存档不一定能保留。</span><span class="en">This is a development build. Moving to the final version later may mean uninstalling it first, and playtest saves may not carry over.</span></p>
           </div>
           <dl class="facts">
-            <dt><span class="zh">进度</span><span class="en">Status</span></dt><dd><span class="zh">开发中，先做第一篇《锈溪荒野》，还不能下载</span><span class="en">In development, starting with chapter one, Rust Creek Wilds. No download yet.</span></dd>
+            <dt><span class="zh">版本</span><span class="en">Version</span></dt><dd><span class="zh">0.1.0，2026-12-29 构建 2a31ea7</span><span class="en">0.1.0, build 2a31ea7 of 29 Dec 2026</span></dd>
+            <dt><span class="zh">进度</span><span class="en">Status</span></dt><dd><span class="zh">开发试玩版，第一篇《锈溪荒野》可以从开场玩到退休</span><span class="en">Development playtest. Chapter one, Rust Creek Wilds, is playable from the opening to retirement.</span></dd>
             <dt><span class="zh">玩法</span><span class="en">Format</span></dt><dd><span class="zh">横屏，单机，中文和英文</span><span class="en">Landscape, single-player, English and Chinese</span></dd>
+            <dt><span class="zh">系统</span><span class="en">Requires</span></dt><dd><span class="zh">仅支持 arm64 手机。只在 Android 14 和 17 的模拟器上完整测过</span><span class="en">An arm64 phone. Fully tested only on Android 14 and 17 emulators</span></dd>
+            <dt><span class="zh">安装包</span><span class="en">Size</span></dt><dd><span class="zh">68.2 MB，下载可能要几分钟</span><span class="en">68.2 MB, which may take a few minutes to download</span></dd>
+            <dt><span class="zh">引擎</span><span class="en">Engine</span></dt><dd><a href="https://godotengine.org/license" rel="noopener"><span class="zh">使用 Godot Engine 制作（MIT 许可）</span><span class="en">Made with Godot Engine (MIT license)</span></a></dd>
           </dl>
         </div>
         <div class="wide">
