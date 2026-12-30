@@ -1,0 +1,34 @@
+AGENTS.md
+  s_90a125935c0124::t_81e42fc76aadd8 49
+apk/deploy.sh
+  s_90a125935c0124::t_f671cdd5ccb191 70-81
+  s_90a125935c0124::t_81e42fc76aadd8 23-24,33-36,58-59
+apk/README.md
+  s_90a125935c0124::t_81e42fc76aadd8 15-21,33
+apk/packages.sha256
+  s_90a125935c0124::t_81e42fc76aadd8 1-2
+apk/index.html
+  s_90a125935c0124::t_f671cdd5ccb191 110
+  s_90a125935c0124::t_e3f2135eea4cd7 330
+  s_90a125935c0124::t_81e42fc76aadd8 84,88-91,212-213,215,218,243-244,246,249,264,294,329
+  s_90a125935c0124::t_c2a1273e3dd66e 108
+  s_90a125935c0124::t_cdea974530ce23 109,331
+apk/.gitignore
+  s_90a125935c0124::t_81e42fc76aadd8 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "daabf093291709b105c95694023ea98206364aa9",
+  "prompts": {},
+  "sessions": {
+    "s_90a125935c0124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20427a9e-2d0c-4cbc-96c0-9ebfce027f61",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
