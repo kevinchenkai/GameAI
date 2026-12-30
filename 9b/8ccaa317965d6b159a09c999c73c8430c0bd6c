@@ -1,0 +1,30 @@
+images/promo/home-v3/README.md
+  s_4eab6fd0b04281::t_010d229f9a9361 4-5
+scripts/build-home-avif.py
+  s_4eab6fd0b04281::t_cb4eb6f3c8a433 1-78
+images/promo/home-v7/README.md
+  s_4eab6fd0b04281::t_010d229f9a9361 1-38
+scripts/home-3d/README.md
+  s_4eab6fd0b04281::t_010d229f9a9361 15
+images/promo/home-3d/README.md
+  s_4eab6fd0b04281::t_010d229f9a9361 32-34
+index.html
+  s_4eab6fd0b04281::t_7f0b292f670b70 266-269,342-345,392-393,413-414,439,454,469,484,499,514,554-559,657-658,665
+  s_4eab6fd0b04281::t_010d229f9a9361 593-594
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "9b8ccaa317965d6b159a09c999c73c8430c0bd6c",
+  "prompts": {},
+  "sessions": {
+    "s_4eab6fd0b04281": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c86044eb-5a69-4c93-abcc-e3054b29fe26",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
