@@ -21,13 +21,15 @@
   <meta property="og:locale:alternate" content="zh_CN" />
   <meta name="twitter:card" content="summary_large_image" />
   <script>
-    // 语言与站点首页共用 codex-games-lang。没选过时显示英文，和首页一致。
+    // 语言与站点首页共用 codex-games-lang。没选过时，取浏览器语言列表里靠前的中文或英文。
+    // 规则要和首页 index.html 保持一致。
     (() => {
       const root = document.documentElement
       root.classList.add('js')
-      try {
-        if (localStorage.getItem('codex-games-lang') === 'zh') { root.dataset.lang = 'zh'; root.lang = 'zh-CN' }
-      } catch { /* 存储被禁用时仍可切换，只是不保存 */ }
+      const preferred = (navigator.languages || [navigator.language]).find((tag) => /^(zh|en)\b/i.test(tag)) || 'en'
+      let lang = root.dataset.autoLang = /^zh/i.test(preferred) ? 'zh' : 'en'
+      try { lang = localStorage.getItem('codex-games-lang') || lang } catch { /* 存储被禁用时仍可切换，只是不保存 */ }
+      if (lang === 'zh') { root.dataset.lang = 'zh'; root.lang = 'zh-CN' }
     })()
   </script>
   <link rel="preload" as="image" type="image/webp" href="assets/orbit-tall-1.webp" media="(max-width: 760px)" />
@@ -349,8 +351,8 @@
         if (keep || saved()) document.querySelector('a[href*="/starfighter2/"]').href = 'https://g.ismayday.mobi/starfighter2/?lang=' + lang
       }
       buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.setLang, true)))
-      addEventListener('storage', (e) => { if (e.key === key) show(e.newValue) })
-      addEventListener('pageshow', (e) => { if (e.persisted && saved()) show(saved()) })
+      addEventListener('storage', (e) => { if (e.key === key) show(e.newValue || root.dataset.autoLang) })
+      addEventListener('pageshow', (e) => { if (e.persisted) show(saved() || root.dataset.autoLang) })
       show(root.dataset.lang)
     })();
 

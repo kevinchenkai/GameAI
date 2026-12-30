@@ -6,7 +6,7 @@
 
 ## 中英双语
 
-语言与站点首页共用 `localStorage` 里的 `codex-games-lang`（`zh` 或 `en`），任一页面切换，另一页跟着变。没选过时显示英文，和首页一致。明确选过语言后，“在网页上试玩”会带上 `?lang=`，这也与首页相同。
+语言与站点首页共用 `localStorage` 里的 `codex-games-lang`（`zh` 或 `en`），任一页面切换，另一页跟着变。没选过时，取浏览器语言列表里靠前的中文或英文，都没有就显示英文。这条规则在首页 `index.html` 里也有一份，要一起改。明确选过语言后，“在网页上试玩”会带上 `?lang=`，这也与首页相同。
 
 - 正文成对写 `<span class="zh">` 和 `<span class="en">`，用样式隐藏一种。
 - `alt` 和 `aria-label` 写在 `data-zh`、`data-en` 里。标题和分享信息在脚本的 `text` 表里。

@@ -30,13 +30,18 @@
     (() => {
       const root = document.documentElement;
       root.classList.add("js");
+      // A saved choice wins. Otherwise use the first Chinese or English entry in the browser's list.
+      // Keep in step with apk/index.html, which shares this setting.
+      const preferred = (navigator.languages || [navigator.language]).find(tag => /^(zh|en)\b/i.test(tag)) || "en";
+      let lang = root.dataset.autoLang = /^zh/i.test(preferred) ? "zh" : "en";
       try {
-        if (localStorage.getItem("codex-games-lang") === "zh") {
-          root.dataset.lang = "zh";
-          root.lang = "zh-CN";
-        }
+        lang = localStorage.getItem("codex-games-lang") || lang;
       } catch {
         // Language switching remains available when browser storage is blocked.
+      }
+      if (lang === "zh") {
+        root.dataset.lang = "zh";
+        root.lang = "zh-CN";
       }
       const motionOk = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (motionOk && "WebGL2RenderingContext" in window) {
@@ -610,7 +615,12 @@
 
       buttons.forEach(button => button.addEventListener("click", () => setLanguage(button.dataset.setLang, true)));
       window.addEventListener("storage", event => {
-        if (event.key === "codex-games-lang") setLanguage(event.newValue);
+        if (event.key === "codex-games-lang") setLanguage(event.newValue || root.dataset.autoLang);
+      });
+      // Safari may restore this page from memory after the language changed on another page.
+      window.addEventListener("pageshow", event => {
+        if (!event.persisted) return;
+        try { setLanguage(localStorage.getItem("codex-games-lang") || root.dataset.autoLang); } catch { /* Storage is optional. */ }
       });
       setLanguage(root.dataset.lang);
     })();
