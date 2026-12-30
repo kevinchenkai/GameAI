@@ -1,0 +1,23 @@
+apk/index.html
+  s_90a125935c0124::t_44db33a1293685 114-116,232,293-295,298-299,301-303
+apk/README.md
+  s_90a125935c0124::t_44db33a1293685 34,40,42-46
+apk/packages.sha256
+  s_90a125935c0124::t_44db33a1293685 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "7d51735ac0f65aac21d47c2eec12ed3f5ba70cd7",
+  "prompts": {},
+  "sessions": {
+    "s_90a125935c0124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20427a9e-2d0c-4cbc-96c0-9ebfce027f61",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
