@@ -642,7 +642,7 @@ export async function createStage({ host, tier = "high", assets, onPick, onHover
 
     const [cx, cy, cz, cs] = view.core;
     core.group.position.set(cx, cy + Math.sin(time * 0.5) * 0.06, cz);
-    core.group.scale.setScalar(cs);
+    core.group.scale.setScalar(cs * (0.6 + 0.4 * ease(time / 0.9)));
     coreGlow.material.opacity = 0.3 + Math.sin(time * 1.4) * 0.05;
     orbits[0].rotation.set(Math.PI / 2 + Math.sin(time * 0.5) * 0.35, Math.sin(time * 0.3) * 0.3, 0);
     orbits[1].rotation.set(Math.PI / 2.5, 0.4 + Math.sin(time * 0.37) * 0.5, 0);
@@ -653,8 +653,10 @@ export async function createStage({ host, tier = "high", assets, onPick, onHover
       world.hover = smooth(world.hover, index === hovered ? 1 : 0, 6, dt);
       const a = wrap(world.angle + spin);
       const [x, y, z] = view.place(a);
-      world.group.position.set(x, y + Math.sin(time * 0.55 + index * 1.7) * 0.07 + world.hover * 0.12, z);
-      world.group.scale.setScalar(0.98 + world.focus * 0.1 + world.hover * 0.03);
+      // Islands rise out of the clouds one after another while the collage fades out.
+      const rise = 1 - ease((time - 0.08 * index) / 1.1);
+      world.group.position.set(x, y + Math.sin(time * 0.55 + index * 1.7) * 0.07 + world.hover * 0.12 - rise * 2.6, z);
+      world.group.scale.setScalar((0.98 + world.focus * 0.1 + world.hover * 0.03) * (1 - rise * 0.35));
       // Turn most of the way to the camera: the light is baked for a front view.
       world.group.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) * 0.85;
       const pulse = 0.1 + world.focus * (0.78 + Math.sin(time * 2.2) * 0.14) + world.hover * 0.6;

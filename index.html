@@ -15,17 +15,17 @@
   <meta property="og:url" content="https://g.ismayday.mobi/" />
   <meta property="og:title" content="Codex Games | AI Native Game Studio" />
   <meta property="og:description" content="Six small worlds, six ways to escape. Original AI Native browser games by Seta Chen, crafted with Codex." />
-  <meta property="og:image" content="https://g.ismayday.mobi/images/promo/home-v5/studio-share.jpg" />
+  <meta property="og:image" content="https://g.ismayday.mobi/images/promo/home-v6/studio-share.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Codex Games: six floating islands, one for each game, around a glowing crystal at dusk." />
+  <meta property="og:image:alt" content="Codex Games: six game worlds from space battles to a cozy garden." />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Codex Games | AI Native Game Studio" />
   <meta name="twitter:description" content="Six small worlds, six ways to escape. Original AI Native browser games crafted with Codex." />
-  <meta name="twitter:image" content="https://g.ismayday.mobi/images/promo/home-v5/studio-share.jpg" />
-  <meta name="twitter:image:alt" content="Codex Games: six floating islands, one for each game, around a glowing crystal at dusk." />
+  <meta name="twitter:image" content="https://g.ismayday.mobi/images/promo/home-v6/studio-share.jpg" />
+  <meta name="twitter:image:alt" content="Codex Games: six game worlds from space battles to a cozy garden." />
   <script>
     (() => {
       const root = document.documentElement;
@@ -60,6 +60,7 @@
       --soft: #9bada9;
       --line: #323638;
       --cyan: #80e7dd;
+      --android: #5fe39a;
       --radius: 8px;
       --max: 1200px;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -94,6 +95,11 @@
     .brand small { display: block; margin-top: 3px; color: var(--soft); font-size: 11px; }
     .site-nav { display: flex; gap: 26px; margin-left: auto; }
     .site-nav a { padding-block: 10px; color: var(--muted); font-size: 13px; }
+    .nav-android {
+      display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; min-height: 38px; padding: 7px 14px;
+      border-radius: 999px; background: var(--android); color: #06210f; font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .nav-android svg, .android-cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .lang-toggle {
       display: none; flex: 0 0 auto; gap: 2px; padding: 3px;
       border: 1px solid var(--line); border-radius: 6px;
@@ -122,7 +128,7 @@
     }
     .stage-brand {
       position: absolute; top: clamp(16px, 3vw, 30px); left: clamp(18px, 3.2vw, 34px);
-      pointer-events: none; text-shadow: 0 2px 18px rgba(4, 12, 18, 0.7);
+      display: none; pointer-events: none; text-shadow: 0 2px 18px rgba(4, 12, 18, 0.7);
     }
     .stage-brand strong { display: block; font-size: clamp(26px, 4.4vw, 54px); font-weight: 800; line-height: 1; }
     .stage-brand span {
@@ -140,13 +146,16 @@
     .stage-toggle[aria-pressed="true"]::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
     .supports-3d .stage-toggle { display: inline-flex; }
     .stage::after {
-      content: ""; position: absolute; inset: 0 0 auto; height: 38%; pointer-events: none;
-      background: linear-gradient(rgba(8, 16, 22, 0.62), rgba(8, 16, 22, 0));
+      content: ""; position: absolute; inset: 0 0 auto; height: 38%; pointer-events: none; opacity: 0;
+      background: linear-gradient(rgba(8, 16, 22, 0.62), rgba(8, 16, 22, 0)); transition: opacity 900ms ease;
     }
     .stage-toggle, .stage-brand { z-index: 1; }
+    .is-3d .stage::after { opacity: 1; }
     .is-3d .stage-canvas { opacity: 1; }
     .is-3d .stage .studio-art img { opacity: 0; }
     .world-bar { display: none; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
+    .is-3d .stage-brand { display: block; animation: stage-in 900ms ease both; }
+    @keyframes stage-in { from { opacity: 0; transform: translateY(6px); } }
     .can-3d .world-bar { display: flex; }
     .world-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .world-tab {
@@ -165,6 +174,28 @@
     .world-play[data-active="0"] [data-w="0"], .world-play[data-active="1"] [data-w="1"],
     .world-play[data-active="2"] [data-w="2"], .world-play[data-active="3"] [data-w="3"],
     .world-play[data-active="4"] [data-w="4"], .world-play[data-active="5"] [data-w="5"] { display: inline; }
+    .android {
+      position: relative; display: block; overflow: hidden; margin-top: 18px; padding: 26px 32px; isolation: isolate;
+      border: 1px solid rgba(95, 227, 154, 0.38); border-radius: var(--radius); background: #050f2b;
+      transition: border-color 180ms ease;
+    }
+    .android-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 100% 42%; transition: transform 700ms ease; }
+    .android::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #050f2b 22%, rgba(5, 15, 43, 0.72) 44%, rgba(5, 15, 43, 0) 66%); }
+    .android-phone {
+      position: absolute; right: 5%; top: 16px; width: 132px; height: auto; border: 4px solid #1b2030; border-radius: 18px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 14px 40px rgba(0, 0, 0, 0.6); transform: rotate(7deg); transition: transform 300ms ease;
+    }
+    .android-copy { position: relative; max-width: 620px; }
+    .android-copy h2 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.3; }
+    .android-copy p { margin: 6px 0 0; color: #c6d0ea; font-size: 14px; line-height: 1.65; }
+    .android-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 16px; }
+    .android-cta {
+      display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 10px 22px;
+      border-radius: var(--radius); background: var(--android); color: #06210f; font-size: 15px; font-weight: 800; white-space: nowrap;
+    }
+    .android-copy h2 span span { display: inline-block; }
+    .android-apps { display: inline-flex; align-items: center; gap: 8px; color: #c6d0ea; font-size: 13px; }
+    .android-apps img { width: 34px; height: 34px; border-radius: 9px; }
     .intro-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 32px; margin-top: 18px; }
     .section-index {
       margin: 0 0 10px; color: var(--cyan);
@@ -254,6 +285,9 @@
     .author { color: var(--ink); }
     @media (hover: hover) and (pointer: fine) {
       .site-nav a:hover, .records a:hover { color: var(--cyan); }
+      .nav-android:hover, .android:hover .android-cta { background: #86f0b5; }
+      .android:hover { border-color: var(--android); }
+      .android:hover .android-phone { transform: rotate(4deg) translateY(-6px); }
       .game-card:hover { transform: translateY(-3px); border-color: var(--accent); }
       .world-tab:hover { color: var(--ink); border-color: var(--accent); }
       .game-card:hover .game-art img { transform: scale(1.035); }
@@ -267,21 +301,30 @@
     @media (max-width: 759px) {
       .shell { width: calc(100% - 40px); }
       .site-nav { display: none; }
-      .lang-toggle { margin-left: auto; }
+      .nav-android { margin-left: auto; }
       .topbar { min-height: 82px; gap: 12px; }
       .section-head, .flow-copy { grid-template-columns: 1fr; gap: 18px; }
       .footer { align-items: flex-start; flex-direction: column; gap: 8px; }
       .intro { padding-block: 24px 28px; }
       .intro-copy { grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+      .android { padding: 22px 20px; }
+      .android::before { background: linear-gradient(90deg, #050f2b 30%, rgba(5, 15, 43, 0.78) 62%, rgba(5, 15, 43, 0.2)); }
+      .android-copy { max-width: none; padding-right: 128px; }
+      .android-copy h2 { font-size: 22px; }
+      .android-phone { right: 14px; top: 20px; width: 104px; border-width: 3px; border-radius: 14px; }
       .intro-line { font-size: 21px; }
       .catalog-note { display: none; }
-      .stage { aspect-ratio: 4 / 3; }
       .world-bar { flex-direction: column; align-items: stretch; }
       .world-play { justify-content: center; }
     }
     @media (max-width: 599px) {
       .shell { width: calc(100% - 32px); }
-      .brand { gap: 9px; }
+      .topbar { gap: 8px; }
+      .brand { gap: 8px; }
+      .nav-android { gap: 5px; min-height: 36px; padding: 6px 10px; font-size: 12px; }
+      .android::before { background: rgba(5, 15, 43, 0.72); }
+      .android-apps { display: none; }
+      .android-cta { padding-inline: 16px; }
       .brand strong { font-size: 14px; }
       .brand small { font-size: 10px; }
       .mark { flex-basis: 34px; width: 34px; height: 34px; }
@@ -304,6 +347,11 @@
       .detail { padding-block: 20px; }
       .records { gap: 4px 18px; }
     }
+    @media (max-width: 379px) {
+      .brand small { display: none; }
+      .android-copy { padding-right: 96px; }
+      .android-phone { right: 6px; width: 84px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -315,9 +363,9 @@
   </style>
 </head>
 <body>
-  <!-- Lucide arrow-up-right, ISC license: images/ui/LUCIDE-LICENSE. -->
+  <!-- Lucide arrow-up-right and download, ISC license: images/ui/LUCIDE-LICENSE. -->
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
-    <defs><symbol id="arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol></defs>
+    <defs><symbol id="arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol><symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></symbol></defs>
   </svg>
   <a class="skip-link" href="#games"><span class="zh">跳到游戏列表</span><span class="en">Skip to games</span></a>
   <header class="topbar shell">
@@ -330,6 +378,7 @@
       <a href="#moods"><span class="zh">心情</span><span class="en">Moods</span></a>
       <a href="#process"><span class="zh">创作幕后</span><span class="en">How It's Made</span></a>
     </nav>
+    <a class="nav-android" href="https://g.ismayday.mobi/apk/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#download"></use></svg><span class="zh">安卓版</span><span class="en">Android</span></a>
     <div class="lang-toggle" role="group" data-label="language" aria-label="Language">
       <button type="button" data-set-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
       <button type="button" data-set-lang="en" lang="en" aria-pressed="true">EN</button>
@@ -341,9 +390,8 @@
       <h1 id="page-title" class="sr-only">Codex Games</h1>
       <div class="stage" id="stage">
         <picture class="studio-art">
-          <source media="(max-width: 599px)" srcset="images/promo/home-v5/studio-hero-square-720.webp 720w, images/promo/home-v5/studio-hero-square-1080.webp 1080w" sizes="calc(100vw - 32px)" width="1080" height="1080" />
-          <source media="(max-width: 759px)" srcset="images/promo/home-v5/studio-hero-tall-1440.webp" width="1440" height="1080" />
-          <img id="studio-image" src="images/promo/home-v5/studio-hero-1200.webp" srcset="images/promo/home-v5/studio-hero-1200.webp 1200w, images/promo/home-v5/studio-hero-1800.webp 1800w" sizes="(max-width: 1264px) calc(100vw - 64px), 1200px" width="1200" height="630" alt="Six floating islands at dusk: a starfighter launch pad, a cozy living room, a wuxia tavern, a journey west, a flower garden, and a toy tile puzzle." fetchpriority="high" decoding="async" />
+          <source media="(max-width: 599px)" srcset="images/promo/home-v6/key-art-square-720.webp 720w, images/promo/home-v6/key-art-square-1080.webp 1080w" sizes="calc(100vw - 32px)" width="1080" height="1080" />
+          <img id="studio-image" src="images/promo/home-v6/key-art-1200.webp" srcset="images/promo/home-v6/key-art-1200.webp 1200w, images/promo/home-v6/key-art-1800.webp 1800w" sizes="(max-width: 759px) calc(100vw - 40px), (max-width: 1264px) calc(100vw - 64px), 1200px" width="1200" height="630" alt="Codex Games: a charging starfighter, a warm companion, a wuxia swordsman, the Monkey King, a leaping puppy, and flying puzzle tiles." fetchpriority="high" decoding="async" />
         </picture>
         <div class="stage-canvas" id="stage-canvas"></div>
         <p class="stage-brand" aria-hidden="true"><strong>Codex Games</strong><span>AI Native Game Studio</span></p>
@@ -360,6 +408,18 @@
         </div>
         <a class="world-play" id="world-play" href="https://g.ismayday.mobi/starfighter2/" data-active="0"><span class="zh">进入</span><span class="en">Play</span> <span data-w="0"><span class="zh">星际突击队 2</span><span class="en">Star Fighter 2</span></span><span data-w="1"><span class="zh">心动陪伴</span><span class="en">Soulmate</span></span><span data-w="2"><span class="zh">武侠酒馆</span><span class="en">Wulin Tavern</span></span><span data-w="3"><span class="zh">西游取经棋</span><span class="en">Journey Ludo</span></span><span data-w="4"><span class="zh">治愈花园</span><span class="en">Garden Match</span></span><span data-w="5"><span class="zh">萌宠叠叠消</span><span class="en">StackPop</span></span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow-up-right"></use></svg></a>
       </div>
+      <a class="android" href="https://g.ismayday.mobi/apk/" aria-labelledby="android-title">
+        <img class="android-bg" src="images/promo/home-android/orbit-1600.webp" width="1600" height="500" alt="" loading="lazy" decoding="async" />
+        <img class="android-phone" src="images/promo/home-android/phone-sf2-320.webp" width="320" height="694" alt="" loading="lazy" decoding="async" />
+        <div class="android-copy">
+          <h2 id="android-title"><span class="zh"><span>安卓版来了，</span><span>断网也能玩</span></span><span class="en"><span>Now on Android.</span> <span>Plays offline.</span></span></h2>
+          <p><span class="zh">把《星际突击队 2》装进手机，飞机上、地铁里随时出击。</span><span class="en">Install Star Fighter 2 and launch anywhere, even in flight mode.</span></p>
+          <div class="android-row">
+            <span class="android-cta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#download"></use></svg><span class="zh">下载安卓版</span><span class="en">Get it for Android</span></span>
+            <span class="android-apps"><img src="images/promo/home-android/icon-sf2-96.webp" width="96" height="96" alt="" loading="lazy" decoding="async" /><img src="images/promo/home-android/icon-peak-96.webp" width="96" height="96" alt="" loading="lazy" decoding="async" /><span class="zh">还有登山指南针 PeakCompass</span><span class="en">Plus PeakCompass for hikers</span></span>
+          </div>
+        </div>
+      </a>
       <div class="intro-copy">
         <p class="intro-line"><span class="zh">六个小世界，等你来玩。</span><span class="en">Six small worlds. Find your escape.</span></p>
         <p class="lead"><span class="zh">由 Seta Chen 与 Codex 一起打磨的六款原创 AI Native 游戏。热血、温柔、江湖与小小的快乐，都在这里。</span><span class="en">Six original AI Native games by Seta Chen, crafted with Codex. A little adventure, a quiet connection, and small moments of joy.</span></p>
@@ -604,7 +664,7 @@
       loading = true;
       toggle.setAttribute("aria-pressed", "true");
       try {
-        const { createStage } = await import("./home-3d/stage.js?v=4");
+        const { createStage } = await import("./home-3d/stage.js?v=5");
         const tier = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760 ? "low" : "high";
         const created = await createStage({
           host,

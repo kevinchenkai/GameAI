@@ -13,7 +13,6 @@ unlit (no lights, no shadow maps) in `home-3d/stage.js`.
 | `build.py` | Lighting, preview, hidden-face removal, unwrap, bake, GLB export |
 | `bake_all.sh` | Bakes every islet |
 | `pack.mjs` | Meshopt geometry pack + WebP textures for the site |
-| `poster.mjs` | Photographs the running scene for the static poster and the share image |
 
 ```bash
 # Look at one islet while modelling (about 10 s)
@@ -28,8 +27,5 @@ node pack.mjs /tmp/islands ../../images/promo/home-3d/islands v3
 - Faces the homepage camera can never see are removed (about ±30° around the front).
   Parts that turn further must be listed in `SPIN` in `worlds.py`.
 - `with part("name", pivot):` exports a separate node that `stage.js` animates by name.
-- After changing the scene, layout or camera, take new stills into a new directory
-  (`node poster.mjs ../../images/promo/home-vN`) and update `index.html`: the poster fades
-  straight into the live scene, so the two must match.
 - `star` reads `starfighter2/art/blender/swift-v2.blend` (read-only) for the Swift.
 - `pack.mjs` needs `starfighter2/node_modules` (meshoptimizer), `cwebp` and macOS `sips`.
