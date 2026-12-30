@@ -4,6 +4,15 @@
 
 单个静态页，没有构建步骤。样式和脚本都写在 [index.html](index.html) 里，素材在 `assets/`。页面从轨道、雪山一路降到荒野，右侧高度计随滚动变化。三个 App 按场景高度排列。
 
+## 中英双语
+
+语言与站点首页共用 `localStorage` 里的 `codex-games-lang`（`zh` 或 `en`），任一页面切换，另一页跟着变。没选过时显示英文，和首页一致。明确选过语言后，“在网页上试玩”会带上 `?lang=`，这也与首页相同。
+
+- 正文成对写 `<span class="zh">` 和 `<span class="en">`，用样式隐藏一种。
+- `alt` 和 `aria-label` 写在 `data-zh`、`data-en` 里。标题和分享信息在脚本的 `text` 表里。
+- 手机截图中英各一张，英文文件名带 `-en-`。隐藏的那张不会下载。
+- 废土重燃的英文名是 **Wastefire**，人名、地名以游戏的 `strings.en.json` 为准。
+
 ## 发布
 
 ```bash
@@ -37,9 +46,9 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 | 素材 | 来源 |
 | --- | --- |
 | `orbit-*`、`ridge-*`、`desert-*` | OpenAI `gpt-image-2.6-sunburst`，以两款游戏的原画为参考，[提示词](art/prompts.md)，原尺寸留存在 `art/` |
-| `sf2-*` | H5 v2.3 播放真实通关回放时的画面，桌面 Chrome 按手机尺寸截取 |
+| `sf2-*` | H5 v2.3 播放真实通关回放时的画面，桌面 Chrome 按手机尺寸截取，中英各录一次 |
 | `peak-*` | 1.0-b3 调试包在 Android 14 模拟器上的画面，使用内置的虚构演示数据 |
-| `waste-*` | 游戏在桌面 Godot 中以 1200 × 540 运行的画面 |
+| `waste-*` | 游戏在桌面 Godot 中以 1200 × 540 运行的画面。英文版取自 2026-12-29 双语开发版，界面字体比中文截图新 |
 | `icon-*` | 三个 App 的图标原画 |
-| `share-1.jpg` | 用上面的素材拼成，供微信等分享卡片使用 |
+| `share-*.jpg` | 用上面的素材拼成的分享图，默认用英文版 |
 | `inter-display-1.woff` | Inter 的英文数字子集，[OFL 许可](assets/Inter-OFL.txt) |

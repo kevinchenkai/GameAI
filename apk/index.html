@@ -1,24 +1,35 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
   <meta name="theme-color" content="#050f2b" />
-  <title>安卓 App：Star Fighter 2、PeakCompass、废土重燃 | Codex Games</title>
-  <meta name="description" content="两款游戏，一个户外工具。太空射击 Star Fighter 2、战车 RPG《废土重燃》、海拔与指南针 PeakCompass，都不需要联网权限。" />
+  <title>Android apps: Star Fighter 2, PeakCompass, Wastefire | Codex Games</title>
+  <meta name="description" content="Two games and one outdoor tool: space shooter Star Fighter 2, tank RPG Wastefire, and PeakCompass for altitude and heading. None of them needs internet access." />
   <link rel="canonical" href="https://g.ismayday.mobi/apk/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2358'/%3E%3Cpath d='M16 25 6 9l10 4 10-4z' fill='%2386f3e0'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Codex Games" />
   <meta property="og:url" content="https://g.ismayday.mobi/apk/" />
-  <meta property="og:title" content="飞行模式下，照样能玩" />
-  <meta property="og:description" content="两款游戏，一个户外工具，三个不需要联网权限的安卓 App。" />
-  <meta property="og:image" content="https://g.ismayday.mobi/apk/assets/share-1.jpg" />
+  <meta property="og:title" content="Flight mode on. Game on." />
+  <meta property="og:description" content="Two games and one outdoor tool for Android. None of them needs internet access." />
+  <meta property="og:image" content="https://g.ismayday.mobi/apk/assets/share-en-1.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="zh_CN" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    // 语言与站点首页共用 codex-games-lang。没选过时显示英文，和首页一致。
+    (() => {
+      const root = document.documentElement
+      root.classList.add('js')
+      try {
+        if (localStorage.getItem('codex-games-lang') === 'zh') { root.dataset.lang = 'zh'; root.lang = 'zh-CN' }
+      } catch { /* 存储被禁用时仍可切换，只是不保存 */ }
+    })()
+  </script>
   <link rel="preload" as="image" type="image/webp" href="assets/orbit-tall-1.webp" media="(max-width: 760px)" />
   <link rel="preload" as="image" type="image/webp" href="assets/orbit-wide-1.webp" media="(min-width: 760.1px)" />
   <style>
@@ -39,9 +50,12 @@
       --gutter: clamp(20px, 5vw, 72px);
       color-scheme: dark;
     }
+    [data-lang="en"] { --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Noto Sans SC", sans-serif; }
     *, *::before, *::after { box-sizing: border-box; }
+    [data-lang="en"] .zh, [data-lang="zh"] .en { display: none !important; }
     html { background: var(--space); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
     body { margin: 0; color: var(--paper); font: 400 17px/1.75 var(--body); overflow-x: clip; }
+    [data-lang="en"] body { line-height: 1.62; }
     img { display: block; max-width: 100%; height: auto; }
     h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
     ul { list-style: none; }
@@ -51,6 +65,8 @@
     .wrap { width: min(1120px, 100% - var(--gutter) * 2); margin-inline: auto; position: relative; }
     h1, h2 { font-family: "Inter Display", var(--body); font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
     h1 { font-size: clamp(46px, 7vw, 100px); line-height: 1.12; }
+    [data-lang="en"] h1 { font-size: clamp(38px, 12.2vw, 46px); }
+    @media (min-width: 761px) { [data-lang="en"] h1 { font-size: clamp(46px, 6.5vw, 94px); } }
     h2 { font-size: clamp(36px, 4.6vw, 62px); line-height: 1.15; }
     .lead { font-size: clamp(20px, 1.9vw, 25px); line-height: 1.55; font-weight: 500; text-wrap: balance; }
     .copy p + p { margin-top: 14px; }
@@ -62,7 +78,12 @@
     .hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 100%; }
     .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 14%; background: linear-gradient(transparent, var(--space)); }
     .hero > .wrap { z-index: 1; }
-    .top { padding-top: max(22px, env(safe-area-inset-top)); }
+    .top { display: flex; align-items: center; justify-content: space-between; padding-top: max(16px, env(safe-area-inset-top)); }
+    .lang { display: none; gap: 2px; padding: 3px; border-radius: 999px; background: rgb(6 9 34 / .72); }
+    .js .lang { display: flex; }
+    .lang button { min-width: 48px; min-height: 40px; padding: 0 13px; border: 0; border-radius: 999px; background: none; font-size: 14px; font-weight: 700; color: #c9d3f5; cursor: pointer; }
+    .lang button:hover { color: var(--paper); }
+    .lang button[aria-pressed="true"] { background: var(--teal); color: #06222b; }
     .top a { display: inline-block; padding: 8px 0; font: 700 17px/1.4 "Inter Display", var(--body); text-decoration: none; }
     .top a:hover { text-decoration: underline; text-underline-offset: 5px; }
     .pitch { margin-block: auto; padding-block: 24px; }
@@ -71,7 +92,7 @@
     .index a { display: flex; align-items: center; gap: 14px; text-decoration: none; }
     .index img { width: 58px; height: 58px; border-radius: 15px; box-shadow: 0 0 0 1px rgb(255 255 255 / .22); }
     .index b { display: block; font: 700 17px/1.35 "Inter Display", var(--body); }
-    .index span span { display: block; font-size: 14px; line-height: 1.5; color: #c9d3f5; }
+    .index b + span { display: block; font-size: 14px; line-height: 1.5; color: #c9d3f5; }
     .index a:hover b { text-decoration: underline; text-underline-offset: 5px; }
 
     /* 手机外框 */
@@ -134,15 +155,15 @@
     footer a { text-underline-offset: 4px; }
 
     /* 高度计：滚动时从轨道降到地面 */
-    .alt { position: fixed; z-index: 5; top: max(18px, env(safe-area-inset-top)); right: var(--gutter); }
+    .alt { position: fixed; z-index: 5; top: max(18px, env(safe-area-inset-top)); right: var(--gutter); transform: translateY(var(--clear, 58px)); }
     .alt output { display: block; min-width: 6.4em; padding: 7px 14px; border-radius: 999px; background: rgb(6 9 34 / .72); font: 700 16px/1.5 "Inter Display", var(--body); font-feature-settings: "tnum"; text-align: center; }
     .alt nav { display: none; }
     @media (min-width: 1400px) and (min-height: 640px) {
       .alt { top: 50%; right: 34px; height: 56vh; transform: translateY(-50%); }
       .alt nav { display: block; position: absolute; inset: 0; width: 2px; left: auto; right: 0; background: rgb(255 255 255 / .28); }
       .alt nav a { position: absolute; right: -5px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--paper); }
-      .alt nav span { position: absolute; right: 22px; top: 50%; padding: 2px 10px; transform: translateY(-50%); border-radius: 8px; background: rgb(6 9 34 / .72); white-space: nowrap; font-size: 14px; opacity: 0; }
-      .alt nav a:hover span, .alt nav a:focus-visible span { opacity: 1; }
+      .alt nav a > span { position: absolute; right: 22px; top: 50%; padding: 2px 10px; transform: translateY(-50%); border-radius: 8px; background: rgb(6 9 34 / .72); white-space: nowrap; font-size: 14px; opacity: 0; }
+      .alt nav a:hover > span, .alt nav a:focus-visible > span { opacity: 1; }
       .alt output { position: absolute; z-index: 1; right: 14px; top: 0; min-width: 5.6em; padding: 6px 12px; border-radius: 9px; transform: translateY(-50%); white-space: nowrap; }
       .alt output::after { content: ""; position: absolute; left: 100%; top: 50%; border: 7px solid transparent; border-left-color: rgb(6 9 34 / .72); transform: translateY(-50%); }
     }
@@ -176,11 +197,11 @@
   </style>
 </head>
 <body>
-  <aside class="alt" aria-label="页面位置">
-    <nav aria-label="跳到某个 App">
+  <aside class="alt" aria-label="Position on the page" data-zh="页面位置" data-en="Position on the page">
+    <nav aria-label="Jump to an app" data-zh="跳到某个 App" data-en="Jump to an app">
       <a href="#star-fighter-2"><span>Star Fighter 2</span></a>
       <a href="#peakcompass"><span>PeakCompass</span></a>
-      <a href="#wasteland"><span>废土重燃</span></a>
+      <a href="#wasteland"><span><span class="zh">废土重燃</span><span class="en">Wastefire</span></span></a>
     </nav>
     <output aria-hidden="true">408 km</output>
   </aside>
@@ -188,17 +209,23 @@
   <header class="hero">
     <picture class="hero-art">
       <source media="(max-width: 760px)" srcset="assets/orbit-tall-1.webp" type="image/webp" />
-      <img src="assets/orbit-wide-1.webp" width="1920" height="1080" fetchpriority="high" alt="雨燕战机从破碎的轨道环旁俯冲，下方是行星的弧线" />
+      <img src="assets/orbit-wide-1.webp" width="1920" height="1080" fetchpriority="high" alt="A swift fighter dives past a broken orbital ring, with the curve of a planet below" data-zh="雨燕战机从破碎的轨道环旁俯冲，下方是行星的弧线" data-en="A swift fighter dives past a broken orbital ring, with the curve of a planet below" />
     </picture>
-    <div class="wrap top"><a href="https://g.ismayday.mobi/">Codex Games</a></div>
+    <div class="wrap top">
+      <a href="https://g.ismayday.mobi/">Codex Games</a>
+      <div class="lang" role="group" aria-label="Language" data-zh="语言" data-en="Language">
+        <button type="button" data-set-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+        <button type="button" data-set-lang="en" lang="en" aria-pressed="true">EN</button>
+      </div>
+    </div>
     <div class="wrap pitch">
-      <h1>飞行模式下，<br />照样能玩</h1>
-      <p>两款游戏，一个户外工具。三个安卓 App 都没有申请联网权限。往下滑，从轨道降到荒野。</p>
+      <h1><span class="zh">飞行模式下，<br />照样能玩</span><span class="en">Flight mode on.<br />Game on.</span></h1>
+      <p><span class="zh">两款游戏，一个户外工具。三个安卓 App 都没有申请联网权限。往下滑，从轨道降到荒野。</span><span class="en">Two games and one outdoor tool for Android. None of the three asks for internet access. Scroll down to drop from orbit to the wasteland.</span></p>
     </div>
     <ul class="wrap index">
-      <li><a href="#star-fighter-2"><img src="assets/icon-sf2-1.webp" width="192" height="192" alt="" /><span><b>Star Fighter 2</b><span>太空射击</span></span></a></li>
-      <li><a href="#peakcompass"><img src="assets/icon-peak-1.webp" width="192" height="192" alt="" /><span><b>PeakCompass</b><span>海拔与指南针</span></span></a></li>
-      <li><a href="#wasteland"><img src="assets/icon-waste-1.webp" width="192" height="192" alt="" /><span><b>废土重燃</b><span>战车 RPG，开发中</span></span></a></li>
+      <li><a href="#star-fighter-2"><img src="assets/icon-sf2-1.webp" width="192" height="192" alt="" /><span><b>Star Fighter 2</b><span><span class="zh">太空射击</span><span class="en">Space shooter</span></span></span></a></li>
+      <li><a href="#peakcompass"><img src="assets/icon-peak-1.webp" width="192" height="192" alt="" /><span><b>PeakCompass</b><span><span class="zh">海拔与指南针</span><span class="en">Altitude and compass</span></span></span></a></li>
+      <li><a href="#wasteland"><img src="assets/icon-waste-1.webp" width="192" height="192" alt="" /><span><b><span class="zh">废土重燃</span><span class="en">Wastefire</span></b><span><span class="zh">战车 RPG，开发中</span><span class="en">Tank RPG, in development</span></span></span></a></li>
     </ul>
   </header>
 
@@ -207,21 +234,21 @@
       <div class="wrap">
         <div class="copy">
           <h2 id="t-fighter">Star Fighter 2</h2>
-          <p class="lead">一根手指开战机。<br />扫过敌舰锁定，松手齐射。</p>
-          <p>主炮会自己开火，你只管走位和瞄准。拆掉炮舰的核心，它打出来的子弹也会一起消失。三关各三分钟，每关最后都有一艘旗舰等着。</p>
-          <p class="actions"><a class="button" href="StarFighter2-2.3-b1.apk" download>下载安卓版</a> <a class="plain" href="https://g.ismayday.mobi/starfighter2/">在网页上试玩</a></p>
-          <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
+          <p class="lead"><span class="zh">一根手指开战机。<br />扫过敌舰锁定，松手齐射。</span><span class="en">Fly with one finger.<br />Sweep to lock on, lift to fire.</span></p>
+          <p><span class="zh">主炮会自己开火，你只管走位和瞄准。拆掉炮舰的核心，它打出来的子弹也会一起消失。三关各三分钟，每关最后都有一艘旗舰等着。</span><span class="en">The main gun fires on its own, so you just steer and aim. Break a gunship’s core and every shot it fired vanishes with it. Three stages, three minutes each, and every one ends with a flagship.</span></p>
+          <p class="actions"><a class="button" href="StarFighter2-2.3-b1.apk" download><span class="zh">下载安卓版</span><span class="en">Download APK</span></a> <a class="plain" href="https://g.ismayday.mobi/starfighter2/"><span class="zh">在网页上试玩</span><span class="en">Play in your browser</span></a></p>
+          <p class="wechat" hidden><span class="zh">微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</span><span class="en">WeChat blocks this download. Tap the menu in the top right corner and open this page in your browser.</span></p>
           <dl class="facts">
-            <dt>版本</dt><dd>2.3</dd>
-            <dt>玩法</dt><dd>竖屏单手，中文和英文</dd>
-            <dt>系统</dt><dd>Android 8.0 及以上</dd>
-            <dt>安装包</dt><dd>8.9 MB</dd>
+            <dt><span class="zh">版本</span><span class="en">Version</span></dt><dd>2.3</dd>
+            <dt><span class="zh">玩法</span><span class="en">Format</span></dt><dd><span class="zh">竖屏单手，中文和英文</span><span class="en">Portrait, one hand, English and Chinese</span></dd>
+            <dt><span class="zh">系统</span><span class="en">Requires</span></dt><dd><span class="zh">Android 8.0 及以上</span><span class="en">Android 8.0 or later</span></dd>
+            <dt><span class="zh">安装包</span><span class="en">Size</span></dt><dd>8.9 MB</dd>
           </dl>
         </div>
         <ul class="stages">
-          <li><figure><div class="phone"><img src="assets/sf2-ring-1.webp" width="600" height="1301" loading="lazy" alt="断环突围：战机锁定紫色炮舰的核心，右侧是地球" /></div><figcaption><b>断环突围</b>锁住舰腹，拆核清弹</figcaption></figure></li>
-          <li><figure><div class="phone"><img src="assets/sf2-ice-1.webp" width="600" height="1301" loading="lazy" alt="冰彗裂谷：旗舰横在冰壁之间，弹幕留出缺口" /></div><figcaption><b>冰彗裂谷</b>穿过缺口，拆锚开路</figcaption></figure></li>
-          <li><figure><div class="phone"><img src="assets/sf2-corona-1.webp" width="600" height="1301" loading="lazy" alt="日冕回声：黑色日轮前的弧形旗舰，左右各有一个核心" /></div><figcaption><b>日冕回声</b>引开点射，分侧拆核</figcaption></figure></li>
+          <li><figure><div class="phone"><img class="zh" src="assets/sf2-ring-1.webp" width="600" height="1301" loading="lazy" alt="断环突围：战机锁定紫色炮舰的核心，右侧是地球" /><img class="en" src="assets/sf2-ring-en-1.webp" width="600" height="1301" loading="lazy" alt="Ring Breakout: the fighter locks onto a purple gunship’s core, with Earth to the right" /></div><figcaption><span class="zh"><b>断环突围</b>锁住舰腹，拆核清弹</span><span class="en"><b>Ring Breakout</b>Lock the core, clear the shots</span></figcaption></figure></li>
+          <li><figure><div class="phone"><img class="zh" src="assets/sf2-ice-1.webp" width="600" height="1301" loading="lazy" alt="冰彗裂谷：旗舰横在冰壁之间，弹幕留出缺口" /><img class="en" src="assets/sf2-ice-en-1.webp" width="600" height="1301" loading="lazy" alt="Icefall Rift: a flagship spans the ice walls, leaving gaps in its fire" /></div><figcaption><span class="zh"><b>冰彗裂谷</b>穿过缺口，拆锚开路</span><span class="en"><b>Icefall Rift</b>Switch lanes, break anchors</span></figcaption></figure></li>
+          <li><figure><div class="phone"><img class="zh" src="assets/sf2-corona-1.webp" width="600" height="1301" loading="lazy" alt="日冕回声：黑色日轮前的弧形旗舰，左右各有一个核心" /><img class="en" src="assets/sf2-corona-en-1.webp" width="600" height="1301" loading="lazy" alt="Corona Echo: a curved flagship in front of a black sun, with a core on each side" /></div><figcaption><span class="zh"><b>日冕回声</b>引开点射，分侧拆核</span><span class="en"><b>Corona Echo</b>Draw its fire, break each core</span></figcaption></figure></li>
         </ul>
       </div>
     </section>
@@ -233,20 +260,20 @@
       </picture>
       <div class="wrap">
         <div class="pair">
-          <div class="phone"><img src="assets/peak-altitude-1.webp" width="600" height="1333" loading="lazy" alt="海拔页，浅色：1268 米，相对起点升高 36 米，下方是经纬度、气压和速度" /></div>
-          <div class="phone"><img src="assets/peak-compass-1.webp" width="600" height="1333" loading="lazy" alt="指南针页，深色：朝向东北 32 度" /></div>
+          <div class="phone"><img class="zh" src="assets/peak-altitude-1.webp" width="600" height="1333" loading="lazy" alt="海拔页，浅色：1268 米，相对起点升高 36 米，下方是经纬度、气压和速度" /><img class="en" src="assets/peak-altitude-en-1.webp" width="600" height="1333" loading="lazy" alt="Altitude screen, light theme: 1268 metres, 36 metres above the start, with coordinates, pressure and speed below" /></div>
+          <div class="phone"><img class="zh" src="assets/peak-compass-1.webp" width="600" height="1333" loading="lazy" alt="指南针页，深色：朝向东北 32 度" /><img class="en" src="assets/peak-compass-en-1.webp" width="600" height="1333" loading="lazy" alt="Compass screen, dark theme: facing northeast, 32 degrees" /></div>
         </div>
         <div class="copy">
           <h2 id="t-peak">PeakCompass</h2>
-          <p class="lead">山里没信号，也知道自己多高、朝哪。</p>
-          <p>海拔由气压计和 GPS 一起算，转动手机，每过 30° 会轻震一下。白天是浅色，入夜自动变深。不依赖谷歌服务，位置只留在手机里。</p>
-          <p class="actions"><a class="button" href="PeakCompass-1.0-b3.apk" download>下载安卓版</a></p>
-          <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
+          <p class="lead"><span class="zh">山里没信号，也知道自己多高、朝哪。</span><span class="en">No signal up here? You still know how high you are and which way you face.</span></p>
+          <p><span class="zh">海拔由气压计和 GPS 一起算，转动手机，每过 30° 会轻震一下。白天是浅色，入夜自动变深。不依赖谷歌服务，位置只留在手机里。</span><span class="en">Altitude comes from the barometer and GPS together. Turn the phone and it gives a light tap every 30°. The screen is light by day and dark after nightfall. It needs no Google services, and your location never leaves the phone.</span></p>
+          <p class="actions"><a class="button" href="PeakCompass-1.0-b3.apk" download><span class="zh">下载安卓版</span><span class="en">Download APK</span></a></p>
+          <p class="wechat" hidden><span class="zh">微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</span><span class="en">WeChat blocks this download. Tap the menu in the top right corner and open this page in your browser.</span></p>
           <dl class="facts">
-            <dt>版本</dt><dd>1.0</dd>
-            <dt>语言</dt><dd>中文和英文</dd>
-            <dt>系统</dt><dd>Android 8.0 及以上</dd>
-            <dt>安装包</dt><dd>1.9 MB</dd>
+            <dt><span class="zh">版本</span><span class="en">Version</span></dt><dd>1.0</dd>
+            <dt><span class="zh">语言</span><span class="en">Languages</span></dt><dd><span class="zh">中文和英文</span><span class="en">English and Chinese</span></dd>
+            <dt><span class="zh">系统</span><span class="en">Requires</span></dt><dd><span class="zh">Android 8.0 及以上</span><span class="en">Android 8.0 or later</span></dd>
+            <dt><span class="zh">安装包</span><span class="en">Size</span></dt><dd>1.9 MB</dd>
           </dl>
         </div>
       </div>
@@ -256,47 +283,77 @@
       <div class="wrap">
         <div class="waste-head">
           <div class="copy">
-            <h2 id="t-waste">废土重燃</h2>
-            <p class="lead">徒步出门，开着战车回来。</p>
-            <p>从锈溪镇出发，下矿洞找到第一辆战车，接悬赏、换主炮，再去会会守在路口的巨炮。</p>
+            <h2 id="t-waste"><span class="zh">废土重燃</span><span class="en">Wastefire</span></h2>
+            <p class="lead"><span class="zh">徒步出门，开着战车回来。</span><span class="en">Leave on foot. Come home in a tank.</span></p>
+            <p><span class="zh">从锈溪镇出发，下矿洞找到第一辆战车，接悬赏、换主炮，再去会会守在路口的巨炮。</span><span class="en">Set out from Rust Creek and find your first tank down in the mine. Take on bounties, fit a bigger gun, then go and face the Warden Cannon that guards the road.</span></p>
           </div>
           <dl class="facts">
-            <dt>进度</dt><dd>开发中，先做第一篇《锈溪荒野》，还不能下载</dd>
-            <dt>玩法</dt><dd>横屏，单机战车 RPG</dd>
+            <dt><span class="zh">进度</span><span class="en">Status</span></dt><dd><span class="zh">开发中，先做第一篇《锈溪荒野》，还不能下载</span><span class="en">In development, starting with chapter one, Rust Creek Wilds. No download yet.</span></dd>
+            <dt><span class="zh">玩法</span><span class="en">Format</span></dt><dd><span class="zh">横屏，单机，中文和英文</span><span class="en">Landscape, single-player, English and Chinese</span></dd>
           </dl>
         </div>
         <div class="wide">
           <div class="phone">
-            <ul class="reel" tabindex="0" aria-label="废土重燃的游戏画面，可左右滑动">
-              <li><img src="assets/waste-battle-1.webp" width="1200" height="540" loading="lazy" alt="回合制战斗：两辆战车与守路巨炮对峙，下方是主炮、副炮等指令" /></li>
-              <li><img src="assets/waste-town-1.webp" width="1200" height="540" loading="lazy" alt="锈溪镇：猎人站在修理铺门口，左下是移动摇杆" /></li>
-              <li><img src="assets/waste-garage-1.webp" width="1200" height="540" loading="lazy" alt="改装界面：把 37 毫米主炮换成 88 毫米，对比重量和攻击" /></li>
-              <li><img src="assets/waste-story-1.webp" width="1200" height="540" loading="lazy" alt="开场剧情：父亲递来一张旧票，说门口的灯还留着" /></li>
+            <ul class="reel" tabindex="0" aria-label="Wastefire screenshots, swipe to browse" data-zh="废土重燃的游戏画面，可左右滑动" data-en="Wastefire screenshots, swipe to browse">
+              <li><img class="zh" src="assets/waste-battle-1.webp" width="1200" height="540" loading="lazy" alt="回合制战斗：两辆战车与守路巨炮对峙，下方是主炮、副炮等指令" /><img class="en" src="assets/waste-battle-en-1.webp" width="1200" height="540" loading="lazy" alt="Turn-based battle: two vehicles face the Warden Cannon, with Main Gun, Sub Gun and other orders below" /></li>
+              <li><img class="zh" src="assets/waste-town-1.webp" width="1200" height="540" loading="lazy" alt="锈溪镇：猎人站在修理铺门口，左下是移动摇杆" /><img class="en" src="assets/waste-town-en-1.webp" width="1200" height="540" loading="lazy" alt="Rust Creek: the hunter stands outside the repair shop, with the movement stick at lower left" /></li>
+              <li><img class="zh" src="assets/waste-garage-1.webp" width="1200" height="540" loading="lazy" alt="改装界面：把 37 毫米主炮换成 88 毫米，对比重量和攻击" /><img class="en" src="assets/waste-garage-en-1.webp" width="1200" height="540" loading="lazy" alt="Refit screen: swapping a light engine for a medium one and comparing load and weight" /></li>
+              <li><img class="zh" src="assets/waste-story-1.webp" width="1200" height="540" loading="lazy" alt="开场剧情：父亲递来一张旧票，说门口的灯还留着" /><img class="en" src="assets/waste-story-en-1.webp" width="1200" height="540" loading="lazy" alt="Opening story: half a brass ticket stamped White Shoal 7-B falls from the door lamp" /></li>
             </ul>
           </div>
           <div class="tabs">
-            <button type="button" aria-pressed="true"><b>战斗</b>回合制车战，看清炮口对着谁，再决定开火还是防御。</button>
-            <button type="button" aria-pressed="false"><b>探索</b>在镇上补给、接悬赏，准备好了再出东门。</button>
-            <button type="button" aria-pressed="false"><b>改装</b>底盘、引擎、主炮等六个位置都能换，注意别超重。</button>
-            <button type="button" aria-pressed="false"><b>剧情</b>出门前，父亲递来一张旧票。</button>
+            <button type="button" aria-pressed="true"><span class="zh"><b>战斗</b>回合制车战，看清炮口对着谁，再决定开火还是防御。</span><span class="en"><b>Battle</b>Turn-based tank fights. See who the gun is aimed at, then fire or guard.</span></button>
+            <button type="button" aria-pressed="false"><span class="zh"><b>探索</b>在镇上补给、接悬赏，准备好了再出东门。</span><span class="en"><b>Explore</b>Stock up and pick up bounties in town before you leave by the East Gate.</span></button>
+            <button type="button" aria-pressed="false"><span class="zh"><b>改装</b>底盘、引擎、主炮等六个位置都能换，注意别超重。</span><span class="en"><b>Refit</b>Six slots to swap, from chassis and engine to main gun. Watch the weight.</span></button>
+            <button type="button" aria-pressed="false"><span class="zh"><b>剧情</b>出门前，父亲递来一张旧票。</span><span class="en"><b>Story</b>Before you go, your father presses half a brass ticket into your hand.</span></button>
           </div>
         </div>
       </div>
       <picture class="ground">
         <source media="(max-width: 760px)" srcset="assets/desert-small-1.webp" type="image/webp" />
-        <img src="assets/desert-1.webp" width="1920" height="1080" loading="lazy" alt="日落时分，橙色战车和墨绿色卡车停在荒野公路上" />
+        <img src="assets/desert-1.webp" width="1920" height="1080" loading="lazy" alt="An orange tank and a dark green truck parked on a desert road at sunset" data-zh="日落时分，橙色战车和墨绿色卡车停在荒野公路上" data-en="An orange tank and a dark green truck parked on a desert road at sunset" />
       </picture>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <p>安装时如果系统询问，允许浏览器安装应用即可。手机里的画面都来自实际运行的版本，PeakCompass 显示的是演示位置。背景画由 OpenAI 图像模型绘制。</p>
-      <p><a href="https://g.ismayday.mobi/">去 Codex Games 玩网页游戏</a></p>
+      <p><span class="zh">安装时如果系统询问，允许浏览器安装应用即可。手机里的画面都来自实际运行的版本，PeakCompass 显示的是演示位置。背景画由 OpenAI 图像模型绘制。</span><span class="en">If Android asks during installation, allow your browser to install apps. Every phone screen comes from a running build, and PeakCompass shows a demo location. The background art was made with an OpenAI image model.</span></p>
+      <p><a href="https://g.ismayday.mobi/"><span class="zh">去 Codex Games 玩网页游戏</span><span class="en">Play the web games at Codex Games</span></a></p>
     </div>
   </footer>
 
   <script>
+    // 语言：点按钮才保存。首页或其他标签页改了语言，这里跟着变。
+    (() => {
+      const root = document.documentElement, key = 'codex-games-lang'
+      const buttons = [...document.querySelectorAll('[data-set-lang]')]
+      const head = (name) => document.head.querySelector(`meta[name="${name}"], meta[property="${name}"]`)
+      const text = {
+        zh: { title: '安卓 App：Star Fighter 2、PeakCompass、废土重燃 | Codex Games', description: '两款游戏，一个户外工具。太空射击 Star Fighter 2、战车 RPG《废土重燃》、海拔与指南针 PeakCompass，都不需要联网权限。', 'og:title': '飞行模式下，照样能玩', 'og:description': '两款游戏，一个户外工具，三个不需要联网权限的安卓 App。', 'og:image': 'https://g.ismayday.mobi/apk/assets/share-1.jpg' },
+        en: { title: document.title },
+      }
+      for (const name in text.zh) if (name !== 'title') text.en[name] = head(name).content
+      const saved = () => { try { return localStorage.getItem(key) } catch { return null } }
+      const show = (value, keep) => {
+        const lang = value === 'zh' ? 'zh' : 'en'
+        root.dataset.lang = lang
+        root.lang = lang === 'zh' ? 'zh-CN' : 'en'
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)))
+        document.querySelectorAll('[data-zh]').forEach((el) => el.setAttribute(el.hasAttribute('alt') ? 'alt' : 'aria-label', el.dataset[lang]))
+        const { title, ...meta } = text[lang]
+        document.title = title
+        for (const name in meta) head(name).content = meta[name]
+        if (keep) try { localStorage.setItem(key, lang) } catch { /* 不保存也能用 */ }
+        // 明确选过语言才带给游戏，否则让游戏自己判断。和首页的做法一致。
+        if (keep || saved()) document.querySelector('a[href*="/starfighter2/"]').href = 'https://g.ismayday.mobi/starfighter2/?lang=' + lang
+      }
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.setLang, true)))
+      addEventListener('storage', (e) => { if (e.key === key) show(e.newValue) })
+      addEventListener('pageshow', (e) => { if (e.persisted && saved()) show(saved()) })
+      show(root.dataset.lang)
+    })();
+
     // 高度计：按各段落的位置，把滚动换算成从轨道到地面的高度。
     (() => {
       const box = document.querySelector('.alt'), out = box.querySelector('output')
@@ -320,6 +377,7 @@
         const m = Math.exp(Math.log(a + 60) * (1 - k) + Math.log(b + 60) * k) - 60
         out.textContent = m >= 10000 ? Math.round(m / 1000) + ' km' : Math.max(0, m > 1000 ? Math.round(m / 10) * 10 : Math.round(m)).toLocaleString('en-US') + ' m'
         out.style.top = y / max * 100 + '%'
+        box.style.setProperty('--clear', Math.max(0, 58 - y) + 'px')
       }
       addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw) } }, { passive: true })
       new ResizeObserver(measure).observe(document.body)
