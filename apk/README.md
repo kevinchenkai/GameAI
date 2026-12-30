@@ -48,7 +48,7 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 | `orbit-*`、`ridge-*`、`desert-*` | OpenAI `gpt-image-2.6-sunburst`，以两款游戏的原画为参考，[提示词](art/prompts.md)，原尺寸留存在 `art/` |
 | `sf2-*` | H5 v2.3 播放真实通关回放时的画面，桌面 Chrome 按手机尺寸截取，中英各录一次 |
 | `peak-*` | 1.0-b3 调试包在 Android 14 模拟器上的画面，使用内置的虚构演示数据 |
-| `waste-*` | 游戏在桌面 Godot 中以 1200 × 540 运行的画面。英文版取自 2026-12-29 双语开发版，界面字体比中文截图新 |
+| `waste-*` | 游戏在桌面 Godot 中以 1200 × 540 运行的画面。中英都取自 2026-12-29 的双语开发版，场景一一对应 |
 | `icon-*` | 三个 App 的图标原画 |
 | `share-*.jpg` | 用上面的素材拼成的分享图，默认用英文版 |
 | `inter-display-1.woff` | Inter 的英文数字子集，[OFL 许可](assets/Inter-OFL.txt) |
