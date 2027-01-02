@@ -1,0 +1,37 @@
+apk/wastefire/zh/index.html
+  s_90a125935c0124::t_602c8eb53b0566 9-10,20,415,433,464,486,547,584,595,597,604-605
+  s_90a125935c0124::t_6f464c6757a61b 394-398
+apk/wastefire/en/index.html
+  s_90a125935c0124::t_6f464c6757a61b 394-398
+  s_90a125935c0124::t_602c8eb53b0566 10,20,415,433,486,547,582,584,595,597,604-605
+apk/README.md
+  s_90a125935c0124::t_602c8eb53b0566 40,44,46,48-53,55,74,87,90,104
+apk/wastefire/index.html
+  s_90a125935c0124::t_602c8eb53b0566 8,16
+apk/wastefire/build.mjs
+  s_90a125935c0124::t_602c8eb53b0566 9,15-17,21,29,32,81,108,122-123,127,135,187,214,228,238-239
+apk/packages.sha256
+  s_90a125935c0124::t_602c8eb53b0566 3
+apk/index.html
+  s_90a125935c0124::t_602c8eb53b0566 235,296,298,301-302,305
+apk/wastefire/page.css
+  s_90a125935c0124::t_6f464c6757a61b 365-369
+index.html
+  s_90a125935c0124::t_602c8eb53b0566 447
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "e77cf7294391d3a1cec1ed882c349e30de1f0f9b",
+  "prompts": {},
+  "sessions": {
+    "s_90a125935c0124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20427a9e-2d0c-4cbc-96c0-9ebfce027f61",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
