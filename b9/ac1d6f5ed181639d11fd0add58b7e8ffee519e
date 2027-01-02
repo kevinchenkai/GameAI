@@ -1,0 +1,33 @@
+apk/README.md
+  s_90a125935c0124::t_bcf5aa1fcb3fa8 74,86,89,95-102
+  s_90a125935c0124::t_5213bfb27e8996 103
+apk/wastefire/build.mjs
+  s_90a125935c0124::t_bcf5aa1fcb3fa8 89,99,196,206,239-240,409
+apk/index.html
+  s_90a125935c0124::t_bcf5aa1fcb3fa8 313-316
+apk/tools/wastefire-shots.gd
+  s_90a125935c0124::t_5213bfb27e8996 3-7,36,47-49,57-60,79,90,94-96,101-102
+  s_90a125935c0124::t_e93ddf4d23ad1f 63,69-70,78,81-84
+  s_90a125935c0124::t_aa9190784c4edd 10-23,37-43,53-55,72,87,99-100,103-104
+  s_90a125935c0124::t_c8b0ad9c6a08bf 1-2,8-9,24-35,44-46,50-52,56,61-62,64-68,71,73-77,80,85-86,88-89,91-93,97-98,105-115
+apk/wastefire/en/index.html
+  s_90a125935c0124::t_bcf5aa1fcb3fa8 551,563,567,577-579
+apk/wastefire/zh/index.html
+  s_90a125935c0124::t_bcf5aa1fcb3fa8 551,563,567,577-579
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.2",
+  "base_commit_sha": "b9ac1d6f5ed181639d11fd0add58b7e8ffee519e",
+  "prompts": {},
+  "sessions": {
+    "s_90a125935c0124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20427a9e-2d0c-4cbc-96c0-9ebfce027f61",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kevin <kevinchenkai@126.com>"
+    }
+  }
+}
