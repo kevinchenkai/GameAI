@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
   <meta name="theme-color" content="#5b4684" />
-  <title>废土重燃：五篇主线剧情介绍，第一篇开放试玩 | 安卓战车 RPG</title>
-  <meta name="description" content="安卓横屏战车 RPG《废土重燃》的五篇主线介绍。你带着半张铜票出门，替家里取回一辆拖车，最后要替一座城搬家。第一篇《锈溪荒野》开放试玩。" />
+  <title>废土重燃：五篇主线剧情介绍，第一篇已上线 | 安卓战车 RPG</title>
+  <meta name="description" content="安卓横屏战车 RPG《废土重燃》的五篇主线介绍。你带着半张铜票出门，替家里取回一辆拖车，最后要替一座城搬家。第一篇《锈溪荒野》已上线。" />
   <link rel="canonical" href="https://g.ismayday.mobi/apk/wastefire/zh/" />
   <link rel="alternate" hreflang="zh-CN" href="https://g.ismayday.mobi/apk/wastefire/zh/" />
   <link rel="alternate" hreflang="en" href="https://g.ismayday.mobi/apk/wastefire/en/" />
@@ -17,7 +17,7 @@
   <meta property="og:site_name" content="Codex Games" />
   <meta property="og:url" content="https://g.ismayday.mobi/apk/wastefire/zh/" />
   <meta property="og:title" content="废土重燃，徒步出门，开着战车回来" />
-  <meta property="og:description" content="出门取一辆车，最后替一座城搬家。五篇主线介绍，第一篇《锈溪荒野》开放试玩。" />
+  <meta property="og:description" content="出门取一辆车，最后替一座城搬家。五篇主线介绍，第一篇《锈溪荒野》已上线。" />
   <meta property="og:image" content="https://g.ismayday.mobi/apk/wastefire/assets/share-zh-1.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -391,6 +391,11 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; }
     }
+    @media (max-width: 374px) {
+      /* 最窄的手机上收起印章，按钮字留两行以内 */
+      .ticket svg { display: none; }
+      .ticket b { font-size: 22px; line-height: 1.2; }
+    }
   </style>
 </head>
 <body>
@@ -407,7 +412,7 @@
         <p class="plate"><span>锈溪荒野</span></p>
         <p class="tagline"><span>徒步出门，</span><span>开着战车回来。</span></p>
         <p class="intro"><span>安卓横屏战车 RPG，一共五篇主线。</span><span>第一篇《锈溪荒野》现在就能玩，</span><span>不用联网。</span></p>
-        <p class="actions"><a class="btn" href="../../Wastefire-Dev-6f58743-arm64.apk" download>下载试玩版</a><a class="btn steel" href="#saga">看五篇主线</a></p>
+        <p class="actions"><a class="btn" href="../../Wastefire-0d22a6f-arm64.apk" download>下载第一篇</a><a class="btn steel" href="#saga">看五篇主线</a></p>
         <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
       </div>
       <p class="concept">概念图</p>
@@ -425,7 +430,7 @@
       <div class="wrap">
         <div class="saga-head">
           <h2 id="t-saga"><span>沿河往上开，</span><span>五篇主线</span></h2>
-          <div><p>第一篇已经做好，可以试玩。后面四篇是策划大纲，做的时候可能会调整。</p><p>下面会讲到后面的剧情。 <a class="jump" href="#play">想自己去发现，先看第一篇怎么玩</a></p></div>
+          <div><p>第一篇已经做好，现在就能玩。后面四篇是策划大纲，做的时候可能会调整。</p><p>下面会讲到后面的剧情。 <a class="jump" href="#play">想自己去发现，先看第一篇怎么玩</a></p></div>
         </div>
         <nav class="map" aria-label="五篇主线的路线图">
           <svg class="wide" viewBox="0 0 1180 420" aria-hidden="true">
@@ -456,7 +461,7 @@
 
     <section class="chapter c1" id="ch1" aria-labelledby="t-ch1">
       <div class="wrap outline">
-        <div class="ch-head"><h2 id="t-ch1"><small>第一篇</small> <span>锈溪荒野</span></h2><p class="state ready">可以试玩</p></div>
+        <div class="ch-head"><h2 id="t-ch1"><small>第一篇</small> <span>锈溪荒野</span></h2><p class="state ready">现在能玩</p></div>
         <div class="ch-text"><p>离家那天，你胳膊碰歪了门灯，灯座底下掉出半张铜票，刻着“白汀，七号乙”。父亲不愿多说，只叫你先去北边矿洞，把那台小的开回来。</p><p>你从矿洞开出战车蜂鸟，在风车镇和机械师麦穗搭伙，又打掉了风口的守路巨炮。冒烟的炮座里却响起广播：七号拖车修好了，请凭票来取。</p><p>回家一问，父亲才承认，发大水那年他用七号拖过一间诊所。诊所的人上了岸，车架裂了，车就留在了白汀。</p></div>
       </div>
       <div class="wrap" id="story">
@@ -478,7 +483,7 @@
             <div class="panel"><h3>锈溪荒野</h3><p>铜票按在地图上比了比。白汀那一格，画的全是水。</p><button type="button" class="btn">回家问父亲</button></div>
           </li>
           <li class="end">
-            <div class="panel"><h3>锈溪荒野</h3><p>这四幕都在第一篇里，现在就能玩。</p><a class="btn" href="../../Wastefire-Dev-6f58743-arm64.apk" download>下载试玩版</a><button type="button" class="btn steel">从头再看</button></div>
+            <div class="panel"><h3>锈溪荒野</h3><p>这四幕都在第一篇里，现在就能玩。</p><a class="btn" href="../../Wastefire-0d22a6f-arm64.apk" download>下载第一篇</a><button type="button" class="btn steel">从头再看</button></div>
           </li>
         </ol>
         <p class="hint">第一篇的四幕，画面和台词都来自游戏。点按钮，接着往下演。</p>
@@ -539,7 +544,7 @@
     <section class="cars" id="play" aria-labelledby="t-cars">
       <div class="wrap">
         <div class="cars-head">
-          <div><h2 id="t-cars"><span>两辆车，</span><span>都要自己开回来</span></h2><p class="lead">试玩版从锈溪镇开始。出门时，你手里只有一根木棍和两份药。</p></div>
+          <div><h2 id="t-cars"><span>两辆车，</span><span>都要自己开回来</span></h2><p class="lead">第一篇从锈溪镇开始。出门时，你手里只有一根木棍和两份药。</p></div>
           <figure class="mine"><img src="../assets/mine-1.webp" width="1400" height="933" loading="lazy" decoding="async" alt="猎人提着灯站在废弃矿洞里，光柱照着检修台上的橙色战车" /><figcaption>概念图</figcaption></figure>
         </div>
         <ul class="pair">
@@ -576,7 +581,7 @@
         <div class="shots">
         <figure class="screen"><img src="../assets/screen-road-zh-2.webp" width="1600" height="720" loading="lazy" decoding="async" alt="俯视的红土荒野，蜂鸟开在前面，老骡子跟着，刚离开风车镇" /><figcaption>两辆车一起上路，刚开出风车镇。</figcaption></figure>
         <figure class="screen"><img src="../assets/screen-town-zh-2.webp" width="1280" height="576" loading="lazy" decoding="async" alt="锈溪镇街道，修理铺、装备店和办事处围着一块车坪" /><figcaption>锈溪镇。补给、买装备、接悬赏，出了东门就是荒野。</figcaption></figure>
-        <figure class="screen"><img src="../assets/screen-map-zh-2.webp" width="1280" height="576" loading="lazy" decoding="async" alt="锈溪镇的区域地图，右侧列出医疗点、办事处、装备店和牵引服务" /><figcaption>在地图上选好去处，跟着引导走就行。</figcaption></figure>
+        <figure class="screen"><img src="../assets/screen-map-zh-3.webp" width="1280" height="576" loading="lazy" decoding="async" alt="锈溪镇的区域地图，右侧列出医疗点、办事处、装备店和牵引服务" /><figcaption>在地图上选好去处，跟着引导走就行。</figcaption></figure>
         </div>
       </div>
     </section>
@@ -587,17 +592,17 @@
         <div class="city-copy">
           <h2 id="t-city"><span>先从</span><span>第一篇开始</span></h2>
           <p class="lead">取车票已经在你兜里了。</p>
-          <a class="ticket" href="../../Wastefire-Dev-6f58743-arm64.apk" download>
+          <a class="ticket" href="../../Wastefire-0d22a6f-arm64.apk" download>
             <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" /><circle cx="32" cy="32" r="25" stroke-dasharray="1.5 3.4" /><circle class="sun" cx="32" cy="23" r="8" /><path d="M13 39q4.75-5 9.500 0t9.500 0 9.500 0 9.500 0M17 47q3.750-4 7.500 0t7.500 0 7.500 0 7.500 0" /></svg>
-            <span class="ticket-text"><small>锈溪荒野</small><b>下载试玩版</b><small>安卓 arm64，71.5 MB</small></span>
+            <span class="ticket-text"><small>锈溪荒野</small><b>下载第一篇</b><small>安卓 arm64，69.7 MB</small></span>
           </a>
           <p class="wechat" hidden>微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。</p>
         </div>
         <p class="concept">概念图</p>
       </div>
       <div class="wrap facts">
-        <p>这是试玩版，只有第一篇，还在打磨。后面四篇还没有开发。装好后名字是“废土重燃 Dev”，和之前的 0.1.1 是两个应用：可以同时装，但存档不互通，要从新档开始。</p>
-        <dl><dt>版本</dt><dd>0.1.3，构建 6f58743</dd><dt>系统</dt><dd>仅支持 arm64 手机。只在 Android 14 和 17 的模拟器上完整测过</dd><dt>玩法</dt><dd>横屏，单机，中文和英文</dd><dt>权限</dt><dd>只申请震动，不用联网</dd><dt>安装包</dt><dd>71.5 MB，下载可能要几分钟。系统询问时，允许浏览器安装应用即可</dd><dt>试玩记录</dt><dd>第一次打开会问你要不要开启。记录只留在手机里，不会自动发送</dd></dl>
+        <p>现在能玩的是第一篇，后面四篇还没有开发。装过 0.1.1 的，直接安装就能升级，存档会保留。“废土重燃 Dev”是另一个应用，存档不会带过来。</p>
+        <dl><dt>版本</dt><dd>0.1.3，构建 0d22a6f</dd><dt>系统</dt><dd>仅支持 arm64 手机。只在 Android 14 和 17 的模拟器上完整测过</dd><dt>玩法</dt><dd>横屏，单机，中文和英文</dd><dt>权限</dt><dd>只申请震动，不用联网</dd><dt>安装包</dt><dd>69.7 MB，下载可能要几分钟。系统询问时，允许浏览器安装应用即可</dd></dl>
       </div>
     </section>
   </main>

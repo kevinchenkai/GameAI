@@ -362,3 +362,8 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; }
     }
+    @media (max-width: 374px) {
+      /* 最窄的手机上收起印章，按钮字留两行以内 */
+      .ticket svg { display: none; }
+      .ticket b { font-size: 22px; line-height: 1.2; }
+    }

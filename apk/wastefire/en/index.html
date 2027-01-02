@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
   <meta name="theme-color" content="#5b4684" />
   <title>Wastefire: the story in five chapters, chapter one playable now | Android tank RPG</title>
-  <meta name="description" content="The story of Wastefire, a landscape tank RPG for Android, in five chapters. You leave home to collect a tow truck and end up moving a whole city. Chapter one, Rust Creek Wilds, is open for playtesting." />
+  <meta name="description" content="The story of Wastefire, a landscape tank RPG for Android, in five chapters. You leave home to collect a tow truck and end up moving a whole city. Chapter one, Rust Creek Wilds, is out now." />
   <link rel="canonical" href="https://g.ismayday.mobi/apk/wastefire/en/" />
   <link rel="alternate" hreflang="zh-CN" href="https://g.ismayday.mobi/apk/wastefire/zh/" />
   <link rel="alternate" hreflang="en" href="https://g.ismayday.mobi/apk/wastefire/en/" />
@@ -17,7 +17,7 @@
   <meta property="og:site_name" content="Codex Games" />
   <meta property="og:url" content="https://g.ismayday.mobi/apk/wastefire/en/" />
   <meta property="og:title" content="Wastefire: leave on foot, come home in a tank" />
-  <meta property="og:description" content="You leave home to collect a truck and end up moving a whole city. The story in five chapters, with chapter one open for playtesting." />
+  <meta property="og:description" content="You leave home to collect a truck and end up moving a whole city. The story in five chapters, with chapter one out now." />
   <meta property="og:image" content="https://g.ismayday.mobi/apk/wastefire/assets/share-en-1.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -391,6 +391,11 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; }
     }
+    @media (max-width: 374px) {
+      /* 最窄的手机上收起印章，按钮字留两行以内 */
+      .ticket svg { display: none; }
+      .ticket b { font-size: 22px; line-height: 1.2; }
+    }
   </style>
 </head>
 <body>
@@ -407,7 +412,7 @@
         <p class="plate"><span>Rust Creek Wilds</span></p>
         <p class="tagline"><span>Leave on foot.</span> <span>Come home in a tank.</span></p>
         <p class="intro">A landscape tank RPG for Android in five chapters. Chapter one, Rust Creek Wilds, is playable now, no connection needed.</p>
-        <p class="actions"><a class="btn" href="../../Wastefire-Dev-6f58743-arm64.apk" download>Download playtest</a><a class="btn steel" href="#saga">See all five chapters</a></p>
+        <p class="actions"><a class="btn" href="../../Wastefire-0d22a6f-arm64.apk" download>Download chapter one</a><a class="btn steel" href="#saga">See all five chapters</a></p>
         <p class="wechat" hidden>WeChat blocks this download. Tap the menu in the top right corner and open this page in your browser.</p>
       </div>
       <p class="concept">Concept art</p>
@@ -425,7 +430,7 @@
       <div class="wrap">
         <div class="saga-head">
           <h2 id="t-saga"><span>Five</span> <span>chapters,</span> <span>all</span> <span>the</span> <span>way</span> <span>upriver</span></h2>
-          <div><p>Chapter one is finished and open for playtesting. The other four are story outlines, and details may change as we build them.</p><p>Spoilers for later chapters below. <a class="jump" href="#play">Rather find out yourself? See how chapter one plays</a></p></div>
+          <div><p>Chapter one is finished and ready to play. The other four are story outlines, and details may change as we build them.</p><p>Spoilers for later chapters below. <a class="jump" href="#play">Rather find out yourself? See how chapter one plays</a></p></div>
         </div>
         <nav class="map" aria-label="Route map of the five chapters">
           <svg class="wide" viewBox="0 0 1180 420" aria-hidden="true">
@@ -478,7 +483,7 @@
             <div class="panel"><h3>Rust Creek Wilds</h3><p>You hold the brass ticket against the map. The square marked White Shoal is nothing but water.</p><button type="button" class="btn">Go home and ask Father</button></div>
           </li>
           <li class="end">
-            <div class="panel"><h3>Rust Creek Wilds</h3><p>All four scenes are in chapter one, and you can play it now.</p><a class="btn" href="../../Wastefire-Dev-6f58743-arm64.apk" download>Download playtest</a><button type="button" class="btn steel">Watch again</button></div>
+            <div class="panel"><h3>Rust Creek Wilds</h3><p>All four scenes are in chapter one, and you can play it now.</p><a class="btn" href="../../Wastefire-0d22a6f-arm64.apk" download>Download chapter one</a><button type="button" class="btn steel">Watch again</button></div>
           </li>
         </ol>
         <p class="hint">Four scenes from chapter one, with art and lines straight from the game. Press the button to play on.</p>
@@ -539,7 +544,7 @@
     <section class="cars" id="play" aria-labelledby="t-cars">
       <div class="wrap">
         <div class="cars-head">
-          <div><h2 id="t-cars"><span>Two</span> <span>vehicles,</span> <span>both</span> <span>yours</span> <span>to</span> <span>bring</span> <span>home</span></h2><p class="lead">The playtest starts in Rust Creek. You set out with a wooden club and two doses of medicine.</p></div>
+          <div><h2 id="t-cars"><span>Two</span> <span>vehicles,</span> <span>both</span> <span>yours</span> <span>to</span> <span>bring</span> <span>home</span></h2><p class="lead">Chapter one starts in Rust Creek. You set out with a wooden club and two doses of medicine.</p></div>
           <figure class="mine"><img src="../assets/mine-1.webp" width="1400" height="933" loading="lazy" decoding="async" alt="The hunter lifts a lantern in an abandoned mine, where a shaft of light falls on an orange tank" /><figcaption>Concept art</figcaption></figure>
         </div>
         <ul class="pair">
@@ -574,9 +579,9 @@
       <div class="wrap">
         <h2 id="t-road"><span>Between</span> <span>fights,</span> <span>there’s</span> <span>road</span> <span>to</span> <span>cover</span></h2>
         <div class="shots">
-        <figure class="screen"><img src="../assets/screen-road-en-2.webp" width="1600" height="720" loading="lazy" decoding="async" alt="Top-down red desert, with Hummingbird in front and Old Mule behind, just leaving Windmill Town" /><figcaption>Both vehicles on the move, just outside Windmill Town.</figcaption></figure>
+        <figure class="screen"><img src="../assets/screen-road-en-3.webp" width="1600" height="720" loading="lazy" decoding="async" alt="Top-down red desert, with Hummingbird in front and Old Mule behind, just leaving Windmill Town" /><figcaption>Both vehicles on the move, just outside Windmill Town.</figcaption></figure>
         <figure class="screen"><img src="../assets/screen-town-en-2.webp" width="1280" height="576" loading="lazy" decoding="async" alt="The streets of Rust Creek, with the repair shop, Outfitter and Bounty Office around a parking pad" /><figcaption>Rust Creek. Stock up, gear up and take a bounty. The wilds start at the East Gate.</figcaption></figure>
-        <figure class="screen"><img src="../assets/screen-map-en-2.webp" width="1280" height="576" loading="lazy" decoding="async" alt="The Rust Creek area map, listing the Clinic, Bounty Office, Outfitter and Tow Service" /><figcaption>Pick a place on the map and follow the guide there.</figcaption></figure>
+        <figure class="screen"><img src="../assets/screen-map-en-3.webp" width="1280" height="576" loading="lazy" decoding="async" alt="The Rust Creek area map, listing the Clinic, Bounty Office, Outfitter and Tow Service" /><figcaption>Pick a place on the map and follow the guide there.</figcaption></figure>
         </div>
       </div>
     </section>
@@ -587,17 +592,17 @@
         <div class="city-copy">
           <h2 id="t-city"><span>Start</span> <span>with</span> <span>chapter</span> <span>one</span></h2>
           <p class="lead">The ticket is already in your pocket.</p>
-          <a class="ticket" href="../../Wastefire-Dev-6f58743-arm64.apk" download>
+          <a class="ticket" href="../../Wastefire-0d22a6f-arm64.apk" download>
             <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" /><circle cx="32" cy="32" r="25" stroke-dasharray="1.5 3.4" /><circle class="sun" cx="32" cy="23" r="8" /><path d="M13 39q4.75-5 9.500 0t9.500 0 9.500 0 9.500 0M17 47q3.750-4 7.500 0t7.500 0 7.500 0 7.500 0" /></svg>
-            <span class="ticket-text"><small>Rust Creek Wilds</small><b>Download playtest</b><small>Android arm64, 71.5 MB</small></span>
+            <span class="ticket-text"><small>Rust Creek Wilds</small><b>Download chapter one</b><small>Android arm64, 69.7 MB</small></span>
           </a>
           <p class="wechat" hidden>WeChat blocks this download. Tap the menu in the top right corner and open this page in your browser.</p>
         </div>
         <p class="concept">Concept art</p>
       </div>
       <div class="wrap facts">
-        <p>This is a playtest of chapter one, which is still being polished. The other four chapters are not in development yet. It installs as “Wastefire Dev,” a separate app from the earlier 0.1.1. You can keep both, but saves don’t carry over, so you’ll start a new game.</p>
-        <dl><dt>Version</dt><dd>0.1.3, build 6f58743</dd><dt>Requires</dt><dd>An arm64 phone. Fully tested only on Android 14 and 17 emulators</dd><dt>Format</dt><dd>Landscape, single-player, English and Chinese</dd><dt>Permissions</dt><dd>Vibration only. No connection needed</dd><dt>Size</dt><dd>71.5 MB, which may take a few minutes to download. If Android asks, allow your browser to install apps</dd><dt>Playtest log</dt><dd>The game asks the first time you open it. The log stays on your phone and is never sent automatically</dd></dl>
+        <p>Chapter one is ready to play. The other four are not in development yet. If you have 0.1.1, install over it and your saves stay. “Wastefire Dev” is a separate app, so its saves don’t carry over.</p>
+        <dl><dt>Version</dt><dd>0.1.3, build 0d22a6f</dd><dt>Requires</dt><dd>An arm64 phone. Fully tested only on Android 14 and 17 emulators</dd><dt>Format</dt><dd>Landscape, single-player, English and Chinese</dd><dt>Permissions</dt><dd>Vibration only. No connection needed</dd><dt>Size</dt><dd>69.7 MB, which may take a few minutes to download. If Android asks, allow your browser to install apps</dd></dl>
       </div>
     </section>
   </main>

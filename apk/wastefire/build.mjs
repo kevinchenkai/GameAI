@@ -6,19 +6,19 @@ import fs from 'node:fs'
 const dir = new URL('./', import.meta.url)
 const read = (file) => fs.readFileSync(new URL(file, dir), 'utf8')
 
-const release = { apk: 'Wastefire-Dev-6f58743-arm64.apk', version: '0.1.3', build: '6f58743', size: '71.5 MB' }
+const release = { apk: 'Wastefire-0d22a6f-arm64.apk', version: '0.1.3', build: '0d22a6f', size: '69.7 MB' }
 const base = 'https://g.ismayday.mobi/apk/wastefire/'
 
 const copy = {
   zh: {
     lang: 'zh-CN', locale: 'zh_CN', other: 'en', name: '废土重燃', logo: [388, 104], chapter: '锈溪荒野',
-    title: '废土重燃：五篇主线剧情介绍，第一篇开放试玩 | 安卓战车 RPG',
-    description: '安卓横屏战车 RPG《废土重燃》的五篇主线介绍。你带着半张铜票出门，替家里取回一辆拖车，最后要替一座城搬家。第一篇《锈溪荒野》开放试玩。',
-    ogTitle: '废土重燃，徒步出门，开着战车回来', ogDescription: '出门取一辆车，最后替一座城搬家。五篇主线介绍，第一篇《锈溪荒野》开放试玩。',
+    title: '废土重燃：五篇主线剧情介绍，第一篇已上线 | 安卓战车 RPG',
+    description: '安卓横屏战车 RPG《废土重燃》的五篇主线介绍。你带着半张铜票出门，替家里取回一辆拖车，最后要替一座城搬家。第一篇《锈溪荒野》已上线。',
+    ogTitle: '废土重燃，徒步出门，开着战车回来', ogDescription: '出门取一辆车，最后替一座城搬家。五篇主线介绍，第一篇《锈溪荒野》已上线。',
     back: '安卓 App', language: '语言', concept: '概念图',
     tagline: '徒步出门，|开着战车回来。',
     intro: '安卓横屏战车 RPG，一共五篇主线。|第一篇《锈溪荒野》现在就能玩，|不用联网。',
-    download: '下载试玩版', peek: '看五篇主线',
+    download: '下载第一篇', peek: '看五篇主线',
     heroAlt: '黄昏的荒野公路上，橙色战车亮着车灯，身后扬起一路沙尘',
     worldTitle: '出门取一辆车，|最后替一座城搬家',
     worldText: [
@@ -26,10 +26,10 @@ const copy = {
       '你是锈溪镇修理铺家的孩子，靠接悬赏挣钱。父亲有半张铜票，能去白汀市取回家里的七号拖车。可白汀十二年前就被水淹了，名册上登记的人口是零。',
     ],
     sagaTitle: '沿河往上开，|五篇主线',
-    sagaText: '第一篇已经做好，可以试玩。后面四篇是策划大纲，做的时候可能会调整。',
+    sagaText: '第一篇已经做好，现在就能玩。后面四篇是策划大纲，做的时候可能会调整。',
     spoiler: '下面会讲到后面的剧情。', skip: '想自己去发现，先看第一篇怎么玩',
     mapLabel: '五篇主线的路线图', places: ['桥市', '鸣铁岭'],
-    playable: '可以试玩', planned: '策划中',
+    playable: '现在能玩', planned: '策划中',
     chapters: [
       { no: '第一篇', name: '锈溪荒野', text: [
         '离家那天，你胳膊碰歪了门灯，灯座底下掉出半张铜票，刻着“白汀，七号乙”。父亲不愿多说，只叫你先去北边矿洞，把那台小的开回来。',
@@ -78,7 +78,7 @@ const copy = {
     ],
     endName: '锈溪荒野', endText: '这四幕都在第一篇里，现在就能玩。', again: '从头再看',
     carsTitle: '两辆车，|都要自己开回来',
-    carsText: '试玩版从锈溪镇开始。出门时，你手里只有一根木棍和两份药。',
+    carsText: '第一篇从锈溪镇开始。出门时，你手里只有一根木棍和两份药。',
     mineAlt: '猎人提着灯站在废弃矿洞里，光柱照着检修台上的橙色战车',
     cars: [
       ['hummingbird', 739, 436, '蜂鸟', '听说老矿洞的检修台上，还架着一辆能动的。把它开出来，它就是你的第一辆战车。', '出厂配 37 mm 炮和 7 mm 机枪', '橙色履带战车蜂鸟，炮塔上有一道红色条纹'],
@@ -105,14 +105,13 @@ const copy = {
     cityAlt: '湖面下是一条被淹没的街道，远处有一盏路灯还亮着',
     ticketTop: '锈溪荒野', ticketBottom: `安卓 arm64，${release.size}`,
     wechat: '微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。',
-    note: '这是试玩版，只有第一篇，还在打磨。后面四篇还没有开发。装好后名字是“废土重燃 Dev”，和之前的 0.1.1 是两个应用：可以同时装，但存档不互通，要从新档开始。',
+    note: '现在能玩的是第一篇，后面四篇还没有开发。装过 0.1.1 的，直接安装就能升级，存档会保留。“废土重燃 Dev”是另一个应用，存档不会带过来。',
     facts: [
       ['版本', `${release.version}，构建 ${release.build}`],
       ['系统', '仅支持 arm64 手机。只在 Android 14 和 17 的模拟器上完整测过'],
       ['玩法', '横屏，单机，中文和英文'],
       ['权限', '只申请震动，不用联网'],
       ['安装包', `${release.size}，下载可能要几分钟。系统询问时，允许浏览器安装应用即可`],
-      ['试玩记录', '第一次打开会问你要不要开启。记录只留在手机里，不会自动发送'],
     ],
     credits: '使用 <a href="https://godotengine.org/license" rel="noopener">Godot Engine</a> 制作（MIT 许可）。标题字使用 HarmonyOS Sans，西文使用 <a href="../assets/ChakraPetch-OFL.txt">Chakra Petch</a>。标明概念图的画面由 OpenAI 图像模型绘制，其余画面来自游戏。',
     links: ['安卓 App', 'Codex Games'], records: '网站备案信息',
@@ -120,12 +119,12 @@ const copy = {
   en: {
     lang: 'en', locale: 'en_US', other: 'zh', name: 'Wastefire', logo: [524, 92], chapter: 'Rust Creek Wilds',
     title: 'Wastefire: the story in five chapters, chapter one playable now | Android tank RPG',
-    description: 'The story of Wastefire, a landscape tank RPG for Android, in five chapters. You leave home to collect a tow truck and end up moving a whole city. Chapter one, Rust Creek Wilds, is open for playtesting.',
-    ogTitle: 'Wastefire: leave on foot, come home in a tank', ogDescription: 'You leave home to collect a truck and end up moving a whole city. The story in five chapters, with chapter one open for playtesting.',
+    description: 'The story of Wastefire, a landscape tank RPG for Android, in five chapters. You leave home to collect a tow truck and end up moving a whole city. Chapter one, Rust Creek Wilds, is out now.',
+    ogTitle: 'Wastefire: leave on foot, come home in a tank', ogDescription: 'You leave home to collect a truck and end up moving a whole city. The story in five chapters, with chapter one out now.',
     back: 'Android apps', language: 'Language', concept: 'Concept art',
     tagline: 'Leave on foot.| Come home in a tank.',
     intro: 'A landscape tank RPG for Android in five chapters. Chapter one, Rust Creek Wilds, is playable now, no connection needed.',
-    download: 'Download playtest', peek: 'See all five chapters',
+    download: 'Download chapter one', peek: 'See all five chapters',
     heroAlt: 'An orange tank with its headlights on, trailing dust along a desert road at dusk',
     worldTitle: 'You set out to collect a truck. You end up moving a city.',
     worldText: [
@@ -133,7 +132,7 @@ const copy = {
       'You grew up in the repair shop in Rust Creek and earn your keep hunting bounties. Your father has half a brass ticket that can claim the family tow truck, 7-B, from a city called White Shoal. But White Shoal went under twelve years ago, and the register lists its population as zero.',
     ],
     sagaTitle: 'Five chapters, all the way upriver',
-    sagaText: 'Chapter one is finished and open for playtesting. The other four are story outlines, and details may change as we build them.',
+    sagaText: 'Chapter one is finished and ready to play. The other four are story outlines, and details may change as we build them.',
     spoiler: 'Spoilers for later chapters below.', skip: 'Rather find out yourself? See how chapter one plays',
     mapLabel: 'Route map of the five chapters', places: ['Bridge Market', 'Ironsong Ridge'],
     playable: 'Playable now', planned: 'In planning',
@@ -185,7 +184,7 @@ const copy = {
     ],
     endName: 'Rust Creek Wilds', endText: 'All four scenes are in chapter one, and you can play it now.', again: 'Watch again',
     carsTitle: 'Two vehicles, both yours to bring home',
-    carsText: 'The playtest starts in Rust Creek. You set out with a wooden club and two doses of medicine.',
+    carsText: 'Chapter one starts in Rust Creek. You set out with a wooden club and two doses of medicine.',
     mineAlt: 'The hunter lifts a lantern in an abandoned mine, where a shaft of light falls on an orange tank',
     cars: [
       ['hummingbird', 739, 436, 'Hummingbird', 'Word is there’s still a rig that runs, up on the service bay in the old mine. Drive it out and it’s your first tank.', 'Starts with a 37 mm Cannon and a 7 mm MG', 'Hummingbird, an orange tracked tank with a red stripe on its turret'],
@@ -212,14 +211,13 @@ const copy = {
     cityAlt: 'A drowned street under a still lake, with one street lamp still glowing in the distance',
     ticketTop: 'Rust Creek Wilds', ticketBottom: `Android arm64, ${release.size}`,
     wechat: 'WeChat blocks this download. Tap the menu in the top right corner and open this page in your browser.',
-    note: 'This is a playtest of chapter one, which is still being polished. The other four chapters are not in development yet. It installs as “Wastefire Dev,” a separate app from the earlier 0.1.1. You can keep both, but saves don’t carry over, so you’ll start a new game.',
+    note: 'Chapter one is ready to play. The other four are not in development yet. If you have 0.1.1, install over it and your saves stay. “Wastefire Dev” is a separate app, so its saves don’t carry over.',
     facts: [
       ['Version', `${release.version}, build ${release.build}`],
       ['Requires', 'An arm64 phone. Fully tested only on Android 14 and 17 emulators'],
       ['Format', 'Landscape, single-player, English and Chinese'],
       ['Permissions', 'Vibration only. No connection needed'],
       ['Size', `${release.size}, which may take a few minutes to download. If Android asks, allow your browser to install apps`],
-      ['Playtest log', 'The game asks the first time you open it. The log stays on your phone and is never sent automatically'],
     ],
     credits: 'Made with <a href="https://godotengine.org/license" rel="noopener">Godot Engine</a> (MIT license). Set in <a href="../assets/ChakraPetch-OFL.txt">Chakra Petch</a>. Pictures marked as concept art were made with an OpenAI image model. The rest come from the game.',
     links: ['Android apps', 'Codex Games'], records: 'ICP filing information',
@@ -227,6 +225,7 @@ const copy = {
 }
 
 const css = read('page.css'), js = read('page.js')
+const editions = { 'screen-map-zh': 3, 'screen-map-en': 3, 'screen-road-en': 3 }
 const icon = '<link rel="icon" type="image/png" href="ASSETS/icon-1.png" />'
 
 // 有竖线的按竖线分成词组，没有的按单词，换行只发生在它们之间
@@ -236,8 +235,8 @@ const keep = (text) => text.replaceAll('7-B', '<span class="nb">7-B</span>').rep
 
 const page = (l) => {
   const t = copy[l], a = '../assets/', apk = `../../${release.apk}`
-  // 游戏截图整组重拍，整组改编号
-  const img = (file, w, h, alt, extra = 'loading="lazy"') => `<img src="${a}${file}-${file.startsWith('screen-') ? 2 : 1}.webp" width="${w}" height="${h}" ${extra} decoding="async" alt="${alt}" />`
+  // 换过图的用新编号，没列出的是 1
+  const img = (file, w, h, alt, extra = 'loading="lazy"') => `<img src="${a}${file}-${editions[file] ?? (file.startsWith('screen-') ? 2 : 1)}.webp" width="${w}" height="${h}" ${extra} decoding="async" alt="${alt}" />`
   const art = (wide, small, w, h, alt, extra) => `<picture><source media="(max-width: 760px)" srcset="${a}${small}-1.webp" />${img(wide, w, h, alt, extra)}</picture>`
   const langs = ['zh', 'en'].map((k) => `<a href="../${k}/" lang="${copy[k].lang}" hreflang="${copy[k].lang}" data-lang="${k}"${k === l ? ' aria-current="true"' : ''}>${k === 'zh' ? '中文' : 'EN'}</a>`).join('')
   const scenes = t.scenes.map(([file, h, name, line, button, alt], i) => `

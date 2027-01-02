@@ -37,21 +37,22 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 | --- | --- | --- | --- | --- |
 | Star Fighter 2 | 2.3-b1 | Android 8.0 | 8.9 MB | 没有申请 |
 | PeakCompass | 1.0-b3 | Android 8.0 | 1.9 MB | 没有申请 |
-| 废土重燃 | 0.1.3 试玩版，构建 6f58743，Dev 包 | 声明 Android 7.0，只在 Android 14 和 17 的模拟器上完整测过 | 71.5 MB | 没有申请，只申请震动 |
+| 废土重燃 | 0.1.3 第一篇正式包，构建 0d22a6f | 声明 Android 7.0，只在 Android 14 和 17 的模拟器上完整测过 | 69.7 MB | 没有申请，只申请震动 |
 
 **下载。** KK 于 2026-12-29 决定开放 Star Fighter 2 和 PeakCompass 的公开下载，清单见 [packages.sha256](packages.sha256)。同日又决定开放废土重燃的试玩包。
 
-2027-01-01 KK 指定废土重燃改为提供 Dev 试玩包 `Wastefire-Dev-6f58743-arm64.apk`。它和正式包是两个独立应用，可以同时装，存档不互通：
+2027-01-02 KK 发布废土重燃第一篇的正式包 `Wastefire-0d22a6f-arm64.apk`，替换前一天的 Dev 试玩包。两种包是独立的应用：
 
-| | Dev 包（现在提供） | 正式包 |
+| | 正式包（现在提供） | Dev 包 |
 | --- | --- | --- |
-| 最近一版 | 0.1.3，构建 6f58743 | 0.1.1，构建 6913ce3 |
-| 包名 | `mobi.ismayday.wastefire.debug` | `mobi.ismayday.wastefire` |
-| 桌面名称 | 废土重燃 Dev | 废土重燃 |
-| 签名 | 开发证书 `61efbdcd…39ed9` | 正式证书 `34a6de5d…8392`，更早的系统仍认开发证书 |
-| 试玩记录 | 首次打开时询问，只存在手机里，由玩家自己导出 | 没有 |
+| 最近一版 | 0.1.3，构建 0d22a6f | 0.1.3，构建 6f58743 |
+| 包名 | `mobi.ismayday.wastefire` | `mobi.ismayday.wastefire.debug` |
+| 桌面名称 | 废土重燃 | 废土重燃 Dev |
+| 签名 | Android 13 及以上是正式证书 `34a6de5d…8392`，更早的系统仍认开发证书 | 开发证书 `61efbdcd…39ed9` |
+| 存档 | 从 0.1.1 覆盖安装会保留，游戏项目在 Android 14 和 17 的模拟器上实测过 | 自己一份，不互通 |
+| 试玩记录 | 没有 | 首次打开时询问，只存在手机里 |
 
-以后换回正式包时，页面上“两个应用、存档不互通”的说明、权限和试玩记录都要一起改。旧文件 `Wastefire-2a31ea7-arm64.apk` 和 `Wastefire-6913ce3-arm64.apk` 留在服务器上，页面不再链接。页面上的 Godot 署名保留。
+旧文件 `Wastefire-2a31ea7-arm64.apk`、`Wastefire-6913ce3-arm64.apk` 和 `Wastefire-Dev-6f58743-arm64.apk` 留在服务器上，页面不再链接。页面上的 Godot 署名保留。
 
 微信会拦截安装包，页面在微信里会提示换浏览器打开。
 
@@ -70,7 +71,7 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 内容约定：
 
 - 2026-12-30 KK 决定介绍全部五篇主线，让玩家了解整个故事。剧情以《世界观与全篇剧情终稿 v2.0》为准，文稿在游戏自己的仓库里。
-- 第一篇标“可以试玩”，其余标“策划中”，并在五篇开头提醒有剧透。某一篇做好后，改 `build.mjs` 里判断状态的那一行和说明文字。
+- 第一篇标“现在能玩”，其余标“策划中”，并在五篇开头提醒有剧透。某一篇做好后，改 `build.mjs` 里判断状态的那一行和说明文字。
 - 不写时长、地图数和上线时间。概念图都要标明，称为游戏画面的必须是游戏真实运行时的截图。
 - 英文名称以游戏的英文文字表为准。桥市、鸣铁岭、铁颚、食铁鲸、封河工长和后四篇的篇名还没有定名，页面上是暂译，游戏定名后要跟着改。
 
@@ -83,10 +84,10 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 | `orbit-*`、`ridge-*`、`desert-*` | OpenAI `gpt-image-2.6-sunburst`，以两款游戏的原画为参考，[提示词](art/prompts.md)，原尺寸留存在 `art/` |
 | `sf2-*` | H5 v2.3 播放真实通关回放时的画面，桌面 Chrome 按手机尺寸截取，中英各录一次 |
 | `peak-*` | 1.0-b3 调试包在 Android 14 模拟器上的画面，使用内置的虚构演示数据 |
-| `waste-*` 和 `wastefire/assets/` 的 `screen-*` | 构建 6f58743 的代码在桌面 Godot 中以 1600 × 720 运行的画面，用游戏自带的测试存档摆好场景，中英一一对应。重拍方法见下 |
+| `waste-*` 和 `wastefire/assets/` 的 `screen-*` | 构建 0d22a6f 的代码在桌面 Godot 中以 1600 × 720 运行的画面。其中 17 张拍自 6f58743，用 0d22a6f 重拍比对过，画面相同，用游戏自带的测试存档摆好场景，中英一一对应。重拍方法见下 |
 | `icon-*` | 三个 App 的图标原画 |
 | `wastefire/assets/` 的 `hero-*`、`mine`、`river-*`、`sunken-*`、`salt-*`、`bridge-*`、`ridge-*`、`street-*`、`dam-*` | OpenAI `gpt-image-2.6-sunburst` 概念图，[提示词](art/prompts.md)，原尺寸留存在 `art/wastefire-*` |
-| `wastefire/assets/` 的 `story-*` | 安卓模拟器画面，构建 6913ce3，只取对话框上方的部分。6f58743 的剧情画面没有变，不用重拍 |
+| `wastefire/assets/` 的 `story-*` | 安卓模拟器画面，构建 6913ce3，只取对话框上方的部分。到 0d22a6f 为止剧情画面没有变，不用重拍 |
 | `wastefire/assets/` 的 `art-*`、`icon-1.png` | 游戏里的战车、首领和图标原画 |
 | `wastefire/assets/logo-*` | 按游戏标题画面的画法转成矢量，中文用 HarmonyOS Sans，英文用 Chakra Petch |
 | `wastefire/assets/chakra-*` | Chakra Petch 的西文子集，[OFL 许可](wastefire/assets/ChakraPetch-OFL.txt) |
@@ -100,4 +101,4 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 1. 用 `git archive <构建号> game tools` 把游戏代码导出到临时目录，不要在游戏项目里直接跑。
 2. 在副本的 `project.godot` 里加上 `config/use_custom_user_dir=true` 和一个自己的 `config/custom_user_dir_name`，免得写到本机的游戏存档。
 3. 把脚本放进副本的 `tools/art/`，运行 `godot --path game --resolution 1600x720 --audio-driver Dummy --script ../tools/art/wastefire-shots.gd -- <输出目录>`，英文版在末尾加 `--en`。输出目录要先建好。
-4. 看到 `failures=[]` 后逐张看图。`phone-*` 缩到 1200 × 540，用作 `waste-*`；其余用作 `screen-*`，缩到 1280 × 576，`screen-road` 保持 1600 × 720。文件名换新编号，再同步图片说明。
+4. 看到 `failures=[]` 后逐张看图。`phone-*` 缩到 1200 × 540，用作 `waste-*`；其余用作 `screen-*`，缩到 1280 × 576，`screen-road` 保持 1600 × 720。先和现有的图比对，只换有变化的。换图要用新编号，宣传页的编号登记在 `build.mjs` 的 `editions`，再同步图片说明。
