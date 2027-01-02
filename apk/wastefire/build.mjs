@@ -86,7 +86,7 @@ const copy = {
     ],
     garageTitle: '六个位置都能换',
     garageText: '底盘、引擎、火控、主炮、副炮、特殊炮。换之前先看载重，别装超了。',
-    garageAlt: '改装界面，正在比较轻型引擎和中型引擎的载重与重量',
+    garageAlt: '强化店界面，列出蜂鸟六个位置能换的部件、价格和换上后的变化',
     bountyTitle: '办事处贴着|两张悬赏',
     bountyText: '回合制车战。先看清炮口对着谁，再决定开火，还是防御。',
     wanted: '悬赏', reward: '赏金',
@@ -96,7 +96,7 @@ const copy = {
     ],
     roadTitle: '不打仗的时候，|也有路要赶',
     road: [
-      ['road', 1600, 720, '两辆车一起上路，刚开出风车镇。', '俯视的红土荒野，蜂鸟和老骡子停在风车镇外的车位上'],
+      ['road', 1600, 720, '两辆车一起上路，刚开出风车镇。', '俯视的红土荒野，蜂鸟开在前面，老骡子跟着，刚离开风车镇'],
       ['town', 1280, 576, '锈溪镇。补给、买装备、接悬赏，出了东门就是荒野。', '锈溪镇街道，修理铺、装备店和办事处围着一块车坪'],
       ['map', 1280, 576, '在地图上选好去处，跟着引导走就行。', '锈溪镇的区域地图，右侧列出医疗点、办事处、装备店和牵引服务'],
     ],
@@ -193,7 +193,7 @@ const copy = {
     ],
     garageTitle: 'Six slots to refit',
     garageText: 'Chassis, engine, FCS, main gun, sub gun and special. Check the load before you swap, and don’t go over.',
-    garageAlt: 'The refit screen comparing the load and weight of a light and a medium engine',
+    garageAlt: 'The Tuning Shop, showing a part for each of Hummingbird’s six slots, with its price and what it would change',
     bountyTitle: 'Two notices at the Bounty Office',
     bountyText: 'Battles are turn-based. See who the gun is aimed at, then decide whether to fire or guard.',
     wanted: 'Bounty', reward: 'Reward',
@@ -203,7 +203,7 @@ const copy = {
     ],
     roadTitle: 'Between fights, there’s road to cover',
     road: [
-      ['road', 1600, 720, 'Both vehicles on the move, just outside Windmill Town.', 'Top-down red desert, with Hummingbird and Old Mule parked outside Windmill Town'],
+      ['road', 1600, 720, 'Both vehicles on the move, just outside Windmill Town.', 'Top-down red desert, with Hummingbird in front and Old Mule behind, just leaving Windmill Town'],
       ['town', 1280, 576, 'Rust Creek. Stock up, gear up and take a bounty. The wilds start at the East Gate.', 'The streets of Rust Creek, with the repair shop, Outfitter and Bounty Office around a parking pad'],
       ['map', 1280, 576, 'Pick a place on the map and follow the guide there.', 'The Rust Creek area map, listing the Clinic, Bounty Office, Outfitter and Tow Service'],
     ],
@@ -236,7 +236,8 @@ const keep = (text) => text.replaceAll('7-B', '<span class="nb">7-B</span>').rep
 
 const page = (l) => {
   const t = copy[l], a = '../assets/', apk = `../../${release.apk}`
-  const img = (file, w, h, alt, extra = 'loading="lazy"') => `<img src="${a}${file}-1.webp" width="${w}" height="${h}" ${extra} decoding="async" alt="${alt}" />`
+  // 游戏截图整组重拍，整组改编号
+  const img = (file, w, h, alt, extra = 'loading="lazy"') => `<img src="${a}${file}-${file.startsWith('screen-') ? 2 : 1}.webp" width="${w}" height="${h}" ${extra} decoding="async" alt="${alt}" />`
   const art = (wide, small, w, h, alt, extra) => `<picture><source media="(max-width: 760px)" srcset="${a}${small}-1.webp" />${img(wide, w, h, alt, extra)}</picture>`
   const langs = ['zh', 'en'].map((k) => `<a href="../${k}/" lang="${copy[k].lang}" hreflang="${copy[k].lang}" data-lang="${k}"${k === l ? ' aria-current="true"' : ''}>${k === 'zh' ? '中文' : 'EN'}</a>`).join('')
   const scenes = t.scenes.map(([file, h, name, line, button, alt], i) => `
@@ -405,7 +406,7 @@ ${css.replaceAll('CHAKRA_RANGE', l === 'zh' ? 'U+20-7E' : 'U+20-7E, U+A0, U+2013
         </ul>
         <div class="garage">
           <div><h3>${t.garageTitle}</h3><p>${t.garageText}</p></div>
-          <figure class="screen">${img(`screen-garage-${l}`, l === 'zh' ? 1200 : 1280, l === 'zh' ? 540 : 576, t.garageAlt)}</figure>
+          <figure class="screen">${img(`screen-garage-${l}`, 1280, 576, t.garageAlt)}</figure>
         </div>
       </div>
     </section>

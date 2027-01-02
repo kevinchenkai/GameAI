@@ -71,7 +71,7 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 
 - 2026-12-30 KK 决定介绍全部五篇主线，让玩家了解整个故事。剧情以《世界观与全篇剧情终稿 v2.0》为准，文稿在游戏自己的仓库里。
 - 第一篇标“可以试玩”，其余标“策划中”，并在五篇开头提醒有剧透。某一篇做好后，改 `build.mjs` 里判断状态的那一行和说明文字。
-- 不写时长、地图数和上线时间。概念图都要标明，称为游戏画面的必须是实机截图。
+- 不写时长、地图数和上线时间。概念图都要标明，称为游戏画面的必须是游戏真实运行时的截图。
 - 英文名称以游戏的英文文字表为准。桥市、鸣铁岭、铁颚、食铁鲸、封河工长和后四篇的篇名还没有定名，页面上是暂译，游戏定名后要跟着改。
 
 站点首页和 `/apk` 各有一个入口，都指向不带语言的地址。首页横幅的素材在 `images/promo/wastefire/`。
@@ -83,12 +83,21 @@ DRY_RUN=0 ./deploy.sh      # 正式发布，并核对线上文件
 | `orbit-*`、`ridge-*`、`desert-*` | OpenAI `gpt-image-2.6-sunburst`，以两款游戏的原画为参考，[提示词](art/prompts.md)，原尺寸留存在 `art/` |
 | `sf2-*` | H5 v2.3 播放真实通关回放时的画面，桌面 Chrome 按手机尺寸截取，中英各录一次 |
 | `peak-*` | 1.0-b3 调试包在 Android 14 模拟器上的画面，使用内置的虚构演示数据 |
-| `waste-*` | 游戏在桌面 Godot 中以 1200 × 540 运行的画面。中英都取自 2026-12-29 的双语开发版，场景一一对应 |
+| `waste-*` 和 `wastefire/assets/` 的 `screen-*` | 构建 6f58743 的代码在桌面 Godot 中以 1600 × 720 运行的画面，用游戏自带的测试存档摆好场景，中英一一对应。重拍方法见下 |
 | `icon-*` | 三个 App 的图标原画 |
 | `wastefire/assets/` 的 `hero-*`、`mine`、`river-*`、`sunken-*`、`salt-*`、`bridge-*`、`ridge-*`、`street-*`、`dam-*` | OpenAI `gpt-image-2.6-sunburst` 概念图，[提示词](art/prompts.md)，原尺寸留存在 `art/wastefire-*` |
-| `wastefire/assets/` 的 `story-*`、`screen-*` | 安卓实机画面，构建 6913ce3。`story-*` 只取对话框上方的画面，`screen-garage-zh` 与 `waste-garage-2` 相同 |
+| `wastefire/assets/` 的 `story-*` | 安卓模拟器画面，构建 6913ce3，只取对话框上方的部分。6f58743 的剧情画面没有变，不用重拍 |
 | `wastefire/assets/` 的 `art-*`、`icon-1.png` | 游戏里的战车、首领和图标原画 |
 | `wastefire/assets/logo-*` | 按游戏标题画面的画法转成矢量，中文用 HarmonyOS Sans，英文用 Chakra Petch |
 | `wastefire/assets/chakra-*` | Chakra Petch 的西文子集，[OFL 许可](wastefire/assets/ChakraPetch-OFL.txt) |
 | `share-*.jpg` | 用上面的素材拼成的分享图，默认用英文版 |
 | `inter-display-1.woff` | Inter 的英文数字子集，[OFL 许可](assets/Inter-OFL.txt) |
+
+## 重拍截图
+
+换了新包、界面有变化时重拍。全部场景由 [`tools/wastefire-shots.gd`](tools/wastefire-shots.gd) 一次拍完，每种语言约 10 秒：
+
+1. 用 `git archive <构建号> game tools` 把游戏代码导出到临时目录，不要在游戏项目里直接跑。
+2. 在副本的 `project.godot` 里加上 `config/use_custom_user_dir=true` 和一个自己的 `config/custom_user_dir_name`，免得写到本机的游戏存档。
+3. 把脚本放进副本的 `tools/art/`，运行 `godot --path game --resolution 1600x720 --audio-driver Dummy --script ../tools/art/wastefire-shots.gd -- <输出目录>`，英文版在末尾加 `--en`。输出目录要先建好。
+4. 看到 `failures=[]` 后逐张看图。`phone-*` 缩到 1200 × 540，用作 `waste-*`；其余用作 `screen-*`，缩到 1280 × 576，`screen-road` 保持 1600 × 720。文件名换新编号，再同步图片说明。
