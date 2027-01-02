@@ -6,7 +6,7 @@ import fs from 'node:fs'
 const dir = new URL('./', import.meta.url)
 const read = (file) => fs.readFileSync(new URL(file, dir), 'utf8')
 
-const release = { apk: 'Wastefire-6913ce3-arm64.apk', version: '0.1.1', build: '6913ce3', size: '66.4 MB' }
+const release = { apk: 'Wastefire-Dev-6f58743-arm64.apk', version: '0.1.3', build: '6f58743', size: '71.5 MB' }
 const base = 'https://g.ismayday.mobi/apk/wastefire/'
 
 const copy = {
@@ -103,15 +103,16 @@ const copy = {
     riverAlt: '黄昏的大河边，左岸是用旧电梯改成的绞盘，右岸一辆红色消防车改成的水罐车正在取水',
     cityTitle: '先从|第一篇开始', cityText: '取车票已经在你兜里了。',
     cityAlt: '湖面下是一条被淹没的街道，远处有一盏路灯还亮着',
-    ticketTop: '锈溪荒野', ticketBottom: '安卓 arm64，66.4 MB',
+    ticketTop: '锈溪荒野', ticketBottom: `安卓 arm64，${release.size}`,
     wechat: '微信里不能直接下载。点右上角的菜单，选“在浏览器打开”。',
-    note: '这是试玩版，只有第一篇，还在打磨。后面四篇还没有开发。已装过试玩版的，直接安装即可，存档会保留。',
+    note: '这是试玩版，只有第一篇，还在打磨。后面四篇还没有开发。装好后名字是“废土重燃 Dev”，和之前的 0.1.1 是两个应用：可以同时装，但存档不互通，要从新档开始。',
     facts: [
       ['版本', `${release.version}，构建 ${release.build}`],
       ['系统', '仅支持 arm64 手机。只在 Android 14 和 17 的模拟器上完整测过'],
       ['玩法', '横屏，单机，中文和英文'],
-      ['权限', '没有申请任何权限，不用联网'],
-      ['安装包', '66.4 MB，下载可能要几分钟。系统询问时，允许浏览器安装应用即可'],
+      ['权限', '只申请震动，不用联网'],
+      ['安装包', `${release.size}，下载可能要几分钟。系统询问时，允许浏览器安装应用即可`],
+      ['试玩记录', '第一次打开会问你要不要开启。记录只留在手机里，不会自动发送'],
     ],
     credits: '使用 <a href="https://godotengine.org/license" rel="noopener">Godot Engine</a> 制作（MIT 许可）。标题字使用 HarmonyOS Sans，西文使用 <a href="../assets/ChakraPetch-OFL.txt">Chakra Petch</a>。标明概念图的画面由 OpenAI 图像模型绘制，其余画面来自游戏。',
     links: ['安卓 App', 'Codex Games'], records: '网站备案信息',
@@ -209,15 +210,16 @@ const copy = {
     riverAlt: 'A wide river at dusk, with a winch built from an old elevator on the left bank and a red fire truck rebuilt as a water tanker on the right',
     cityTitle: 'Start with chapter one', cityText: 'The ticket is already in your pocket.',
     cityAlt: 'A drowned street under a still lake, with one street lamp still glowing in the distance',
-    ticketTop: 'Rust Creek Wilds', ticketBottom: 'Android arm64, 66.4 MB',
+    ticketTop: 'Rust Creek Wilds', ticketBottom: `Android arm64, ${release.size}`,
     wechat: 'WeChat blocks this download. Tap the menu in the top right corner and open this page in your browser.',
-    note: 'This is a playtest of chapter one, which is still being polished. The other four chapters are not in development yet. If you have an earlier playtest, install over it and your saves stay.',
+    note: 'This is a playtest of chapter one, which is still being polished. The other four chapters are not in development yet. It installs as “Wastefire Dev,” a separate app from the earlier 0.1.1. You can keep both, but saves don’t carry over, so you’ll start a new game.',
     facts: [
       ['Version', `${release.version}, build ${release.build}`],
       ['Requires', 'An arm64 phone. Fully tested only on Android 14 and 17 emulators'],
       ['Format', 'Landscape, single-player, English and Chinese'],
-      ['Permissions', 'Asks for none, and needs no connection'],
-      ['Size', '66.4 MB, which may take a few minutes to download. If Android asks, allow your browser to install apps'],
+      ['Permissions', 'Vibration only. No connection needed'],
+      ['Size', `${release.size}, which may take a few minutes to download. If Android asks, allow your browser to install apps`],
+      ['Playtest log', 'The game asks the first time you open it. The log stays on your phone and is never sent automatically'],
     ],
     credits: 'Made with <a href="https://godotengine.org/license" rel="noopener">Godot Engine</a> (MIT license). Set in <a href="../assets/ChakraPetch-OFL.txt">Chakra Petch</a>. Pictures marked as concept art were made with an OpenAI image model. The rest come from the game.',
     links: ['Android apps', 'Codex Games'], records: 'ICP filing information',
